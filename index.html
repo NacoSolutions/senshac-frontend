@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sens*hac — Próximamente</title>
+    <title>Sens*hac</title>
     <meta
       name="description"
-      content="Sens*hac — Espacio, Identidad de Marca & Estrategia. Nueva web próximamente."
+      content="Sens*hac — Espacio, Identidad de Marca & Estrategia."
     />
     <meta name="robots" content="index, follow" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -76,7 +76,7 @@
         inset: 0;
         z-index: 0;
         background:
-          linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.56) 55%, rgba(0, 0, 0, 0.82) 100%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%),
           url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center / cover no-repeat;
       }
 
@@ -143,10 +143,10 @@
       }
 
       main {
-        padding-block: clamp(4rem, 12vh, 9rem) clamp(3rem, 8vh, 6rem);
+        padding-block: clamp(4rem, 14vh, 10rem) clamp(3rem, 8vh, 6rem);
         display: grid;
         grid-template-columns: 1fr;
-        gap: 1.25rem;
+        gap: 1rem;
       }
 
       @media (min-width: 768px) {
@@ -157,39 +157,20 @@
       }
 
       .eyebrow {
-        margin: 0 0 1rem;
+        margin: 0 0 0.9rem;
         font-size: clamp(0.95rem, 1.2vw, 1.1rem);
         font-weight: 400;
         line-height: 1.4;
-        color: rgba(255, 255, 255, 0.88);
+        color: rgba(255, 255, 255, 0.9);
       }
 
       h1 {
-        margin: 0 0 1.25rem;
+        margin: 0;
         font-family: "Jozsika", Georgia, serif;
         font-weight: 300;
         font-size: clamp(2.1rem, 4.2vw, 3.4rem);
         line-height: 1.08;
         letter-spacing: -0.01em;
-      }
-
-      .status-pill {
-        display: inline-block;
-        margin: 0 0 1.75rem;
-        padding-bottom: 0.25rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.65);
-        font-size: 0.85rem;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
-
-      .body-copy {
-        margin: 0;
-        max-width: 34rem;
-        font-size: clamp(0.95rem, 1.2vw, 1.1rem);
-        line-height: 1.55;
-        color: rgba(255, 255, 255, 0.86);
       }
 
       footer {
@@ -259,12 +240,8 @@
 
       <main class="shell">
         <div class="content">
-          <p class="status-pill" data-i18n="pill">Próximamente</p>
           <p class="eyebrow" data-i18n="eyebrow">Espacio, Identidad de Marca &amp; Estrategia.</p>
           <h1 data-i18n="headline">Diseñamos espacios para marcas que tienen algo que decir.</h1>
-          <p class="body-copy" data-i18n="body">
-            Estamos preparando nuestra nueva web. Mientras tanto, puedes escribirnos directamente para hablar sobre tu proyecto.
-          </p>
         </div>
       </main>
 
@@ -292,29 +269,20 @@
     <script>
       const copy = {
         es: {
-          title: "Sens*hac — Próximamente",
-          pill: "Próximamente",
           eyebrow: "Espacio, Identidad de Marca & Estrategia.",
           headline: "Diseñamos espacios para marcas que tienen algo que decir.",
-          body: "Estamos preparando nuestra nueva web. Mientras tanto, puedes escribirnos directamente para hablar sobre tu proyecto.",
           contactHeading: "Contacto",
           followHeading: "Síguenos",
         },
         ca: {
-          title: "Sens*hac — Pròximament",
-          pill: "Pròximament",
           eyebrow: "Espai, Identitat de Marca & Estratègia.",
           headline: "Dissenyem espais per a marques que tenen alguna cosa a dir.",
-          body: "Estem preparant la nostra nova web. Mentrestant, pots escriure'ns directament per parlar del teu projecte.",
           contactHeading: "Contacte",
           followHeading: "Segueix-nos",
         },
         en: {
-          title: "Sens*hac — Coming Soon",
-          pill: "Coming Soon",
           eyebrow: "Space, Brand Identity & Strategy.",
           headline: "We design spaces for brands with something to say.",
-          body: "We are crafting our new website. In the meantime, reach out directly to talk about your project.",
           contactHeading: "Contact",
           followHeading: "Follow us",
         },
@@ -323,7 +291,6 @@
       function setLang(lang) {
         const t = copy[lang] || copy.es;
         document.documentElement.lang = lang;
-        document.title = t.title;
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.getAttribute("data-i18n");
           if (t[key]) el.textContent = t[key];
