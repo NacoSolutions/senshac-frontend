@@ -173,6 +173,33 @@
         letter-spacing: -0.01em;
       }
 
+      .cta-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45em;
+        margin-top: 2rem;
+        padding-bottom: 0.2rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+        color: #fff;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        transition: opacity 0.2s, border-color 0.2s;
+      }
+
+      .cta-link:hover {
+        opacity: 0.72;
+        border-bottom-color: rgba(255, 255, 255, 0.45);
+      }
+
+      .cta-link svg {
+        width: 1.05em;
+        height: 1.05em;
+        flex-shrink: 0;
+      }
+
       footer {
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         padding-block: 1.75rem 2rem;
@@ -242,6 +269,18 @@
         <div class="content">
           <p class="eyebrow" data-i18n="eyebrow">Espacio, Identidad de Marca &amp; Estrategia.</p>
           <h1 data-i18n="headline">Diseñamos espacios para marcas que tienen algo que decir.</h1>
+          <a
+            href="https://wa.me/34661661426"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cta-link"
+          >
+            <span data-i18n="whatsappCta">WhatsApp</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
         </div>
       </main>
 
@@ -270,18 +309,21 @@
         es: {
           eyebrow: "Espacio, Identidad de Marca & Estrategia.",
           headline: "Diseñamos espacios para marcas que tienen algo que decir.",
+          whatsappCta: "WhatsApp",
           contactHeading: "Contacto",
           followHeading: "Síguenos",
         },
         ca: {
           eyebrow: "Espai, Identitat de Marca & Estratègia.",
           headline: "Dissenyem espais per a marques que tenen alguna cosa a dir.",
+          whatsappCta: "WhatsApp",
           contactHeading: "Contacte",
           followHeading: "Segueix-nos",
         },
         en: {
           eyebrow: "Space, Brand Identity & Strategy.",
           headline: "We design spaces for brands with something to say.",
+          whatsappCta: "WhatsApp",
           contactHeading: "Contact",
           followHeading: "Follow us",
         },
