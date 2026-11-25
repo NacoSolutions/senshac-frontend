@@ -157,13 +157,14 @@
       .lang-menu {
         position: absolute;
         right: 0;
-        top: calc(100% + 0.5rem);
-        min-width: 4.5rem;
+        top: calc(100% + 0.45rem);
+        min-width: 3.5rem;
         padding: 0.25rem 0;
-        background: #fff;
-        color: #111;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        background: rgba(13, 13, 13, 0.45);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.16);
         z-index: 20;
       }
 
@@ -174,11 +175,11 @@
       .lang-menu button {
         display: block;
         width: 100%;
-        padding: 0.45rem 0.9rem;
+        padding: 0.35rem 0.75rem;
         background: none;
         border: 0;
-        text-align: left;
-        color: #374151;
+        text-align: right;
+        color: rgba(255, 255, 255, 0.72);
         font: inherit;
         font-size: 0.8125rem;
         letter-spacing: 0.08em;
@@ -189,14 +190,36 @@
 
       .lang-menu button:hover,
       .lang-menu button:focus-visible {
-        background: #111;
+        background: rgba(255, 255, 255, 0.12);
         color: #fff;
         outline: none;
       }
 
       .lang-menu button[aria-current="true"] {
         font-weight: 600;
-        color: #000;
+        color: #fff;
+      }
+
+      #cursor-circle {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 40px;
+        height: 40px;
+        background: #f7f8fa;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 999999;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        mix-blend-mode: difference;
+      }
+
+      @media (hover: none) {
+        #cursor-circle {
+          display: none;
+        }
       }
 
       main {
@@ -314,6 +337,7 @@
     </style>
   </head>
   <body>
+    <div id="cursor-circle" aria-hidden="true"></div>
     <div class="bg" aria-hidden="true"></div>
     <div class="page">
       <header class="shell">
@@ -501,6 +525,24 @@
 
       const browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
       if (copy[browserLang]) setLang(browserLang);
+
+      const cursor = document.getElementById("cursor-circle");
+      if (cursor && window.matchMedia("(hover: hover)").matches) {
+        let isHovering = false;
+        window.addEventListener("mousemove", (e) => {
+          cursor.style.left = `${e.clientX}px`;
+          cursor.style.top = `${e.clientY}px`;
+          cursor.style.opacity = "1";
+          const interactive = Boolean(e.target.closest("a, button"));
+          if (interactive !== isHovering) {
+            isHovering = interactive;
+            cursor.style.transform = `translate(-50%, -50%) scale(${isHovering ? 1.5 : 1})`;
+          }
+        });
+        document.addEventListener("mouseleave", () => {
+          cursor.style.opacity = "0";
+        });
+      }
     </script>
   </body>
 </html>
