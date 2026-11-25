@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sens*hac — Próximamente</title>
+    <meta
+      name="description"
+      content="Sens*hac — Espacio, Identidad de Marca & Estrategia. Nueva web próximamente."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://media.senshac.com" crossorigin />
+    <style>
+      @font-face {
+        font-family: "Jozsika";
+        src: url("https://media.senshac.com/fonts/jozsika-light-cb357743.woff2") format("woff2");
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Sinteca";
+        src: url("https://media.senshac.com/fonts/sinteca/f0d31aad8d62d053c99b97190a47e2d246ae227e9e99c6a5d5cff09ac4bf19cd/sinteca-regular.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Sinteca";
+        src: url("https://media.senshac.com/fonts/sinteca/f0d31aad8d62d053c99b97190a47e2d246ae227e9e99c6a5d5cff09ac4bf19cd/sinteca-medium.woff2") format("woff2");
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Sinteca";
+        src: url("https://media.senshac.com/fonts/sinteca/f0d31aad8d62d053c99b97190a47e2d246ae227e9e99c6a5d5cff09ac4bf19cd/sinteca-semibold.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Space Mono";
+        src: url("https://media.senshac.com/fonts/space-mono/d9ee25f2cfb7fbc32e3f42ab807e7fca3ab4ff351dcbbb8b66996f940613f7e6/SpaceMono-Bold.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: #0d0d0d;
+        color: #fff;
+        font-family: "Sinteca", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        position: relative;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.56) 55%, rgba(0, 0, 0, 0.82) 100%),
+          url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center / cover no-repeat;
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        width: min(100% - 3rem, 88vw);
+        margin-inline: auto;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 1.75rem;
+      }
+
+      .brand-mark {
+        display: inline;
+        font-family: "Sinteca", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        font-synthesis: weight;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        color: #fff;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .brand-mark__star {
+        font-family: "Space Mono", monospace;
+        font-size: 0.7em;
+        font-weight: 700;
+        vertical-align: super;
+        margin-inline: 0.03em;
+      }
+
+      .lang-switch {
+        display: flex;
+        gap: 0.9rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .lang-switch button {
+        background: none;
+        border: 0;
+        padding: 0.2rem 0;
+        color: rgba(255, 255, 255, 0.62);
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        cursor: pointer;
+        border-bottom: 1px solid transparent;
+        transition: color 0.2s, border-color 0.2s;
+      }
+
+      .lang-switch button:hover,
+      .lang-switch button[aria-pressed="true"] {
+        color: #fff;
+        border-bottom-color: #fff;
+      }
+
+      main {
+        padding-block: clamp(4rem, 12vh, 9rem) clamp(3rem, 8vh, 6rem);
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        main {
+          grid-template-columns: minmax(0, 34fr) minmax(0, 7fr) minmax(0, 59fr);
+        }
+        .content { grid-column: 3; }
+      }
+
+      .eyebrow {
+        margin: 0 0 1rem;
+        font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+        font-weight: 400;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      h1 {
+        margin: 0 0 1.25rem;
+        font-family: "Jozsika", Georgia, serif;
+        font-weight: 300;
+        font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+      }
+
+      .status-pill {
+        display: inline-block;
+        margin: 0 0 1.75rem;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .body-copy {
+        margin: 0;
+        max-width: 34rem;
+        font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        padding-block: 1.75rem 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem 2.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+
+      .footer-cols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3.5rem;
+      }
+
+      .footer-col h2 {
+        margin: 0 0 0.4rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .footer-col a {
+        display: block;
+        color: rgba(255, 255, 255, 0.88);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: opacity 0.2s;
+      }
+
+      .footer-col a:hover { opacity: 0.65; }
+
+      .footer-social {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.25rem;
+      }
+
+      .footer-star {
+        font-family: "Space Mono", monospace;
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 700;
+        line-height: 0.7;
+        user-select: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="page">
+      <header class="shell">
+        <a href="/" class="brand-mark" aria-label="Senshac">
+          <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="ca" aria-pressed="false">CA</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </header>
+
+      <main class="shell">
+        <div class="content">
+          <p class="status-pill" data-i18n="pill">Próximamente</p>
+          <p class="eyebrow" data-i18n="eyebrow">Espacio, Identidad de Marca &amp; Estrategia.</p>
+          <h1 data-i18n="headline">Diseñamos espacios para marcas que tienen algo que decir.</h1>
+          <p class="body-copy" data-i18n="body">
+            Estamos preparando nuestra nueva web. Mientras tanto, puedes escribirnos directamente para hablar sobre tu proyecto.
+          </p>
+        </div>
+      </main>
+
+      <footer class="shell">
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h2 data-i18n="contactHeading">Contacto</h2>
+            <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+            <a href="tel:+34661661426">+34 661 661 426</a>
+          </div>
+          <div class="footer-col">
+            <h2 data-i18n="followHeading">Síguenos</h2>
+            <div class="footer-social">
+              <a href="https://instagram.com/senshac" target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a href="https://www.linkedin.com/company/senshac" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://www.pinterest.com/senshac" target="_blank" rel="noopener noreferrer">Pinterest</a>
+              <a href="https://www.houzz.es/profesionales/disenadores-de-interiores-y-decoradores/senshac" target="_blank" rel="noopener noreferrer">Houzz</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-star" aria-hidden="true">*</div>
+      </footer>
+    </div>
+
+    <script>
+      const copy = {
+        es: {
+          title: "Sens*hac — Próximamente",
+          pill: "Próximamente",
+          eyebrow: "Espacio, Identidad de Marca & Estrategia.",
+          headline: "Diseñamos espacios para marcas que tienen algo que decir.",
+          body: "Estamos preparando nuestra nueva web. Mientras tanto, puedes escribirnos directamente para hablar sobre tu proyecto.",
+          contactHeading: "Contacto",
+          followHeading: "Síguenos",
+        },
+        ca: {
+          title: "Sens*hac — Pròximament",
+          pill: "Pròximament",
+          eyebrow: "Espai, Identitat de Marca & Estratègia.",
+          headline: "Dissenyem espais per a marques que tenen alguna cosa a dir.",
+          body: "Estem preparant la nostra nova web. Mentrestant, pots escriure'ns directament per parlar del teu projecte.",
+          contactHeading: "Contacte",
+          followHeading: "Segueix-nos",
+        },
+        en: {
+          title: "Sens*hac — Coming Soon",
+          pill: "Coming Soon",
+          eyebrow: "Space, Brand Identity & Strategy.",
+          headline: "We design spaces for brands with something to say.",
+          body: "We are crafting our new website. In the meantime, reach out directly to talk about your project.",
+          contactHeading: "Contact",
+          followHeading: "Follow us",
+        },
+      };
+
+      function setLang(lang) {
+        const t = copy[lang] || copy.es;
+        document.documentElement.lang = lang;
+        document.title = t.title;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (t[key]) el.textContent = t[key];
+        });
+        document.querySelectorAll(".lang-switch button").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+        });
+      }
+
+      document.querySelectorAll(".lang-switch button").forEach((btn) => {
+        btn.addEventListener("click", () => setLang(btn.dataset.lang));
+      });
+
+      const browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
+      if (copy[browserLang]) setLang(browserLang);
+    </script>
+  </body>
+</html>
