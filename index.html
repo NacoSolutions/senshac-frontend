@@ -87,7 +87,7 @@
         margin-inline: auto;
       }
 
-      header {
+      header.shell {
         position: relative;
         z-index: 30;
         display: flex;
@@ -158,8 +158,8 @@
         position: absolute;
         right: 0;
         top: calc(100% + 0.45rem);
-        min-width: 3.5rem;
-        padding: 0.25rem 0;
+        width: max-content;
+        padding: 0.2rem 0;
         background: rgba(13, 13, 13, 0.45);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
@@ -175,10 +175,10 @@
       .lang-menu button {
         display: block;
         width: 100%;
-        padding: 0.35rem 0.75rem;
+        padding: 0.3rem 0.65rem;
         background: none;
         border: 0;
-        text-align: right;
+        text-align: center;
         color: rgba(255, 255, 255, 0.72);
         font: inherit;
         font-size: 0.8125rem;
@@ -529,10 +529,15 @@
       const cursor = document.getElementById("cursor-circle");
       if (cursor && window.matchMedia("(hover: hover)").matches) {
         let isHovering = false;
+        let hideTimer;
         window.addEventListener("mousemove", (e) => {
           cursor.style.left = `${e.clientX}px`;
           cursor.style.top = `${e.clientY}px`;
           cursor.style.opacity = "1";
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            cursor.style.opacity = "0";
+          }, 2200);
           const interactive = Boolean(e.target.closest("a, button"));
           if (interactive !== isHovering) {
             isHovering = interactive;
@@ -540,6 +545,7 @@
           }
         });
         document.addEventListener("mouseleave", () => {
+          clearTimeout(hideTimer);
           cursor.style.opacity = "0";
         });
       }
