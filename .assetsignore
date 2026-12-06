@@ -1,0 +1,12 @@
+.git
+.gitignore
+.envrc
+.devenv*
+.wrangler
+devenv.*
+README.md
+scripts
+tests
+package.json
+bun.lock*
+node_modules
