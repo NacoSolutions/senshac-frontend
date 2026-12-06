@@ -1,0 +1,31 @@
+# Sens*hac — Full language-model reference
+
+Sens*hac is a Barcelona-based interior design studio founded by Ester Cobles Pérez. It provides interior design and strategic consultation.
+
+## Contact
+- Email: ester@senshac.com
+- Phone: +34 661 661 426
+- WhatsApp: https://wa.me/34661661426
+
+## Launched pages on senshac.com
+The supported language codes are `es`, `ca`, and `en`.
+
+- `/` — Coming Soon landing page.
+- `/{lang}/methods/consultation` — Strategic interior-design consultation for 295 € + IVA. Includes a 90-minute session and a roadmap delivered within 72 hours. The full consultation fee is credited toward project fees. Booking: https://cal.com/senshac/consultation
+- `/{lang}/contact` — Direct inquiry form. Add `?mode=guided` for guided inquiry mode.
+- `/{lang}/privacy-policy` — Privacy policy.
+- `/{lang}/legal-notice` — Legal notice.
+
+## Machine-readable APIs and discovery
+- `GET /api/inquiry` — inquiry API read endpoint.
+- `POST /api/inquiry` — submit an inquiry.
+- `GET /sitemap.xml` — launched-route sitemap with language alternates.
+- `GET /robots.txt` — crawler directives.
+- `GET /llms-full.txt` — this full reference.
+- `GET /llms.txt` — concise reference.
+
+## Markdown content negotiation
+Any launched page can be requested as Markdown by sending `Accept: text/markdown`. Alternatively, append `.md` to the launched page path (including a trailing slash if desired). Markdown responses contain YAML front matter with title, description, and canonical URL, followed by page content.
+
+## Scope
+Only the routes above are launched and documented here. Unlaunched routes and APIs are intentionally omitted.

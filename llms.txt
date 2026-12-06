@@ -1,0 +1,22 @@
+# Sens*hac
+
+Sens*hac is a Barcelona-based interior design studio founded by Ester Cobles Pérez.
+
+Contact: ester@senshac.com | +34 661 661 426 | WhatsApp: https://wa.me/34661661426
+
+## Launched pages
+- https://senshac.com/ — Coming Soon
+- `/{lang}/methods/consultation` — 295 € + IVA; 90-minute strategic session; 72h roadmap; 100% credited toward project fees. Book: https://cal.com/senshac/consultation
+- `/{lang}/contact` — Direct contact and `?mode=guided` inquiry
+- `/{lang}/privacy-policy`
+- `/{lang}/legal-notice`
+
+Supported `lang`: `es`, `ca`, `en`.
+
+## Machine-readable APIs
+- `GET /api/inquiry`
+- `POST /api/inquiry`
+- `GET /sitemap.xml`
+- `GET /robots.txt`
+- `GET /llms-full.txt`
+- Markdown content negotiation: send `Accept: text/markdown` or append `.md` to any launched page.
