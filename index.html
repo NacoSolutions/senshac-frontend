@@ -87,6 +87,10 @@
         margin-inline: auto;
       }
 
+      .header-nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.25rem); }
+      .header-nav a { color: #fff; text-decoration: none; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; transition: opacity 0.2s; white-space: nowrap; }
+      .header-nav a:hover { opacity: 0.72; }
+      @media (max-width: 420px) { .header-nav { gap: 0.65rem; } .header-nav a { font-size: 0.68rem; letter-spacing: 0.04em; } header.shell { width: calc(100% - 1.5rem); } }
       header.shell {
         position: relative;
         z-index: 30;
@@ -344,6 +348,7 @@
         <a href="/" class="brand-mark" aria-label="Senshac">
           <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
         </a>
+        <nav class="header-nav" aria-label="Menu"><a id="nav-consultation" href="/es/methods/consultation" data-i18n="navConsultation">Consultoría</a><a id="nav-contact" href="/es/contact" data-i18n="navContact">Contacto</a></nav>
         <div class="lang-dropdown">
           <button
             type="button"
@@ -459,6 +464,7 @@
     <script>
       const copy = {
         es: {
+          navConsultation: "Consultoría", navContact: "Contacto", privacyLabel: "Política de Privacidad", legalLabel: "Aviso Legal",
           eyebrow: "Espacio, Identidad de Marca & Estrategia.",
           headline: "Diseñamos espacios para marcas que tienen algo que decir.",
           whatsappCta: "WhatsApp",
@@ -466,6 +472,7 @@
           followHeading: "Síguenos",
         },
         ca: {
+          navConsultation: "Consultoria", navContact: "Contacte", privacyLabel: "Política de Privacitat", legalLabel: "Avís Legal",
           eyebrow: "Espai, Identitat de Marca & Estratègia.",
           headline: "Dissenyem espais per a marques que tenen alguna cosa a dir.",
           whatsappCta: "WhatsApp",
@@ -473,6 +480,7 @@
           followHeading: "Segueix-nos",
         },
         en: {
+          navConsultation: "Consultation", navContact: "Contact", privacyLabel: "Privacy Policy", legalLabel: "Legal Notice",
           eyebrow: "Space, Brand Identity & Strategy.",
           headline: "We design spaces for brands with something to say.",
           whatsappCta: "WhatsApp",
@@ -494,13 +502,12 @@
         const t = copy[lang] || copy.es;
         document.documentElement.lang = lang;
         langCurrent.textContent = lang.toUpperCase();
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
-          const key = el.getAttribute("data-i18n");
-          if (t[key]) el.textContent = t[key];
-        });
-        langMenu.querySelectorAll("button").forEach((btn) => {
-          btn.setAttribute("aria-current", String(btn.dataset.lang === lang));
-        });
+        document.querySelectorAll("[data-i18n]").forEach((el) => { const key = el.getAttribute("data-i18n"); if (t[key]) el.textContent = t[key]; });
+        document.getElementById("nav-consultation").href = `/${lang}/methods/consultation`;
+        document.getElementById("nav-contact").href = `/${lang}/contact`;
+        document.querySelectorAll("[data-legal]").forEach((el) => { el.textContent = t[el.dataset.legal]; el.href = `/${lang}/${el.dataset.legal === "privacyLabel" ? "privacy-policy" : "legal-notice"}`; });
+        localStorage.setItem("senshac_lang", lang);
+        langMenu.querySelectorAll("button").forEach((btn) => btn.setAttribute("aria-current", String(btn.dataset.lang === lang)));
         closeMenu();
       }
 
@@ -524,7 +531,8 @@
       });
 
       const browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
-      if (copy[browserLang]) setLang(browserLang);
+      const preferredLang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("senshac_lang") || browserLang;
+      setLang(copy[preferredLang] ? preferredLang : "es");
 
       const cursor = document.getElementById("cursor-circle");
       if (cursor && window.matchMedia("(hover: hover)").matches) {
