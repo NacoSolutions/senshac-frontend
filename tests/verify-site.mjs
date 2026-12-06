@@ -9,3 +9,9 @@ for (const file of expected) await access(file);
 const errors=[];
 for (const file of htmlFiles) { const html=await readFile(file,'utf8'); for(const token of ['cutover.senshac.com','ClientRouter','/es/works','/ca/works','/en/works','/es/studio','/ca/studio','/en/studio','href="/es/methods"']) if(html.includes(token)) errors.push(`${file}: ${token}`); for(const m of html.matchAll(/(?:href|src)="(\/_astro\/[^\"]+|\/favicon[^\"]*)"/g)) { const target=path.join(root,m[1]); try { await access(target); } catch { errors.push(`${file}: missing ${m[1]}`); } } }
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1}else console.log(`Verified ${expected.length} required HTML outputs; scanned ${htmlFiles.length} HTML files.`);
+
+for (const file of ['robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'functions/_middleware.js']) await access(path.join(root, file));
+const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
+if (!/<urlset\b[^>]*xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/.test(sitemap)) errors.push('sitemap.xml: invalid or missing urlset');
+if (/https:\/\/senshac\.com\/(?:works|studio)(?:\/|<)/.test(sitemap)) errors.push('sitemap.xml: contains an unlaunched route');
+if(errors.length){console.error(errors.join('\n'));process.exitCode=1}else console.log('Verified discovery files and sitemap route scope.');
