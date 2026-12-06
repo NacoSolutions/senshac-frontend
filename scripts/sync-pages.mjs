@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const origin = 'https://cutover.senshac.com';
 const langs = ['es', 'ca', 'en'];
-const routes = ['contact', 'methods/consultation', 'privacy-policy', 'legal-notice'];
+const routes = ['contact', 'consultation', 'privacy-policy', 'legal-notice'];
 const labels = { es: ['Consultoría', 'Contacto'], ca: ['Consultoria', 'Contacte'], en: ['Consultation', 'Contact'] };
 const back = { es: '← Volver al inicio', ca: "← Tornar a l'inici", en: '← Back to home' };
 const assets = new Set();
@@ -19,20 +19,20 @@ for (const lang of langs) for (const route of routes) {
   const contact = route === 'contact';
   const modes = contact ? [{ guided: false, query: '', folder: `${lang}/contact` }, { guided: true, query: '?mode=guided', folder: `${lang}/contact/guided` }] : [{ guided: false, query: '/', folder: `${lang}/${route}` }];
   for (const mode of modes) {
-    const url = `${origin}/${lang}/${route}${mode.query}`;
+    const url = `${origin}/${lang}/${route === 'consultation' ? 'methods/consultation' : route}${mode.query}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
-    let html = (await response.text()).replaceAll(origin, 'https://senshac.com')
+    let html = (await response.text()).replaceAll(origin, 'https://senshac.com').replaceAll(/\/(?:es|ca|en)\/methods\/consultation/g, (value) => value.replace('/methods/consultation', '/consultation'))
       .replace(/<meta[^>]+astro-view-transitions-(?:enabled|fallback)[^>]*>/gi, '')
       .replace(/<script[^>]+ClientRouter[^>]*><\/script>/gi, '')
       .replace(/<link([^>]*?)href="(\/_astro\/global-[^"]+\.css)"([^>]*?)as="style"[^>]*>/gi, '<link rel="stylesheet" href="$2">');
-    const consultationHref = `/${lang}/methods/consultation`, contactHref = `/${lang}/contact`;
+    const consultationHref = `/${lang}/consultation`, contactHref = `/${lang}/contact`;
     html = html.replace(/href="\/(?:es|ca|en)\/"/g, `href="/?lang=${lang}"`)
       .replace(/href="\/(?:es|ca|en)\/methods"/g, `href="/?lang=${lang}"`)
       .replace(/← (?:Volver a servicios|Tornar a serveis|Back to services)/g, back[lang]);
     const appearance = route.includes('policy') || route.includes('legal') ? 'transparent-dark' : 'transparent-light';
     const color = appearance === 'transparent-dark' ? 'text-gray-800 hover:text-black' : 'text-white hover:opacity-75';
-    html = html.replace(/<ul\s+class="order-3[^"]*"[^>]*>[\s\S]*?<\/ul>/, `<ul class="order-3 flex w-full list-none items-center justify-end gap-6 overflow-x-auto p-0 text-[11px] sm:gap-8 sm:text-xs lg:order-2 lg:col-[6/11] lg:row-start-1 lg:w-full lg:justify-end lg:gap-8 lg:overflow-visible"><li><a href="${consultationHref}" class="whitespace-nowrap text-[11px] uppercase tracking-[0.06em] transition-colors sm:text-xs lg:text-[var(--type-nav)] lg:tracking-[0.1em]${route === 'methods/consultation' ? ' font-medium' : ''}" x-bind:class="appearance === '${appearance}' ? '${color}' : 'text-gray-800 hover:text-black'"${route === 'methods/consultation' ? ' aria-current="page"' : ''}><span>${labels[lang][0]}</span></a></li><li><a href="${contactHref}" class="whitespace-nowrap text-[11px] uppercase tracking-[0.06em] transition-colors sm:text-xs lg:text-[var(--type-nav)] lg:tracking-[0.1em]${route === 'contact' ? ' font-medium' : ''}" x-bind:class="appearance === '${appearance}' ? '${color}' : 'text-gray-800 hover:text-black'"${route === 'contact' ? ' aria-current="page"' : ''}><span>${labels[lang][1]}</span></a></li></ul>`);
+    html = html.replace(/<ul\s+class="order-3[^"]*"[^>]*>[\s\S]*?<\/ul>/, `<ul class="order-3 flex w-full list-none items-center justify-end gap-6 overflow-x-auto p-0 text-[11px] sm:gap-8 sm:text-xs lg:order-2 lg:col-[6/11] lg:row-start-1 lg:w-full lg:justify-end lg:gap-8 lg:overflow-visible"><li><a href="${consultationHref}" class="whitespace-nowrap text-[11px] uppercase tracking-[0.06em] transition-colors sm:text-xs lg:text-[var(--type-nav)] lg:tracking-[0.1em]${route === 'consultation' ? ' font-medium' : ''}" x-bind:class="appearance === '${appearance}' ? '${color}' : 'text-gray-800 hover:text-black'"${route === 'consultation' ? ' aria-current="page"' : ''}><span>${labels[lang][0]}</span></a></li><li><a href="${contactHref}" class="whitespace-nowrap text-[11px] uppercase tracking-[0.06em] transition-colors sm:text-xs lg:text-[var(--type-nav)] lg:tracking-[0.1em]${route === 'contact' ? ' font-medium' : ''}" x-bind:class="appearance === '${appearance}' ? '${color}' : 'text-gray-800 hover:text-black'"${route === 'contact' ? ' aria-current="page"' : ''}><span>${labels[lang][1]}</span></a></li></ul>`);
     if (contact) html = html.replace('</body>', `${contactScript(lang, mode.guided)}</body>`);
     for (const match of html.matchAll(/(?:href|src)="(\/_astro\/[^\"]+\.(?:css|js))"/g)) assets.add(match[1].slice(7));
     await mkdir(mode.folder, { recursive: true });

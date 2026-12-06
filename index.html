@@ -348,7 +348,7 @@
         <a href="/" class="brand-mark" aria-label="Senshac">
           <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
         </a>
-        <nav class="header-nav" aria-label="Menu"><a id="nav-consultation" href="/es/methods/consultation" data-i18n="navConsultation">Consultoría</a><a id="nav-contact" href="/es/contact" data-i18n="navContact">Contacto</a></nav>
+        <nav class="header-nav" aria-label="Menu"><a id="nav-consultation" href="/es/consultation" data-i18n="navConsultation">Consultoría</a><a id="nav-contact" href="/es/contact" data-i18n="navContact">Contacto</a></nav>
         <div class="lang-dropdown">
           <button
             type="button"
@@ -504,7 +504,7 @@
         document.documentElement.lang = lang;
         langCurrent.textContent = lang.toUpperCase();
         document.querySelectorAll("[data-i18n]").forEach((el) => { const key = el.getAttribute("data-i18n"); if (t[key]) el.textContent = t[key]; });
-        document.getElementById("nav-consultation").href = `/${lang}/methods/consultation`;
+        document.getElementById("nav-consultation").href = `/${lang}/consultation`;
         document.getElementById("nav-contact").href = `/${lang}/contact`;
         document.querySelectorAll("[data-legal]").forEach((el) => { el.textContent = t[el.dataset.legal]; el.href = `/${lang}/${el.dataset.legal === "privacyLabel" ? "privacy-policy" : "legal-notice"}`; });
         localStorage.setItem("senshac_lang", lang);
