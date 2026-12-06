@@ -11,3 +11,4 @@ export async function onRequestGet(context) {
     res = await context.env.ASSETS.fetch(new URL(res.headers.get('location'), url.origin));
   }
   return new Response(res.body, { status: res.status, headers: res.headers });
+}
