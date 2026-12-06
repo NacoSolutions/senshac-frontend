@@ -17,23 +17,19 @@ function textContent(value) {
 }
 
 function agentContactSection(targetPath) {
-  const langMatch = targetPath.match(/^\/(es|ca|en)\/(contact|methods\/consultation)/);
+  const langMatch = targetPath.match(/^\/(es|ca|en)\/(contact|consultation)/);
   if (!langMatch) return '';
   const [, lang, route] = langMatch;
-  const isConsultation = route === 'methods/consultation';
-  const mode = isConsultation ? 'consultation' : 'direct';
+  const isConsultation = route === 'consultation';
   const template = JSON.stringify({
-    mode,
     name: '<Full name>',
     email: '<reply@example.com>',
-    phone: '<optional>',
-    company: '<optional>',
+    message: '<Your inquiry>',
     lang,
-    ...(isConsultation ? { service: 'strategic-consultation' } : {}),
-    message: '<Project summary, space details, location, timeline, or questions>',
+    ...(isConsultation ? { mode: 'consultation' } : {}),
   }, null, 2);
 
-  return `\n\n## Submit an Inquiry (API or Email)\n\nSubmitting an inquiry implies acceptance of the [Privacy Policy](https://senshac.com/${lang}/privacy-policy).\n\n### JSON API (\`POST https://senshac.com/api/inquiry\`)\n\n\`\`\`json\n${template}\n\`\`\`\n\n${isConsultation ? '' : `- Guided questionnaire schema & options: \`GET https://senshac.com/api/inquiry\`\n`}- Direct email fallback: [ester@senshac.com](mailto:ester@senshac.com)`;
+  return `\n\n## Submit an Inquiry\n\nSubmitting implies acceptance of https://senshac.com/${lang}/privacy-policy.\n\nPOST https://senshac.com/api/inquiry\nContent-Type: application/json\n\n\`\`\`json\n${template}\n\`\`\`\n\nEmail fallback: ester@senshac.com`;
 }
 
 function toMarkdown(html, url, targetPath) {
@@ -51,7 +47,9 @@ function toMarkdown(html, url, targetPath) {
     .replace(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi, (_, content) => `\n\n${textContent(content)}\n\n`)
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]*>/g, ' ');
-  body = decodeEntities(body).replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  body = decodeEntities(body).replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+    .replace(/^\s*(?:← (?:Volver al inicio|Tornar a l'inici|Back to home)|\[(?:Prefer to answer the guided questionnaire\?|¿Prefieres responder al cuestionario guiado\?|Prefereixes respondre al qüestionari guiat\?)\]\([^\n]*\))\s*$/gm, '')
+    .replace(/\n{3,}/g, '\n\n').trim();
   const yaml = `---\ntitle: "${title.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"\ndescription: "${description.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"\nurl: "${url}"\n---`;
   return `${yaml}\n\n${body}${agentContactSection(targetPath)}\n`;
 }
