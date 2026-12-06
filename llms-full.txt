@@ -1,28 +1,20 @@
-# Sens*hac — Full language-model reference
+# Sens*hac — LLM Reference
 
-Sens*hac is a Barcelona-based interior design studio founded by Ester Cobles Pérez. It provides interior design and strategic consultation.
+Barcelona-based interior design studio founded by Ester Cobles Pérez.
 
-## Contact
-- Email: ester@senshac.com
-- Phone: +34 661 661 426
-- WhatsApp: https://wa.me/34661661426
+Contact: ester@senshac.com | +34 661 661 426 | https://wa.me/34661661426
 
 ## Pages
-The supported language codes are `es`, `ca`, and `en`.
+- https://senshac.com/
+- https://senshac.com/{lang}/consultation
+- https://senshac.com/{lang}/contact
+- https://senshac.com/{lang}/privacy-policy
+- https://senshac.com/{lang}/legal-notice
 
-- `/` — Home.
-- `/{lang}/methods/consultation` — Strategic interior-design consultation for 295 € + IVA. Includes a 90-minute session and a roadmap delivered within 72 hours. The full consultation fee is credited toward project fees. Booking: https://cal.com/senshac/consultation
-- `/{lang}/contact` — Direct inquiry form. Add `?mode=guided` for guided inquiry mode.
-- `/{lang}/privacy-policy` — Privacy policy.
-- `/{lang}/legal-notice` — Legal notice.
+## Submit an inquiry
+POST https://senshac.com/api/inquiry
+Content-Type: application/json
 
-## Machine-readable APIs and discovery
-- `GET /api/inquiry` — inquiry API read endpoint.
-- `POST /api/inquiry` — submit an inquiry.
-- `GET /sitemap.xml` — sitemap with language alternates.
-- `GET /robots.txt` — crawler directives.
-- `GET /llms-full.txt` — this full reference.
-- `GET /llms.txt` — concise reference.
+{"name":"Your name","email":"you@example.com","message":"Your inquiry","lang":"es"}
 
-## Markdown content negotiation
-Any page can be requested as Markdown by sending `Accept: text/markdown`. Alternatively, append `.md` to the page path (including a trailing slash if desired). Markdown responses contain YAML front matter with title, description, and canonical URL, followed by page content.
+Optional `mode`: `"direct"` | `"consultation"` | `"guided"`.
