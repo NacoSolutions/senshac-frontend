@@ -6,6 +6,7 @@ export async function onRequestPost({ request, params }) {
   const upstreamUrl = `https://senshac-web.pages.dev/${lang}/api/contact`;
   const headers = new Headers();
   for (const key of ['content-type', 'accept', 'user-agent']) { const value = request.headers.get(key); if (value) headers.set(key, value); }
+  headers.set('origin', 'https://senshac-web.pages.dev');
   const referer = request.headers.get('referer');
   if (referer) { const parsed = new URL(referer); if (parsed.origin === new URL(request.url).origin) { parsed.host = 'senshac-web.pages.dev'; parsed.protocol = 'https:'; headers.set('referer', parsed.toString()); } }
   const response = await fetch(upstreamUrl, { method: 'POST', headers, body: request.body, redirect: 'manual' });
