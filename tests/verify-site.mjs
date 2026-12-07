@@ -19,3 +19,15 @@ const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
 if (!/<urlset\b[^>]*xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/.test(sitemap)) errors.push('sitemap.xml: invalid or missing urlset');
 if (/https:\/\/senshac\.com\/(?:works|studio)(?:\/|<)/.test(sitemap)) errors.push('sitemap.xml: contains an unlaunched route');
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1}else console.log('Verified discovery files and sitemap route scope.');
+
+const functionFiles = [];
+async function walkFunctions(dir) { for (const entry of await readdir(dir, { withFileTypes: true })) { const file = path.join(dir, entry.name); if (entry.isDirectory()) await walkFunctions(file); else if (/\.(?:js|mjs)$/.test(entry.name)) functionFiles.push(file); } }
+await walkFunctions(path.join(root, 'functions'));
+for (const file of ['functions/[lang]/api/contact.js', 'functions/api/inquiry.js', ...functionFiles.map(file => path.relative(root, file))]) {
+  const { spawnSync } = await import('node:child_process');
+  const check = spawnSync(process.execPath, ['--check', file], { cwd: root, encoding: 'utf8' });
+  if (check.status !== 0) errors.push(`${file}: syntax check failed: ${check.stderr.trim()}`);
+}
+for (const file of functionFiles) if ((await readFile(file, 'utf8')).includes('senshac-web.pages.dev')) errors.push(`${path.relative(root, file)}: contains proxy host`);
+
+if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; } else console.log(`Verified ${functionFiles.length} Cloudflare Function JavaScript files and proxy removal.`);
