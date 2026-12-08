@@ -1,0 +1,43 @@
+name: Prune Pages deployments
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prune old senshac-landing deployments (keep latest 20)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node - <<'EOF'
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+          if (!token || !accountId) throw new Error("Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID");
+          const base = `https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects/senshac-landing`;
+          const headers = { Authorization: `Bearer ${token}` };
+          const all = [];
+          for (let page = 1; page <= 20; page++) {
+            const res = await fetch(`${base}/deployments?per_page=25&page=${page}`, { headers });
+            const data = await res.json();
+            if (!data.success) throw new Error(JSON.stringify(data.errors));
+            const list = data.result || [];
+            all.push(...list);
+            if (list.length < 25) break;
+          }
+          const toDelete = all.slice(20);
+          let deleted = 0;
+          for (let i = 0; i < toDelete.length; i += 10) {
+            const batch = toDelete.slice(i, i + 10);
+            const results = await Promise.all(batch.map((d) =>
+              fetch(`${base}/deployments/${d.id}?force=true`, { method: "DELETE", headers }).then((r) => r.ok)
+            ));
+            deleted += results.filter(Boolean).length;
+          }
+          console.log(`Total deployments: ${all.length}; deleted: ${deleted}; kept: ${Math.min(all.length, 20)}`);
+          EOF
