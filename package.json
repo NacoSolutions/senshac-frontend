@@ -1,1 +1,1 @@
-{"name":"senshac-frontend","private":true,"type":"module","scripts":{"test":"bun tests/verify-site.mjs","build":"astro build"},"dependencies":{"astro":"^6.4.6"}}
+{"name":"senshac-frontend","private":true,"type":"module","scripts":{"test":"bun tests/verify-site.mjs","build":"astro build"},"dependencies":{"@unocss/astro":"^66.5.10","@unocss/preset-wind4":"^66.7.0","astro":"^6.4.6","unocss":"^66.5.10"}}
