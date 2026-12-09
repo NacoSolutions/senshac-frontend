@@ -89,7 +89,15 @@ for (const route of chromeRoutes) {
   if ((html.match(/<header\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared header`);
   if ((html.match(/<footer\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared footer`);
   if (!html.includes('lang-menu') || !html.includes(`href="/${locale}/contact"`)) errors.push(`${route}: missing locale menu or contact link`);
-  if (!html.includes(`href="/${locale}/"`)) errors.push(`${route}: header or footer home link must target /${locale}/`);
+  const homeUrl = `/${locale}/`;
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+  const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? '';
+  const homeAnchors = section => [...section.matchAll(/<a\b([^>]*)>/g)].filter(([, attributes]) => /aria-label="Senshac home"/.test(attributes));
+  const headerHomeAnchors = homeAnchors(header);
+  const footerHomeAnchors = homeAnchors(footer);
+  if (headerHomeAnchors.length !== 1 || !headerHomeAnchors[0][1].includes(`href="${homeUrl}"`)) errors.push(`${route}: header wordmark must link to ${homeUrl}`);
+  if (footerHomeAnchors.length !== 1 || !footerHomeAnchors[0][1].includes(`href="${homeUrl}"`)) errors.push(`${route}: footer star must link to ${homeUrl}`);
+  if (!/<span class="brand-mark brand-mark--wordmark brand-mark--header"[^>]*>/.test(header)) errors.push(`${route}: header wordmark markup is missing`);
   const languageTargets = page === 'home' ? ['es', 'ca', 'en'].map(language => `/${language}/`) : ['es', 'ca', 'en'].map(language => `/${language}/${page}`);
   for (const target of languageTargets) if (!html.includes(`href="${target}"`)) errors.push(`${route}: language menu is missing ${target}`);
   if (page === 'contact' || page === 'consultation') {
@@ -103,6 +111,8 @@ for (const route of chromeRoutes) {
   if (/<header\b|<footer\b/.test(source)) errors.push(`${file}: duplicate inline chrome remains`);
 }
 const sharedChromeCss = (await Promise.all(builtCssFiles.map(file => readFile(path.join(root, file.slice(1)), 'utf8')))).join('\n');
+if (!/\.brand-mark--wordmark(?:\[data-astro-cid-[^\]]+\])?\{[^}]*font-family:Sinteca,system-ui,sans-serif[^}]*font-size:2rem[^}]*font-weight:700/.test(sharedChromeCss)) errors.push('shared header: missing 2rem bold Sinteca wordmark styling');
+if (!/\.brand-mark--wordmark(?:\[data-astro-cid-[^\]]+\])? \.brand-mark__star(?:\[data-astro-cid-[^\]]+\])?\{[^}]*font-size:\.7em[^}]*vertical-align:super/.test(sharedChromeCss)) errors.push('shared header: missing superscript wordmark star styling');
 if (!/\.footer-link(?:\[data-astro-cid-[^\]]+\])?\{[^}]*display:inline-flex/.test(sharedChromeCss)) errors.push('homepage: missing compiled inline-flex footer link styling');
 if (!/\.lang-menu(?:\[data-astro-cid-[^\]]+\])?\{[^}]*backdrop-filter:blur\(10px\)/.test(sharedChromeCss)) errors.push('shared header: missing compiled language menu styling');
 if (!/header\[data-astro-cid-[^\]]+\]\[data-header-style=transparent\]\.bg-transparent:after\{content:none;display:none;border:0\}/.test(sharedChromeCss)) errors.push('shared header: legacy page-boundary rule is not suppressed');
