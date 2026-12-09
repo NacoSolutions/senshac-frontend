@@ -31,3 +31,28 @@ for (const file of functionFiles) {
 for (const file of functionFiles) if ((await readFile(file, 'utf8')).includes('senshac-web.pages.dev')) errors.push(`${path.relative(process.cwd(), file)}: contains proxy host`);
 
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; } else console.log(`Verified ${functionFiles.length} Cloudflare Function JavaScript files and proxy removal.`);
+
+const bodyExpectations = new Map([
+  ['index.html', ''],
+  ...['es', 'ca', 'en'].flatMap(locale => [
+    [`${locale}/contact/index.html`, 'font-sans antialiased'],
+    [`${locale}/contact/guided/index.html`, 'font-sans antialiased'],
+    [`${locale}/consultation/index.html`, 'font-sans antialiased'],
+    [`${locale}/privacy-policy/index.html`, 'font-sans antialiased pt-20'],
+    [`${locale}/legal-notice/index.html`, 'font-sans antialiased pt-20'],
+  ]),
+]);
+for (const [file, className] of bodyExpectations) {
+  const html = await readFile(path.join(root, file), 'utf8');
+  const bodies = [...html.matchAll(/<body\b([^>]*)>/g)];
+  const expectedTag = className ? `class="${className}"` : '';
+  if (bodies.length !== 1 || (bodies[0]?.[1] ?? '').trim() !== expectedTag) {
+    errors.push(`${file}: expected one body with ${expectedTag || 'no attributes'}`);
+  }
+}
+if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
+else console.log(`Verified body classes on ${bodyExpectations.size} route outputs.`);
+
+const contactCss = await readFile(path.join(root, 'styles/contact.css'), 'utf8');
+if (!contactCss.includes('.contact-form__choices-title{margin:0;font-family:var(--font-sans);font-size:1.15rem;font-weight:700}')) errors.push('contact stylesheet: project details heading lost bold sans styling');
+if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
