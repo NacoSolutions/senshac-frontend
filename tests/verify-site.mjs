@@ -60,9 +60,14 @@ const generatedCss = await Promise.all(builtCssFiles.map(file => readFile(path.j
 const preflightIndex = generatedCss.findIndex(css => /h1,h2,h3,h4,h5,h6\{font-size:inherit;font-weight:inherit\}/.test(css));
 if (!/<h1\s+data-i18n="headline"/.test(homeHtml)) errors.push('homepage: missing hero heading');
 const componentStyle = homeHtml.match(/<style>([^]*?)<\/style>/)?.[1] ?? '';
-if (!/\.page>header\{position:relative\}/.test(componentStyle)) errors.push('homepage component CSS: header must stay in the legacy home flex flow');
+if (/\.page>header\{position:relative\}/.test(componentStyle)) errors.push('homepage component CSS: shared header must retain fixed positioning');
 if (!/\.page>main h1\{[^}]*font-family:Jozsika,Georgia,serif[^}]*font-weight:300[^}]*font-size:clamp\(2\.1rem,4\.2vw,3\.4rem\)[^}]*line-height:1\.08[^}]*letter-spacing:-\.01em/.test(componentStyle)) errors.push('homepage component CSS: legacy hero typography rule is missing or incomplete');
-if (!homeCss.includes('.page > footer {') || !homeCss.includes('.page > footer .footer-list {')) errors.push('homepage stylesheet: legacy footer rules are not scoped to the legacy footer');
+if (homeCss.includes('.brand-mark') || homeCss.includes('.lang-')) errors.push('homepage stylesheet: shared brand and language styles must be owned by the Astro header');
+if (homeCss.includes('footer')) errors.push('homepage stylesheet: shared footer styles must be owned by the Astro footer');
+for (const selector of ['.brand-mark {', '.brand-mark__star {', '.footer-icon {', '.footer-arrow {']) {
+  if (new RegExp(`(^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}`).test(homeCss)) errors.push(`homepage stylesheet: unscoped shared chrome selector ${selector}`);
+}
+if (!/<footer\b[^>]*x-data=/.test(homeHtml)) errors.push('homepage: shared footer component is missing');
 if (preflightIndex < 0 || !builtCssFiles.includes('/styles/home.css')) errors.push('homepage: missing linked home CSS or generated UnoCSS preflight');
 else if (homeHtml.indexOf('<style>') < homeHtml.indexOf('href="' + builtCssFiles[preflightIndex] + '"')) errors.push('homepage: component typography must be emitted after generated UnoCSS preflight');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
