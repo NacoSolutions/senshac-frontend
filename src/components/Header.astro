@@ -15,7 +15,7 @@ const appearance = style === 'transparent' ? 'transparent-light' : 'transparent-
 const initialColor = style === 'transparent' ? 'white' : 'rgb(31 41 55)';
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const localizedPath = (language: string) => currentPath === '/'
-  ? `/?lang=${language}`
+  ? `/${language}/`
   : `/${language}${currentPath.replace(/^\/(es|ca|en)/, '')}`;
 const navUrl = (section: 'contact' | 'consultation') => `/${locale}/${section}`;
 ---
