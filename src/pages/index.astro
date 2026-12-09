@@ -8,7 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div id="cursor-circle" aria-hidden="true"></div>
     <div class="bg" aria-hidden="true"></div>
     <div class="page">
-<Header locale="es" page="home" style="transparent" />
+<Header locale="es" style="transparent" />
 
       <main class="shell">
         <div class="content">
@@ -17,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
       </main>
 
-<Footer locale="es" page="home" />
+<Footer locale="es" />
     </div>
 
     <script>
@@ -67,7 +67,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         document.querySelector("#nav-contact")?.setAttribute("href", `/${lang}/contact`);
         document.querySelectorAll("[data-legal]").forEach((el) => { el.textContent = t[el.dataset.legal]; el.href = `/${lang}/${el.dataset.legal === "privacyLabel" ? "privacy-policy" : "legal-notice"}`; });
         localStorage.setItem("senshac_lang", lang);
-        langMenu?.querySelectorAll("button").forEach((btn) => btn.setAttribute("aria-current", String(btn.dataset.lang === lang)));
+        langMenu?.querySelectorAll("a").forEach((link) => link.setAttribute("aria-current", String(new URL(link.href).searchParams.get("lang") === lang)));
         closeMenu();
       }
 
@@ -76,10 +76,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         const isOpen = !langMenu.hidden;
         langMenu.hidden = isOpen;
         langTrigger.setAttribute("aria-expanded", String(!isOpen));
-      });
-
-      langMenu?.querySelectorAll("button").forEach((btn) => {
-        btn.addEventListener("click", () => setLang(btn.dataset.lang));
       });
 
       document.addEventListener("click", (e) => {
