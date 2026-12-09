@@ -53,6 +53,19 @@ for (const [file, className] of bodyExpectations) {
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
 else console.log(`Verified body classes on ${bodyExpectations.size} route outputs.`);
 
+const homeHtml = await readFile(path.join(root, 'index.html'), 'utf8');
+const homeCss = await readFile(path.join(root, 'styles/home.css'), 'utf8');
+const builtCssFiles = [...homeHtml.matchAll(/href="([^"]+\.css)"/g)].map(match => match[1]);
+const generatedCss = await Promise.all(builtCssFiles.map(file => readFile(path.join(root, file.slice(1)), 'utf8')));
+const preflightIndex = generatedCss.findIndex(css => /h1,h2,h3,h4,h5,h6\{font-size:inherit;font-weight:inherit\}/.test(css));
+if (!homeHtml.includes('<h1 data-i18n="headline">')) errors.push('homepage: missing hero heading');
+if (!homeCss.includes('.page > main h1 {') || !homeCss.includes('font-size: clamp(2.1rem, 4.2vw, 3.4rem)')) errors.push('homepage stylesheet: hero heading does not restore legacy size after preflight');
+if (!homeCss.includes('.page > footer {') || !homeCss.includes('.page > footer .footer-list {')) errors.push('homepage stylesheet: legacy footer rules are not scoped to the legacy footer');
+if (preflightIndex < 0 || !builtCssFiles.includes('/styles/home.css')) errors.push('homepage: missing linked home CSS or generated UnoCSS preflight');
+else if (builtCssFiles.findIndex(file => file === '/styles/home.css') > builtCssFiles.findIndex(file => file.startsWith('/_astro/') && generatedCss[builtCssFiles.indexOf(file)]?.includes('h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}'))) errors.push('homepage: expected generated UnoCSS preflight after home stylesheet');
+if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
+else console.log('Verified homepage hero typography override and legacy footer rule scoping in built output.');
+
 const contactCss = await readFile(path.join(root, 'styles/contact.css'), 'utf8');
 if (!contactCss.includes('.contact-form__choices-title{margin:0;font-size:1.15rem;font-weight:600}')) errors.push('contact stylesheet: project details heading lost legacy styling');
 if (/\.contact-form__choices-title\s*\{[^}]*font-family\s*:|\.contact-form__choices-title\s*\{[^}]*font-weight\s*:\s*700/.test(contactCss)) errors.push('contact stylesheet: project details heading has an overriding font family or weight');
