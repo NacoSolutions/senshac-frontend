@@ -1,1 +1,1 @@
-{"name":"senshac-frontend","private":true,"type":"module","scripts":{"test":"bun tests/verify-site.mjs","build":"astro build && bun scripts/copy-static-to-dist.mjs"},"dependencies":{"astro":"^6.4.6"}}
+{"name":"senshac-frontend","private":true,"type":"module","scripts":{"test":"bun tests/verify-site.mjs","build":"astro build"},"dependencies":{"astro":"^6.4.6"}}
