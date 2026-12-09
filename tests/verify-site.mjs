@@ -66,6 +66,42 @@ else if (builtCssFiles.findIndex(file => file === '/styles/home.css') > builtCss
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
 else console.log('Verified homepage hero typography override and legacy footer rule scoping in built output.');
 
+const chromeRoutes = ['index.html', ...['es', 'ca', 'en'].flatMap(locale => [
+  `${locale}/contact/index.html`, `${locale}/consultation/index.html`,
+  `${locale}/privacy-policy/index.html`, `${locale}/legal-notice/index.html`,
+])];
+const chromeCopy = {
+  es: ['Consultoría', 'Contacto', 'Síguenos', 'Política de Privacidad', 'Aviso Legal'],
+  ca: ['Consultoria', 'Contacte', 'Segueix-nos', 'Política de Privacitat', 'Avís Legal'],
+  en: ['Consultation', 'Contact', 'Follow us', 'Privacy Policy', 'Legal Notice'],
+};
+for (const route of chromeRoutes) {
+  const html = await readFile(path.join(root, route), 'utf8');
+  const locale = route === 'index.html' ? 'es' : route.split('/')[0];
+  const page = route === 'index.html' ? 'home' : route.split('/')[1];
+  if ((html.match(/<header\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared header`);
+  if ((html.match(/<footer\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared footer`);
+  if (!html.includes('lang-menu') || !html.includes(`href="/${locale}/contact"`)) errors.push(`${route}: missing locale menu or contact link`);
+  const languageTargets = page === 'home' ? ['es', 'ca', 'en'].map(language => `/?lang=${language}`) : ['es', 'ca', 'en'].map(language => `/${language}/${page}`);
+  for (const target of languageTargets) if (!html.includes(`href="${target}"`)) errors.push(`${route}: language menu is missing ${target}`);
+  if (page === 'contact' || page === 'consultation') {
+    const active = page === 'contact' ? `href="/${locale}/contact" aria-current="page"` : `href="/${locale}/consultation" aria-current="page"`;
+    if (!html.includes(active)) errors.push(`${route}: active navigation state is missing`);
+  }
+  for (const label of chromeCopy[locale]) if (!html.includes(label)) errors.push(`${route}: missing localized chrome copy ${label}`);
+  const file = route === 'index.html' ? 'src/pages/index.astro' : `src/pages/${locale}/${route.split('/')[1]}/index.astro`;
+  const source = await readFile(path.join(process.cwd(), file), 'utf8');
+  if (!source.includes('import Header from') || !source.includes('import Footer from')) errors.push(`${file}: route does not use shared chrome components`);
+  if (/<header\b|<footer\b/.test(source)) errors.push(`${file}: duplicate inline chrome remains`);
+}
+const sharedChromeCss = (await Promise.all(builtCssFiles.map(file => readFile(path.join(root, file.slice(1)), 'utf8')))).join('\n');
+if (!/\.footer-link(?:\[data-astro-cid-[^\]]+\])?\{[^}]*display:inline-flex/.test(sharedChromeCss)) errors.push('homepage: missing compiled inline-flex footer link styling');
+if (!/\.lang-menu(?:\[data-astro-cid-[^\]]+\])?\{[^}]*backdrop-filter:blur\(10px\)/.test(sharedChromeCss)) errors.push('shared header: missing compiled language menu styling');
+if (!/header\[data-astro-cid-[^\]]+\]\[data-header-style=transparent\]\.bg-transparent:after\{content:none;display:none;border:0\}/.test(sharedChromeCss)) errors.push('shared header: legacy page-boundary rule is not suppressed');
+if (!/footer\[data-astro-cid-[^\]]+\]:before\{content:none;display:none;border:0\}/.test(sharedChromeCss)) errors.push('shared footer: legacy page-boundary rule is not suppressed');
+if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
+else console.log(`Verified shared header/footer output, localization, and route source imports on ${chromeRoutes.length} routes.`);
+
 const contactCss = await readFile(path.join(root, 'styles/contact.css'), 'utf8');
 if (!contactCss.includes('.contact-form__choices-title{margin:0;font-size:1.15rem;font-weight:600}')) errors.push('contact stylesheet: project details heading lost legacy styling');
 if (/\.contact-form__choices-title\s*\{[^}]*font-family\s*:|\.contact-form__choices-title\s*\{[^}]*font-weight\s*:\s*700/.test(contactCss)) errors.push('contact stylesheet: project details heading has an overriding font family or weight');
