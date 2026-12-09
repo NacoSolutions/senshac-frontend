@@ -3,6 +3,16 @@ import { defineConfig } from 'unocss';
 
 export default defineConfig({
   presets: [presetWind4()],
+  theme: {
+    font: {
+      sans: "var(--site-font-body, 'Sinteca', system-ui, sans-serif)",
+      jozsika: "var(--site-font-display, 'Jozsika', serif)",
+    },
+    fontFamily: {
+      sans: "var(--site-font-body, 'Sinteca', system-ui, sans-serif)",
+      jozsika: "var(--site-font-display, 'Jozsika', serif)",
+    },
+  },
   content: {
     pipeline: {
       include: [/\.(astro|html)($|\?)/, 'src/**/*.{js,ts}'],
