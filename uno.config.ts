@@ -3,6 +3,9 @@ import { defineConfig } from 'unocss';
 
 export default defineConfig({
   presets: [presetWind4()],
+  shortcuts: {
+    'editorial-shell': 'w-[min(100%-3rem,1440px)] mx-auto',
+  },
   theme: {
     font: {
       sans: "var(--site-font-body, 'Sinteca', system-ui, sans-serif)",

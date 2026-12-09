@@ -54,5 +54,6 @@ if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
 else console.log(`Verified body classes on ${bodyExpectations.size} route outputs.`);
 
 const contactCss = await readFile(path.join(root, 'styles/contact.css'), 'utf8');
-if (!contactCss.includes('.contact-form__choices-title{margin:0;font-family:var(--font-sans);font-size:1.15rem;font-weight:700}')) errors.push('contact stylesheet: project details heading lost bold sans styling');
+if (!contactCss.includes('.contact-form__choices-title{margin:0;font-size:1.15rem;font-weight:600}')) errors.push('contact stylesheet: project details heading lost legacy styling');
+if (/\.contact-form__choices-title\s*\{[^}]*font-family\s*:|\.contact-form__choices-title\s*\{[^}]*font-weight\s*:\s*700/.test(contactCss)) errors.push('contact stylesheet: project details heading has an overriding font family or weight');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
