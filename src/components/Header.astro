@@ -41,6 +41,22 @@ const navUrl = (section: 'contact' | 'consultation') => `/${locale}/${section}`;
 </header>
 
 <style>
+  .brand-mark--wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: "Sinteca", system-ui, sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .brand-mark--wordmark .brand-mark__star {
+    margin-inline: .03em;
+    font-family: "Space Mono", monospace;
+    font-size: .7em;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: super;
+  }
   header[data-header-style="transparent"].bg-transparent::after {
     content: none;
     display: none;
