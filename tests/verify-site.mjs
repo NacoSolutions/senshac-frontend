@@ -58,11 +58,13 @@ const homeCss = await readFile(path.join(root, 'styles/home.css'), 'utf8');
 const builtCssFiles = [...homeHtml.matchAll(/href="([^"]+\.css)"/g)].map(match => match[1]);
 const generatedCss = await Promise.all(builtCssFiles.map(file => readFile(path.join(root, file.slice(1)), 'utf8')));
 const preflightIndex = generatedCss.findIndex(css => /h1,h2,h3,h4,h5,h6\{font-size:inherit;font-weight:inherit\}/.test(css));
-if (!homeHtml.includes('<h1 data-i18n="headline">')) errors.push('homepage: missing hero heading');
-if (!homeCss.includes('.page > main h1 {') || !homeCss.includes('font-size: clamp(2.1rem, 4.2vw, 3.4rem)')) errors.push('homepage stylesheet: hero heading does not restore legacy size after preflight');
+if (!/<h1\s+data-i18n="headline"/.test(homeHtml)) errors.push('homepage: missing hero heading');
+const componentStyle = homeHtml.match(/<style>([^]*?)<\/style>/)?.[1] ?? '';
+if (!/\.page>header\{position:relative\}/.test(componentStyle)) errors.push('homepage component CSS: header must stay in the legacy home flex flow');
+if (!/\.page>main h1\{[^}]*font-family:Jozsika,Georgia,serif[^}]*font-weight:300[^}]*font-size:clamp\(2\.1rem,4\.2vw,3\.4rem\)[^}]*line-height:1\.08[^}]*letter-spacing:-\.01em/.test(componentStyle)) errors.push('homepage component CSS: legacy hero typography rule is missing or incomplete');
 if (!homeCss.includes('.page > footer {') || !homeCss.includes('.page > footer .footer-list {')) errors.push('homepage stylesheet: legacy footer rules are not scoped to the legacy footer');
 if (preflightIndex < 0 || !builtCssFiles.includes('/styles/home.css')) errors.push('homepage: missing linked home CSS or generated UnoCSS preflight');
-else if (builtCssFiles.findIndex(file => file === '/styles/home.css') > builtCssFiles.findIndex(file => file.startsWith('/_astro/') && generatedCss[builtCssFiles.indexOf(file)]?.includes('h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}'))) errors.push('homepage: expected generated UnoCSS preflight after home stylesheet');
+else if (homeHtml.indexOf('<style>') < homeHtml.indexOf('href="' + builtCssFiles[preflightIndex] + '"')) errors.push('homepage: component typography must be emitted after generated UnoCSS preflight');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
 else console.log('Verified homepage hero typography override and legacy footer rule scoping in built output.');
 
