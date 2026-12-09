@@ -89,7 +89,14 @@ for (const route of chromeRoutes) {
   if ((html.match(/<header\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared header`);
   if ((html.match(/<footer\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared footer`);
   if (!html.includes('lang-menu') || !html.includes(`href="/${locale}/contact"`)) errors.push(`${route}: missing locale menu or contact link`);
-  if (!html.includes(`href="/${locale}/"`)) errors.push(`${route}: header or footer home link must target /${locale}/`);
+  const homeUrl = `/${locale}/`;
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+  const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? '';
+  const homeAnchors = section => [...section.matchAll(/<a\b([^>]*)>/g)].filter(([, attributes]) => /aria-label="Senshac home"/.test(attributes));
+  const headerHomeAnchors = homeAnchors(header);
+  const footerHomeAnchors = homeAnchors(footer);
+  if (headerHomeAnchors.length !== 1 || !headerHomeAnchors[0][1].includes(`href="${homeUrl}"`)) errors.push(`${route}: header wordmark must link to ${homeUrl}`);
+  if (footerHomeAnchors.length !== 1 || !footerHomeAnchors[0][1].includes(`href="${homeUrl}"`)) errors.push(`${route}: footer star must link to ${homeUrl}`);
   const languageTargets = page === 'home' ? ['es', 'ca', 'en'].map(language => `/${language}/`) : ['es', 'ca', 'en'].map(language => `/${language}/${page}`);
   for (const target of languageTargets) if (!html.includes(`href="${target}"`)) errors.push(`${route}: language menu is missing ${target}`);
   if (page === 'contact' || page === 'consultation') {
