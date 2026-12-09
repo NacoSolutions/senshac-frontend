@@ -1,0 +1,34 @@
+backend:
+  name: github
+  repo: NacoSolutions/senshac-content
+  branch: main
+  base_url: https://senshac-backend.estercobles.workers.dev
+
+media_folder: uploads
+public_folder: /uploads
+
+collections:
+  - name: config
+    label: Site Configuration
+    files:
+      - name: site
+        label: Site Settings
+        file: config/site.json
+        fields:
+          - { label: Site URL, name: siteUrl, widget: string }
+          - { label: Default Locale, name: defaultLocale, widget: select, options: ["es", "ca", "en"] }
+          - label: Contact
+            name: contact
+            widget: object
+            fields:
+              - { label: Email, name: email, widget: string }
+              - { label: Phone, name: phone, widget: string }
+              - { label: Phone Link, name: phoneLink, widget: string }
+              - { label: Consultation Booking URL, name: consultationBookingUrl, widget: string }
+
+  - name: translations
+    label: Translations
+    files:
+      - { name: es, label: Español, file: translations/es.json, fields: [{ label: Contact Form, name: contactForm, widget: object, fields: [{ label: Submit, name: submit, widget: string }] }] }
+      - { name: ca, label: Català, file: translations/ca.json, fields: [{ label: Contact Form, name: contactForm, widget: object, fields: [{ label: Submit, name: submit, widget: string }] }] }
+      - { name: en, label: English, file: translations/en.json, fields: [{ label: Contact Form, name: contactForm, widget: object, fields: [{ label: Submit, name: submit, widget: string }] }] }
