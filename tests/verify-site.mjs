@@ -23,7 +23,7 @@ if(errors.length){console.error(errors.join('\n'));process.exitCode=1}else conso
 const functionFiles = [];
 async function walkFunctions(dir) { for (const entry of await readdir(dir, { withFileTypes: true })) { const file = path.join(dir, entry.name); if (entry.isDirectory()) await walkFunctions(file); else if (/\.(?:js|mjs)$/.test(entry.name)) functionFiles.push(file); } }
 await walkFunctions(path.join(root, 'functions'));
-for (const file of ['functions/[lang]/api/contact.js', 'functions/api/inquiry.js', ...functionFiles.map(file => path.relative(root, file))]) {
+for (const file of [...functionFiles.map(file => path.relative(root, file))]) {
   const { spawnSync } = await import('node:child_process');
   const check = spawnSync(process.execPath, ['--check', file], { cwd: root, encoding: 'utf8' });
   if (check.status !== 0) errors.push(`${file}: syntax check failed: ${check.stderr.trim()}`);
