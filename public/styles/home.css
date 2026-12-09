@@ -1,0 +1,326 @@
+
+      @font-face {
+        font-family: "Jozsika";
+        src: url("https://media.senshac.com/fonts/jozsika-light-cb357743.woff2") format("woff2");
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Sinteca";
+        src: url("https://media.senshac.com/fonts/sinteca/f0d31aad8d62d053c99b97190a47e2d246ae227e9e99c6a5d5cff09ac4bf19cd/sinteca-regular.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Sinteca";
+        src: url("https://media.senshac.com/fonts/sinteca/f0d31aad8d62d053c99b97190a47e2d246ae227e9e99c6a5d5cff09ac4bf19cd/sinteca-medium.woff2") format("woff2");
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Sinteca";
+        src: url("https://media.senshac.com/fonts/sinteca/f0d31aad8d62d053c99b97190a47e2d246ae227e9e99c6a5d5cff09ac4bf19cd/sinteca-semibold.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Space Mono";
+        src: url("https://media.senshac.com/fonts/space-mono/d9ee25f2cfb7fbc32e3f42ab807e7fca3ab4ff351dcbbb8b66996f940613f7e6/SpaceMono-Bold.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: #0d0d0d;
+        color: #fff;
+        font-family: "Sinteca", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        position: relative;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%),
+          url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center / cover no-repeat;
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        width: min(100% - 3rem, 88vw);
+        margin-inline: auto;
+      }
+
+      .header-nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.25rem); }
+      .header-nav a { color: #fff; text-decoration: none; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; transition: opacity 0.2s; white-space: nowrap; }
+      .header-nav a:hover { opacity: 0.72; }
+      @media (max-width: 420px) { .header-nav { gap: 0.65rem; } .header-nav a { font-size: 0.68rem; letter-spacing: 0.04em; } header.shell { width: calc(100% - 1.5rem); } }
+      header.shell {
+        position: relative;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: 1.75rem;
+      }
+
+      .brand-mark {
+        display: inline;
+        font-family: "Sinteca", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        font-synthesis: weight;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        color: #fff;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .brand-mark__star {
+        font-family: "Space Mono", monospace;
+        font-size: 0.7em;
+        font-weight: 700;
+        font-style: normal;
+        letter-spacing: 0;
+        line-height: 1;
+        vertical-align: super;
+        margin-inline: 0.03em;
+      }
+
+      .lang-dropdown {
+        position: relative;
+      }
+
+      .lang-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        background: none;
+        border: 0;
+        padding: 0.25rem 0;
+        color: #fff;
+        font: inherit;
+        font-size: 0.875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+
+      .lang-trigger:hover {
+        opacity: 0.75;
+      }
+
+      .lang-trigger svg {
+        width: 0.75rem;
+        height: 0.75rem;
+        transition: transform 0.2s;
+      }
+
+      .lang-trigger[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+      }
+
+      .lang-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.45rem);
+        width: max-content;
+        padding: 0.2rem 0;
+        background: rgba(13, 13, 13, 0.45);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        z-index: 20;
+      }
+
+      .lang-menu[hidden] {
+        display: none;
+      }
+
+      .lang-menu button {
+        display: block;
+        width: 100%;
+        padding: 0.3rem 0.65rem;
+        background: none;
+        border: 0;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.72);
+        font: inherit;
+        font-size: 0.8125rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s;
+      }
+
+      .lang-menu button:hover,
+      .lang-menu button:focus-visible {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        outline: none;
+      }
+
+      .lang-menu button[aria-current="true"] {
+        font-weight: 600;
+        color: #fff;
+      }
+
+      #cursor-circle {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 40px;
+        height: 40px;
+        background: #f7f8fa;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 999999;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        mix-blend-mode: difference;
+      }
+
+      @media (hover: none) {
+        #cursor-circle {
+          display: none;
+        }
+      }
+
+      main {
+        flex: 1;
+        padding-top: clamp(10rem, 40vh, 26rem);
+        padding-bottom: clamp(2rem, 5vh, 4rem);
+        display: grid;
+        grid-template-columns: 1fr;
+        align-content: start;
+        gap: 1rem;
+      }
+
+      @media (min-width: 768px) {
+        main {
+          grid-template-columns: minmax(0, 34fr) minmax(0, 7fr) minmax(0, 59fr);
+        }
+        .content { grid-column: 3; }
+      }
+
+      .eyebrow {
+        margin: 0 0 0.9rem;
+        font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+        font-weight: 400;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Jozsika", Georgia, serif;
+        font-weight: 300;
+        font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+      }
+
+      .footer-link-arrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3em;
+      }
+
+      .footer-link-arrow svg {
+        width: 0.9em;
+        height: 0.9em;
+        flex-shrink: 0;
+      }
+
+      footer {
+        border-top: 0;
+        padding-block: 1.75rem 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem 2.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+
+      .footer-cols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3.5rem;
+      }
+
+      .footer-col h2 {
+        margin: 0 0 0.4rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .footer-col a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: rgba(255, 255, 255, 0.88);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: opacity 0.2s;
+      }
+
+      .footer-col a:hover { opacity: 0.65; }
+
+      .footer-list {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+
+      .footer-icon {
+        width: 0.95rem;
+        height: 0.95rem;
+        flex-shrink: 0;
+        opacity: 0.78;
+      }
+
+      .footer-arrow {
+        width: 0.85rem;
+        height: 0.85rem;
+        flex-shrink: 0;
+        opacity: 0.78;
+      }
+
+      .footer-star {
+        font-family: "Space Mono", monospace;
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 700;
+        line-height: 0.7;
+        user-select: none;
+      }
+      header[data-astro-cid-3ef6ksr2]::after, footer[data-astro-cid-sz7xmlte]::before { content: none !important; border: 0 !important; }
+    
