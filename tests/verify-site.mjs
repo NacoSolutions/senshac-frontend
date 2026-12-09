@@ -89,7 +89,8 @@ for (const route of chromeRoutes) {
   if ((html.match(/<header\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared header`);
   if ((html.match(/<footer\b/g) ?? []).length !== 1) errors.push(`${route}: expected exactly one shared footer`);
   if (!html.includes('lang-menu') || !html.includes(`href="/${locale}/contact"`)) errors.push(`${route}: missing locale menu or contact link`);
-  const languageTargets = page === 'home' ? ['es', 'ca', 'en'].map(language => `/?lang=${language}`) : ['es', 'ca', 'en'].map(language => `/${language}/${page}`);
+  if (!html.includes(`href="/${locale}/"`)) errors.push(`${route}: header or footer home link must target /${locale}/`);
+  const languageTargets = page === 'home' ? ['es', 'ca', 'en'].map(language => `/${language}/`) : ['es', 'ca', 'en'].map(language => `/${language}/${page}`);
   for (const target of languageTargets) if (!html.includes(`href="${target}"`)) errors.push(`${route}: language menu is missing ${target}`);
   if (page === 'contact' || page === 'consultation') {
     const active = page === 'contact' ? `href="/${locale}/contact" aria-current="page"` : `href="/${locale}/consultation" aria-current="page"`;
@@ -106,6 +107,9 @@ if (!/\.footer-link(?:\[data-astro-cid-[^\]]+\])?\{[^}]*display:inline-flex/.tes
 if (!/\.lang-menu(?:\[data-astro-cid-[^\]]+\])?\{[^}]*backdrop-filter:blur\(10px\)/.test(sharedChromeCss)) errors.push('shared header: missing compiled language menu styling');
 if (!/header\[data-astro-cid-[^\]]+\]\[data-header-style=transparent\]\.bg-transparent:after\{content:none;display:none;border:0\}/.test(sharedChromeCss)) errors.push('shared header: legacy page-boundary rule is not suppressed');
 if (!/footer\[data-astro-cid-[^\]]+\]:before\{content:none;display:none;border:0\}/.test(sharedChromeCss)) errors.push('shared footer: legacy page-boundary rule is not suppressed');
+if (!sharedChromeCss.includes('.footer-grid') || !sharedChromeCss.includes('.footer-star-column')) errors.push('shared footer: compact layout rules are missing');
+const home = await readFile(path.join(root, 'index.html'), 'utf8');
+if (home.includes('href="/?lang=es"')) errors.push('homepage: query-string home link remains');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
 else console.log(`Verified shared header/footer output, localization, and route source imports on ${chromeRoutes.length} routes.`);
 
