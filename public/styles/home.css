@@ -244,6 +244,13 @@
         letter-spacing: -0.01em;
       }
 
+      /* UnoCSS preflight is emitted after this linked stylesheet. Keep the
+         legacy home hero sizing and weight explicit in that later cascade. */
+      .page > main h1 {
+        font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+        font-weight: 300;
+      }
+
       .footer-link-arrow {
         display: inline-flex;
         align-items: center;
@@ -256,16 +263,8 @@
         flex-shrink: 0;
       }
 
-      footer {
+      .page > footer {
         border-top: 0;
-        padding-block: 1.75rem 2rem;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 1.5rem 2.5rem;
-        font-size: 0.875rem;
-        line-height: 1.5;
       }
 
       .footer-cols {
@@ -294,7 +293,7 @@
 
       .footer-col a:hover { opacity: 0.65; }
 
-      .footer-list {
+      .page > footer .footer-list {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -323,4 +322,4 @@
         user-select: none;
       }
       header[data-astro-cid-3ef6ksr2]::after, footer[data-astro-cid-sz7xmlte]::before { content: none !important; border: 0 !important; }
-    
+
