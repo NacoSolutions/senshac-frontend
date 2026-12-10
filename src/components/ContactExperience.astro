@@ -1,0 +1,174 @@
+---
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import es from '../data/contact/es.json';
+import ca from '../data/contact/ca.json';
+import en from '../data/contact/en.json';
+import contactEs from '../data/contact/copy-es.json';
+import contactCa from '../data/contact/copy-ca.json';
+import contactEn from '../data/contact/copy-en.json';
+
+const { locale, guided = false } = Astro.props;
+const translations = { es: { ...contactEs, inquiryPaths: es }, ca: { ...contactCa, inquiryPaths: ca }, en: { ...contactEn, inquiryPaths: en } };
+const copy = translations[locale];
+const paths = copy.inquiryPaths;
+const root = `/${locale}/contact`;
+const title = locale === 'es' ? 'Contacto' : locale === 'ca' ? 'Contacte' : 'Contact';
+const directTitle = locale === 'es' ? 'Un gran negocio empieza con un buen espacio.' : locale === 'ca' ? 'Un gran negoci comença amb un bon espai.' : 'A great business starts with a great space.';
+const directIntro = locale === 'es' ? 'Cuéntanos tu idea. Te escuchamos.' : locale === 'ca' ? 'Explica’ns la teva idea. T’escoltem.' : 'Tell us about your idea. We’re listening.';
+const modeLabel = locale === 'es' ? 'Elige cómo quieres contactarnos' : locale === 'ca' ? 'Tria com vols contactar amb nosaltres' : 'Choose how you would like to get in touch';
+const directMode = locale === 'es' ? 'Mensaje directo' : locale === 'ca' ? 'Missatge directe' : 'Direct message';
+const guidedMode = locale === 'es' ? 'Cuestionario guiado' : locale === 'ca' ? 'Qüestionari guiat' : 'Guided questionnaire';
+const guidedDescription = locale === 'es' ? 'Cuéntanos más sobre tu negocio y lo que necesitas.' : locale === 'ca' ? 'Explica’ns més sobre el teu negoci i què necessites.' : 'Tell us more about your business and what you need.';
+const switchLabel = guided ? directMode : guidedMode;
+const switchDescription = guided ? (locale === 'es' ? '¿Prefieres ir al grano?' : locale === 'ca' ? 'Prefereixes anar al gra?' : 'Prefer to keep it brief?') : guidedDescription;
+const switchHref = guided ? root : `${root}/guided/`;
+const action = `https://senshac-backend.estercobles.workers.dev/${locale}/api/contact`;
+const placeholders = { es: 'Selecciona una opción', ca: 'Selecciona una opció', en: 'Select an option' };
+const situationPrompt = { es: 'Elige la opción que mejor describe tu negocio', ca: 'Tria l’opció que descriu millor el teu negoci', en: 'Choose the option that best describes your business' };
+---
+<BaseLayout styleFamily="contact" bodyClass="font-sans antialiased" locale={locale}>
+  {!guided && <script is:inline define:vars={{ locale }}>const params = new URLSearchParams(location.search); if (params.has('situation') || params.has('service')) { location.replace(`/${locale}/contact/guided/${location.search}${location.hash}`); }</script>}
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">{locale === 'es' ? 'Saltar al contenido' : locale === 'ca' ? 'Ves al contingut' : 'Skip to content'}</a>
+  <Header locale={locale} style="transparent" activeNav="contact" />
+  <main id="main" class="contact-page min-h-screen">
+    <section class="contact-block relative w-full min-h-screen overflow-clip pt-28 pb-20 md:py-32">
+      <div class="contact-block__backdrop"><div class="contact-block__backdrop-media"><img src="https://media.senshac.com/images/reference-intake/contact/background/1280.webp?v=2026-07-23-slot-ladder-q45" alt="" class="w-full h-full object-cover" width="1280" height="960" fetchpriority="high"></div><div class="absolute inset-0" style="background:rgba(0,0,0,.49)" aria-hidden="true"></div></div>
+      <div class="relative z-10 editorial-shell-wide"><div class="contact-block__grid editorial-grid-12 items-start">
+        <div class="contact-block__links editorial-rail-left text-white"><h1 class="m-0 font-sans font-semibold uppercase text-white text-[clamp(2.25rem,3.6vw,3.75rem)] leading-[1.05]">{title}</h1></div>
+        <div class="contact-block__form editorial-rail-main">
+          <div class="mb-8"><p class="m-0 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]">{guided ? paths.heading : directTitle}</p><p class="m-0 mt-2 text-white/90 text-lg md:text-xl">{guided ? switchDescription : directIntro}</p></div>
+          <div class="contact-block__card rounded-[2rem] bg-white/90 backdrop-blur-[6px] p-6 sm:p-8 lg:p-10 text-black shadow-sm">
+            <nav class="contact-mode-nav" aria-label={modeLabel}><p>{modeLabel}</p><a href={switchHref}><span>{switchLabel}</span><small>{switchDescription}</small></a></nav>
+            <div id="contact-form-container" class="contact-form">
+              <div id="contact-feedback" role="status" aria-live="polite" hidden></div>
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAACIMTVvMg1ICqqBc" data-size="invisible"></div>
+              <form id="contact-form" action={action} method="POST" enctype="multipart/form-data" class="space-y-5" data-mode={guided ? 'guided' : 'direct'}>
+                {!guided && <input type="hidden" name="mode" value="direct" />}
+                {guided && <div id="inquiry-selection" class="contact-form__choices">
+                  <fieldset class="contact-chip-group"><legend>{paths.situationLabel} *</legend><p>{situationPrompt[locale]}</p><div id="situation-options">{paths.paths.map(path => <label class="contact-chip"><input type="radio" name="businessSituation" value={path.value} required /><span>{path.title}</span></label>)}</div></fieldset>
+                  <fieldset class="contact-chip-group"><legend>{paths.serviceLabel} *</legend><div id="service-options"></div></fieldset>
+                  <p id="path-description" class="contact-path-description" hidden></p>
+                </div>}
+                <div class="contact-common-fields">
+                  <label class="contact-form__field text-sm font-medium"><span>{copy.name} *</span><input name="name" required maxlength="200" autocomplete="name" class="contact-form__control w-full" /></label>
+                  <label class="contact-form__field text-sm font-medium"><span>{copy.company}</span><input name="company" maxlength="200" autocomplete="organization" class="contact-form__control w-full" /></label>
+                  <label class="contact-form__field text-sm font-medium"><span>{copy.email} *</span><input type="email" name="email" required maxlength="254" autocomplete="email" class="contact-form__control w-full" /></label>
+                  <label class="contact-form__field text-sm font-medium"><span>{copy.phone}</span><input type="tel" name="phone" maxlength="80" autocomplete="tel" class="contact-form__control w-full" /></label>
+                  {!guided && <label class="contact-form__field contact-form__field--top text-sm font-medium"><span>{locale === 'es' ? 'Mensaje' : locale === 'ca' ? 'Missatge' : 'Message'} *</span><textarea name="message" required maxlength="4000" rows="4" class="contact-form__control w-full"></textarea></label>}
+                </div>
+                {guided && <div id="path-fields" class="contact-form__choices" hidden></div>}
+                <label class="contact-privacy"><input type="checkbox" name="privacy" value="accepted" required /><span>{copy.privacy}</span></label>
+                <input type="hidden" name="cf-turnstile-response" />
+                <button type="submit" class="contact-submit">{copy.submit}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+  </main>
+  <Footer locale={locale} />
+  <script is:inline define:vars={{ guided, paths, messages: { success: copy.success.replace(/<br\s*\/?\s*>/gi, ' '), error: copy.error, turnstileFailed: copy.turnstileFailed, invalidEmail: copy.invalidEmail, missingFields: copy.missingFields, invalidFile: copy.invalidFile, invalidSelection: copy.invalidSelection }, placeholders: placeholders[locale], locale }}>
+    (() => {
+      const container = document.getElementById('contact-form-container');
+      const form = document.getElementById('contact-form');
+      if (!container || !form) return;
+      let turnstilePromise;
+      const loadTurnstile = () => {
+        if (window.turnstile) return Promise.resolve(window.turnstile);
+        if (!turnstilePromise) turnstilePromise = new Promise(resolve => {
+          const script = document.createElement('script');
+          script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.async = true; script.defer = true;
+          script.onload = () => resolve(window.turnstile || null); script.onerror = () => resolve(null); document.head.appendChild(script);
+        });
+        return turnstilePromise;
+      };
+      container.addEventListener('focusin', () => { void loadTurnstile(); }, { once: true });
+      container.addEventListener('pointerdown', () => { void loadTurnstile(); }, { once: true });
+      const feedback = document.getElementById('contact-feedback');
+      const query = new URLSearchParams(location.search);
+      if (query.get('contact_success') === '1') { feedback.hidden = false; feedback.className = 'contact-feedback contact-feedback--success'; feedback.textContent = messages.success; }
+      const errorKey = query.get('contact_error');
+      if (errorKey) { feedback.hidden = false; feedback.className = 'contact-feedback contact-feedback--error'; feedback.textContent = messages[errorKey] || messages.error; }
+      if (guided) {
+        const situationOptions = document.getElementById('situation-options');
+        const serviceOptionsWrap = document.getElementById('service-options');
+        const description = document.getElementById('path-description');
+        const fieldsWrap = document.getElementById('path-fields');
+        const buildControl = field => {
+          const label = document.createElement('label'); label.className = 'contact-form__field text-sm font-medium';
+          const labelText = document.createElement('span'); labelText.textContent = field.label + (field.required ? ' *' : ''); label.append(labelText);
+          let control;
+          if (field.kind === 'textarea') { control = document.createElement('textarea'); control.rows = 4; }
+          else if (field.kind === 'select' && field.name === 'investment') {
+            control = document.createElement('div'); control.className = 'contact-budget-options';
+            for (const option of field.options || []) { const choice = document.createElement('label'); choice.className = 'contact-chip'; const input = document.createElement('input'); input.type = 'radio'; input.name = field.name; input.value = option.value; input.required = Boolean(field.required); const text = document.createElement('span'); text.textContent = option.label; choice.append(input, text); control.append(choice); }
+          }
+          else if (field.kind === 'select') { control = document.createElement('select'); const empty = document.createElement('option'); empty.value = ''; empty.textContent = placeholders; control.append(empty); for (const option of field.options || []) { const item = document.createElement('option'); item.value = option.value; item.textContent = option.label; control.append(item); } }
+          else { control = document.createElement('input'); control.type = field.kind === 'file' ? 'file' : 'text'; if (field.kind === 'file') { control.multiple = true; control.accept = '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp'; } }
+          if (field.kind !== 'select' || field.name !== 'investment') { control.name = field.name; control.className = 'contact-form__control w-full'; if (field.required && field.kind !== 'file') control.required = true; if (field.kind === 'file') control.setAttribute('aria-describedby', 'upload-help'); } label.append(control);
+          if (field.kind === 'file') { const help = document.createElement('small'); help.id = 'upload-help'; help.textContent = field.label; label.append(help); }
+          return label;
+        };
+        const update = () => {
+          const situation = form.querySelector('input[name="businessSituation"]:checked')?.value || '';
+          const path = paths.paths.find(item => item.value === situation);
+          const selectedServiceValue = form.querySelector('input[name="desiredService"]:checked')?.value || '';
+          const preservedValues = new FormData(form);
+          serviceOptionsWrap.replaceChildren();
+          for (const option of path?.serviceOptions || []) {
+            const label = document.createElement('label'); label.className = 'contact-chip';
+            const input = document.createElement('input'); input.type = 'radio'; input.name = 'desiredService'; input.value = option.value; input.required = true;
+            const text = document.createElement('span'); text.textContent = option.label; label.append(input, text); serviceOptionsWrap.append(label);
+            if (option.value === selectedServiceValue) input.checked = true;
+          }
+          const selectedService = path?.serviceOptions.find(item => item.value === selectedServiceValue);
+          description.hidden = !path; description.textContent = path?.description || '';
+          fieldsWrap.replaceChildren(); fieldsWrap.hidden = !selectedService;
+          const definitions = selectedService?.value === 'other-challenge' ? paths.alternate.fields : path?.fields;
+          for (const field of definitions || []) {
+            const fieldControl = buildControl(field); fieldsWrap.append(fieldControl);
+            const prior = preservedValues.get(field.name);
+            if (prior && field.kind !== 'file') {
+              const chosen = fieldControl.querySelector(`[name="${CSS.escape(field.name)}"][value="${CSS.escape(String(prior))}"]`);
+              if (chosen && chosen.type === 'radio') chosen.checked = true;
+              else { const control = fieldControl.querySelector(`[name="${CSS.escape(field.name)}"]`); if (control && control.type !== 'radio') control.value = String(prior); }
+            }
+          }
+        };
+        const returnedSituation = query.get('situation') || '';
+        const situationInput = form.querySelector(`input[name="businessSituation"][value="${CSS.escape(returnedSituation)}"]`);
+        if (situationInput) situationInput.checked = true;
+        update();
+        const returnedPath = paths.paths.find(item => item.value === returnedSituation);
+        const returnedService = query.get('service') || '';
+        if (returnedPath?.serviceOptions.some(option => option.value === returnedService)) {
+          const serviceInput = form.querySelector(`input[name="desiredService"][value="${CSS.escape(returnedService)}"]`);
+          if (serviceInput) serviceInput.checked = true;
+        }
+        update();
+        situationOptions.addEventListener('change', event => { if (event.target.name === 'businessSituation') update(); });
+        serviceOptionsWrap.addEventListener('change', event => { if (event.target.name === 'desiredService') update(); });
+        if (query.has('situation') || query.has('service')) {
+          const validPath = paths.paths.find(item => item.value === form.querySelector('input[name="businessSituation"]:checked')?.value);
+          const validService = validPath?.serviceOptions.some(item => item.value === form.querySelector('input[name="desiredService"]:checked')?.value);
+          if (!validPath || !validService) { feedback.hidden = false; feedback.className = 'contact-feedback contact-feedback--error'; feedback.textContent = messages.invalidSelection; }
+        }
+      }
+      let widgetId;
+      form.addEventListener('submit', event => {
+        const token = form.querySelector('[name="cf-turnstile-response"]');
+        if (token.value) return;
+        event.preventDefault();
+        const run = turnstile => {
+          if (!turnstile) { const url = new URL(location.href); url.searchParams.set('contact_error', 'turnstileFailed'); location.assign(url); return; }
+          if (widgetId === undefined) widgetId = turnstile.render(document.querySelector('.cf-turnstile'), { sitekey: document.querySelector('.cf-turnstile').dataset.sitekey, size: 'invisible', callback: response => { token.value = response; form.requestSubmit(); }, 'error-callback': () => { const url = new URL(location.href); url.searchParams.set('contact_error', 'turnstileFailed'); if (guided) { url.searchParams.set('situation', form.querySelector('input[name="businessSituation"]:checked')?.value || ''); url.searchParams.set('service', form.querySelector('input[name="desiredService"]:checked')?.value || ''); } location.assign(url); } });
+          turnstile.execute(widgetId);
+        };
+        if (window.turnstile) run(window.turnstile); else void loadTurnstile().then(run);
+      });
+    })();
+  </script>
+</BaseLayout>

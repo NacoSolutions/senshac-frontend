@@ -1,0 +1,569 @@
+{
+  "heading": "Queremos entenderte. ¿En qué punto está tu negocio?",
+  "paths": [
+    {
+      "value": "first-space",
+      "title": "Quiero abrir mi primer espacio",
+      "description": "Quieres abrir tu primer espacio y necesitas que nazca alineado con tu marca. Diseñamos desde el principio para que identidad, experiencia y operativa formen parte de una misma idea. Cuéntanos qué estás imaginando. ¡Tenemos ganas de escuchar tu idea!",
+      "fields": [
+        {
+          "name": "website",
+          "kind": "text",
+          "label": "Website (opcional)",
+          "required": false
+        },
+        {
+          "name": "businessType",
+          "kind": "select",
+          "label": "¿Qué tipo de negocio vas a abrir?",
+          "required": true,
+          "options": [
+            {
+              "value": "hospitality",
+              "label": "Hostelería / restauración"
+            },
+            {
+              "value": "retail",
+              "label": "Retail / tienda"
+            },
+            {
+              "value": "health-wellness",
+              "label": "Salud / estética / bienestar"
+            },
+            {
+              "value": "offices",
+              "label": "Oficinas"
+            },
+            {
+              "value": "other",
+              "label": "Otros"
+            }
+          ]
+        },
+        {
+          "name": "location",
+          "kind": "text",
+          "label": "¿Dónde estará ubicado tu negocio?",
+          "required": true
+        },
+        {
+          "name": "premisesStatus",
+          "kind": "select",
+          "label": "¿Ya has elegido un local o estás buscando?",
+          "required": true,
+          "options": [
+            {
+              "value": "signed",
+              "label": "Sí, ya firmado"
+            },
+            {
+              "value": "deciding",
+              "label": "Tengo varias opciones y pronto decidiré"
+            },
+            {
+              "value": "searching",
+              "label": "Aún estoy buscando"
+            }
+          ]
+        },
+        {
+          "name": "plans",
+          "kind": "file",
+          "label": "Fotografías o planos del espacio (opcional; PDF, JPG, PNG o WebP; hasta 3 archivos, 5 MB cada uno)",
+          "required": false
+        },
+        {
+          "name": "floorArea",
+          "kind": "text",
+          "label": "¿Qué superficie tiene el local o qué superficie estás buscando?",
+          "required": false
+        },
+        {
+          "name": "openingTimeframe",
+          "kind": "select",
+          "label": "¿Cuándo quieres abrir?",
+          "required": true,
+          "options": [
+            {
+              "value": "urgent",
+              "label": "Lo antes posible"
+            },
+            {
+              "value": "3-6-months",
+              "label": "En 3 - 6 meses"
+            },
+            {
+              "value": "6-12-months",
+              "label": "En 6 - 12 meses"
+            },
+            {
+              "value": "later",
+              "label": "Más adelante"
+            },
+            {
+              "value": "undecided",
+              "label": "Todavía no lo sé"
+            }
+          ]
+        },
+        {
+          "name": "investment",
+          "kind": "select",
+          "label": "¿Cuánto tienes planeado invertir en tu proyecto?",
+          "required": true,
+          "options": [
+            {
+              "value": "under-25k",
+              "label": "Menos de 25.000 €"
+            },
+            {
+              "value": "25-50k",
+              "label": "25.000 € – 50.000 €"
+            },
+            {
+              "value": "50-80k",
+              "label": "50.000 € – 80.000 €"
+            },
+            {
+              "value": "over-80k",
+              "label": "Más de 80.000 €"
+            },
+            {
+              "value": "undecided",
+              "label": "Necesito asesoramiento para definir el presupuesto"
+            }
+          ]
+        },
+        {
+          "name": "message",
+          "kind": "textarea",
+          "label": "Si quieres, puedes contarnos tu proyecto más en detalle",
+          "required": false
+        }
+      ],
+      "serviceOptions": [
+        {
+          "value": "integral",
+          "label": "Proyecto Integral",
+          "description": "Diseño estratégico, desarrollo técnico y acompañamiento de obra para crear tu primer espacio."
+        },
+        {
+          "value": "decorative-restyling",
+          "label": "Proyecto Decorativo y Restyling",
+          "description": "Concepto espacial, expresión de marca, mobiliario e iluminación con ninguna o mínima intervención en la distribución y la obra."
+        },
+        {
+          "value": "strategic-consultation",
+          "label": "Consultoría estratégica",
+          "description": "Sesión para definir viabilidad, prioridades, resolver dudas y orientar las decisiones antes de abrir."
+        }
+      ]
+    },
+    {
+      "value": "existing-space",
+      "title": "Mi local necesita un cambio",
+      "description": "Sientes que tu espacio podría funcionar mejor o que le falta ponerse al día. Analizamos tu local para detectar qué puede estar frenando tu negocio: distribución, flujo operativo e imagen. Explícanos tu situación y estudiamos tu caso.",
+      "fields": [
+        {
+          "name": "website",
+          "kind": "text",
+          "label": "Website (opcional)",
+          "required": false
+        },
+        {
+          "name": "businessType",
+          "kind": "select",
+          "label": "¿Qué tipo de negocio tienes?",
+          "required": true,
+          "options": [
+            {
+              "value": "hospitality",
+              "label": "Hostelería / restauración"
+            },
+            {
+              "value": "retail",
+              "label": "Retail / tienda"
+            },
+            {
+              "value": "health-wellness",
+              "label": "Salud / estética / bienestar"
+            },
+            {
+              "value": "offices",
+              "label": "Oficinas"
+            },
+            {
+              "value": "other",
+              "label": "Otros"
+            }
+          ]
+        },
+        {
+          "name": "location",
+          "kind": "text",
+          "label": "Ciudad o zona",
+          "required": true
+        },
+        {
+          "name": "desiredOutcome",
+          "kind": "select",
+          "label": "¿Qué quieres resolver o conseguir en tu espacio?",
+          "required": true,
+          "options": [
+            {
+              "value": "image-refresh",
+              "label": "Renovar la imagen y la estética"
+            },
+            {
+              "value": "workflow",
+              "label": "Agilizar la operativa del equipo y eliminar cuellos de botella"
+            },
+            {
+              "value": "specific-area",
+              "label": "Rediseñar un área concreta (barra, escaparate, recepción, etc.)"
+            },
+            {
+              "value": "premium-ticket",
+              "label": "Atraer a un cliente de mayor valor y elevar el ticket medio"
+            }
+          ]
+        },
+        {
+          "name": "challenges",
+          "kind": "textarea",
+          "label": "¿Quieres darnos algún detalle más sobre tu caso? (Opcional)",
+          "required": false
+        },
+        {
+          "name": "floorArea",
+          "kind": "text",
+          "label": "¿Qué superficie tiene tu local?",
+          "required": false
+        },
+        {
+          "name": "plans",
+          "kind": "file",
+          "label": "¿Tienes fotografías o plano del espacio? (PDF, JPG, PNG o WebP; hasta 3 archivos, 5 MB cada uno)",
+          "required": false
+        },
+        {
+          "name": "timeline",
+          "kind": "select",
+          "label": "¿Cuándo te gustaría llevar a cabo la intervención?",
+          "required": true,
+          "options": [
+            {
+              "value": "urgent",
+              "label": "Lo antes posible"
+            },
+            {
+              "value": "3-6-months",
+              "label": "En 3 - 6 meses"
+            },
+            {
+              "value": "6-12-months",
+              "label": "En 6 - 12 meses"
+            },
+            {
+              "value": "flexible",
+              "label": "No he puesto fecha concreta"
+            }
+          ]
+        },
+        {
+          "name": "investment",
+          "kind": "select",
+          "label": "¿Qué inversión tienes prevista para el proyecto?",
+          "required": true,
+          "options": [
+            {
+              "value": "under-20k",
+              "label": "Menos de 20.000 €"
+            },
+            {
+              "value": "20-40k",
+              "label": "20.000 € – 40.000 €"
+            },
+            {
+              "value": "40-70k",
+              "label": "40.000 € – 70.000 €"
+            },
+            {
+              "value": "over-70k",
+              "label": "Más de 70.000 €"
+            },
+            {
+              "value": "undecided",
+              "label": "Buscamos asesoramiento para valorar la inversión"
+            }
+          ]
+        },
+        {
+          "name": "message",
+          "kind": "textarea",
+          "label": "Información adicional",
+          "required": false
+        }
+      ],
+      "serviceOptions": [
+        {
+          "value": "integral",
+          "label": "Proyecto Integral",
+          "description": "Rediseño completo cuando mejorar el espacio requiere cambios relevantes de distribución o construcción."
+        },
+        {
+          "value": "decorative-restyling",
+          "label": "Proyecto Decorativo y Restyling",
+          "description": "Concepto espacial, expresión de marca, mobiliario e iluminación con ninguna o mínima intervención en la distribución y la obra."
+        },
+        {
+          "value": "strategic-consultation",
+          "label": "Consultoría estratégica",
+          "description": "Para detectar fallos y dar directrices claras que prioricen las oportunidades de mejora."
+        }
+      ]
+    },
+    {
+      "value": "growth",
+      "title": "Quiero escalar mi negocio",
+      "description": "Tu negocio ha crecido y tu espacio necesita evolucionar al mismo ritmo. Diseñamos espacios capaces de consolidar tu marca, escalar la operativa y llevar la experiencia al siguiente nivel. Dinos a dónde quieres llegar y te ayudamos a proyectarlo:",
+      "fields": [
+        {
+          "name": "website",
+          "kind": "text",
+          "label": "Website (opcional)",
+          "required": false
+        },
+        {
+          "name": "businessType",
+          "kind": "select",
+          "label": "¿Qué tipo de negocio tienes?",
+          "required": true,
+          "options": [
+            {
+              "value": "hospitality",
+              "label": "Hostelería / restauración"
+            },
+            {
+              "value": "retail",
+              "label": "Retail / tienda"
+            },
+            {
+              "value": "health-wellness",
+              "label": "Salud / estética / bienestar"
+            },
+            {
+              "value": "offices",
+              "label": "Oficinas"
+            },
+            {
+              "value": "other",
+              "label": "Otros"
+            }
+          ]
+        },
+        {
+          "name": "growthPlan",
+          "kind": "select",
+          "label": "¿Vas a abrir un nuevo espacio?",
+          "required": true,
+          "options": [
+            {
+              "value": "elevate-current",
+              "label": "No, quiero elevar el que tengo"
+            },
+            {
+              "value": "replicate",
+              "label": "Sí, quiero replicar el concepto existente"
+            },
+            {
+              "value": "evolve",
+              "label": "Sí, quiero evolucionar mi concepto"
+            }
+          ]
+        },
+        {
+          "name": "objective",
+          "kind": "select",
+          "label": "¿Cuál es el objetivo principal de crecimiento?",
+          "required": true,
+          "options": [
+            {
+              "value": "premium",
+              "label": "Aumentar el ticket medio / Atraer cliente premium"
+            },
+            {
+              "value": "throughput",
+              "label": "Optimizar la operativa para aumentar la rotación"
+            },
+            {
+              "value": "franchise",
+              "label": "Crear un modelo franquiciable para replicar fácilmente"
+            },
+            {
+              "value": "reposition",
+              "label": "Reposicionar la imagen de marca frente a la competencia"
+            }
+          ]
+        },
+        {
+          "name": "currentLocations",
+          "kind": "text",
+          "label": "Número de ubicaciones actuales",
+          "required": false
+        },
+        {
+          "name": "dossier",
+          "kind": "file",
+          "label": "¿Dispones de planos o dossier del local? (PDF, JPG, PNG o WebP; hasta 3 archivos, 5 MB cada uno)",
+          "required": false
+        },
+        {
+          "name": "timeline",
+          "kind": "select",
+          "label": "¿Cuándo te gustaría llevar a cabo la intervención?",
+          "required": true,
+          "options": [
+            {
+              "value": "urgent",
+              "label": "Lo antes posible"
+            },
+            {
+              "value": "3-6-months",
+              "label": "En 3 - 6 meses"
+            },
+            {
+              "value": "6-12-months",
+              "label": "En 6 - 12 meses"
+            },
+            {
+              "value": "later",
+              "label": "Más adelante"
+            }
+          ]
+        },
+        {
+          "name": "investment",
+          "kind": "select",
+          "label": "¿Qué inversión tienes prevista para escalar tu negocio?",
+          "required": true,
+          "options": [
+            {
+              "value": "under-30k",
+              "label": "Menos de 30.000 €"
+            },
+            {
+              "value": "30-60k",
+              "label": "30.000 € – 60.000 €"
+            },
+            {
+              "value": "60-100k",
+              "label": "60.000 € – 100.000 €"
+            },
+            {
+              "value": "over-100k",
+              "label": "Más de 100.000 €"
+            },
+            {
+              "value": "undecided",
+              "label": "Aún no lo tenemos definido / Buscamos asesoramiento"
+            }
+          ]
+        },
+        {
+          "name": "message",
+          "kind": "textarea",
+          "label": "¿Hay algún detalle clave sobre tus planes de expansión que debamos saber?",
+          "required": false
+        }
+      ],
+      "serviceOptions": [
+        {
+          "value": "integral",
+          "label": "Proyecto Integral",
+          "description": "Diseño y desarrollo de nuevos espacios o de una evolución que requiere cambios de distribución o construcción."
+        },
+        {
+          "value": "decorative-restyling",
+          "label": "Proyecto Decorativo y Restyling",
+          "description": "Evolución del concepto, expresión de marca, mobiliario e iluminación con ninguna o mínima intervención en la distribución y la obra."
+        },
+        {
+          "value": "other-challenge",
+          "label": "Tengo otra situación",
+          "description": "Cuéntanos qué necesitas si ninguna de las opciones anteriores encaja con tu situación."
+        }
+      ]
+    }
+  ],
+  "situationLabel": "¿Cuál es la situación de tu negocio?",
+  "serviceLabel": "¿Qué alcance de servicio necesitas?",
+  "selectPlaceholder": "Selecciona una opción",
+  "continue": "Continuar",
+  "alternate": {
+    "title": "¿Tienes un reto diferente?",
+    "description": "Proyectos efímeros, pop-up stores, stands, diseño de producto o consultorías técnicas a medida. Cuéntanos tu caso y evaluamos su viabilidad.",
+    "fields": [
+      {
+        "name": "website",
+        "kind": "text",
+        "label": "Website (opcional)",
+        "required": false
+      },
+      {
+        "name": "challenge",
+        "kind": "textarea",
+        "label": "¿En qué consiste tu proyecto o reto?",
+        "required": true
+      },
+      {
+        "name": "timeline",
+        "kind": "select",
+        "label": "¿Con qué plazos u horizontes de tiempo trabajáis?",
+        "required": true,
+        "options": [
+          {
+            "value": "urgent",
+            "label": "Lo antes posible / Urgente"
+          },
+          {
+            "value": "1-3-months",
+            "label": "En los próximos 1-3 meses"
+          },
+          {
+            "value": "over-3-months",
+            "label": "Más de 3 meses / En fase de definición"
+          }
+        ]
+      },
+      {
+        "name": "investment",
+        "kind": "select",
+        "label": "¿Tenéis un presupuesto aproximado para esta actuación?",
+        "required": true,
+        "options": [
+          {
+            "value": "under-10k",
+            "label": "Menos de 10.000 €"
+          },
+          {
+            "value": "10-30k",
+            "label": "10.000 € – 30.000 €"
+          },
+          {
+            "value": "30-60k",
+            "label": "30.000 € – 60.000 €"
+          },
+          {
+            "value": "over-60k",
+            "label": "Más de 60.000 €"
+          },
+          {
+            "value": "undecided",
+            "label": "Aún no lo tenemos definido / Buscamos asesoramiento"
+          }
+        ]
+      }
+    ]
+  }
+}
