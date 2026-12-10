@@ -1,0 +1,16 @@
+{
+  "name": "Name",
+  "company": "Company",
+  "email": "Email",
+  "phone": "Phone",
+  "privacy": "I accept the privacy policy",
+  "submit": "Send message",
+  "sending": "Sending...",
+  "success": "Message sent! We'll get back to you soon.",
+  "error": "An error occurred. Please try again.",
+  "turnstileFailed": "Security verification failed. Please try again.",
+  "invalidEmail": "Invalid email.",
+  "missingFields": "Please complete all required fields.",
+  "invalidFile": "Invalid file. Use PDF, JPG, PNG, or WebP up to 5 MB each (maximum 3).",
+  "invalidSelection": "Choose a compatible business situation and service."
+}

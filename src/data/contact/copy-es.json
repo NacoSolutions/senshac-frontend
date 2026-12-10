@@ -1,0 +1,16 @@
+{
+  "name": "Nombre",
+  "company": "Empresa",
+  "email": "Email",
+  "phone": "Teléfono",
+  "privacy": "Acepto la política de privacidad",
+  "submit": "Enviar mensaje",
+  "sending": "Enviando...",
+  "success": "¡Gracias por contarnos tu proyecto!<br />Pronto nos pondremos en contacto contigo.",
+  "error": "Ha ocurrido un error. Por favor, inténtalo de nuevo.",
+  "turnstileFailed": "Verificación de seguridad fallida. Por favor, inténtalo de nuevo.",
+  "invalidEmail": "Email inválido.",
+  "missingFields": "Por favor, completa todos los campos obligatorios.",
+  "invalidFile": "Archivo no válido. Usa PDF, JPG, PNG o WebP de hasta 5 MB por archivo (máximo 3).",
+  "invalidSelection": "Selecciona una situación y un servicio compatibles."
+}
