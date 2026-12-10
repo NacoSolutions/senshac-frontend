@@ -1,0 +1,215 @@
+---
+const { locale = 'en' } = Astro.props;
+const copy = {
+  en: { heading: 'BOOK YOUR SESSION', choose: 'Choose a date and time', month: 'Calendar month', previous: 'Previous month', next: 'Next month', weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], available: 'Available', unavailable: 'Unavailable', selected: 'Selected', dateLabel: 'Selected date', times: 'Available times', selectDate: 'Choose an available date to see times.', loading: 'Checking availability…', none: 'No times are available on this date.', error: 'Availability could not be loaded. Please try again.', retry: 'Retry availability', timezone: 'Times shown in Europe/Madrid (CET/CEST).', project: 'Your project', name: 'Name *', email: 'Email *', phone: 'Phone', company: 'Company', type: 'Project type', kinds: ['Restaurant', 'Café', 'Hotel', 'Retail', 'Office', 'Other'], notes: 'Notes', files: 'Plans and photos', submit: 'Request consultation', success: 'Consultation confirmed.', join: 'Join your Google Meet', bookingError: 'Unable to request your consultation. Please try again.', required: 'Choose an available date and time before submitting.' },
+  es: { heading: 'RESERVA TU SESIÓN', choose: 'Elige fecha y hora', month: 'Mes del calendario', previous: 'Mes anterior', next: 'Mes siguiente', weekdays: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], available: 'Disponible', unavailable: 'No disponible', selected: 'Seleccionado', dateLabel: 'Fecha seleccionada', times: 'Horas disponibles', selectDate: 'Elige una fecha disponible para ver las horas.', loading: 'Consultando disponibilidad…', none: 'No hay horas disponibles este día.', error: 'No se pudo cargar la disponibilidad. Inténtalo de nuevo.', retry: 'Reintentar disponibilidad', timezone: 'Horas mostradas en Europe/Madrid (CET/CEST).', project: 'Tu proyecto', name: 'Nombre *', email: 'Correo electrónico *', phone: 'Teléfono', company: 'Empresa', type: 'Tipo de proyecto', kinds: ['Restaurante', 'Cafetería', 'Hotel', 'Comercio', 'Oficina', 'Otro'], notes: 'Notas', files: 'Planos y fotografías', submit: 'Solicitar consulta', success: 'Consulta confirmada.', join: 'Unirse a Google Meet', bookingError: 'No se pudo solicitar la consulta. Inténtalo de nuevo.', required: 'Elige una fecha y hora disponibles antes de enviar.' },
+  ca: { heading: 'RESERVA LA TEVA SESSIÓ', choose: 'Tria data i hora', month: 'Mes del calendari', previous: 'Mes anterior', next: 'Mes següent', weekdays: ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'], available: 'Disponible', unavailable: 'No disponible', selected: 'Seleccionat', dateLabel: 'Data seleccionada', times: 'Hores disponibles', selectDate: 'Tria una data disponible per veure les hores.', loading: 'Consultant disponibilitat…', none: 'No hi ha hores disponibles aquest dia.', error: 'No s’ha pogut carregar la disponibilitat. Torna-ho a provar.', retry: 'Torna a provar la disponibilitat', timezone: 'Hores mostrades en Europe/Madrid (CET/CEST).', project: 'El teu projecte', name: 'Nom *', email: 'Correu electrònic *', phone: 'Telèfon', company: 'Empresa', type: 'Tipus de projecte', kinds: ['Restaurant', 'Cafeteria', 'Hotel', 'Comerç', 'Oficina', 'Altres'], notes: 'Notes', files: 'Plànols i fotografies', submit: 'Sol·licita una consulta', success: 'Consulta confirmada.', join: 'Uneix-te a Google Meet', bookingError: 'No s’ha pogut sol·licitar la consulta. Torna-ho a provar.', required: 'Tria una data i hora disponibles abans d’enviar.' }
+}[locale] || null;
+if (!copy) throw new Error(`Unsupported consultation locale: ${locale}`);
+---
+<section class="consultation-booking rounded-[2rem] bg-white/90 backdrop-blur-md p-4 sm:p-6 text-black shadow-sm space-y-5" aria-labelledby="consultation-calendar-heading" data-locale={locale}>
+  <h2 id="consultation-calendar-heading" class="m-0 px-2 pt-1 text-xs font-semibold tracking-[0.08em] uppercase text-neutral-600">{copy.heading}</h2>
+  <form id="consultation-form" class="consultation-form grid gap-8 lg:grid-cols-2" action="https://senshac-backend.estercobles.workers.dev/api/consultation" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="mode" value="consultation">
+    <div class="space-y-5">
+      <h3 class="text-lg font-semibold">{copy.choose}</h3>
+      <div class="calendar-picker" aria-label={copy.choose}>
+        <div class="calendar-header">
+          <button type="button" class="calendar-nav" data-calendar-previous aria-label={copy.previous}>‹</button>
+          <h4 data-calendar-month aria-live="polite"></h4>
+          <button type="button" class="calendar-nav" data-calendar-next aria-label={copy.next}>›</button>
+        </div>
+        <div class="calendar-grid" role="grid" aria-label={copy.month}>
+          {copy.weekdays.map((day) => <span class="calendar-weekday" role="columnheader">{day}</span>)}
+          <div class="calendar-days" data-calendar-days role="rowgroup" aria-busy="true"></div>
+        </div>
+        <div class="calendar-legend" aria-label={`${copy.available} / ${copy.unavailable}`}><span><i class="is-available"></i>{copy.available}</span><span><i class="is-unavailable"></i>{copy.unavailable}</span></div>
+      </div>
+      <input type="hidden" name="date" required>
+      <p class="calendar-date-label" data-calendar-selected hidden></p>
+      <div class="calendar-times-block">
+        <p class="text-sm font-medium">{copy.times}</p>
+        <div class="calendar-times" data-calendar-times aria-live="polite"><p>{copy.selectDate}</p></div>
+        <p class="calendar-timezone">{copy.timezone}</p>
+      </div>
+      <p class="calendar-error" role="alert" data-calendar-error hidden></p>
+      <button class="calendar-retry" type="button" data-calendar-retry hidden>{copy.retry}</button>
+    </div>
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold">{copy.project}</h3>
+      <label class="block text-sm font-medium">{copy.name}<input class="consultation-form__control" name="name" required autocomplete="name"></label>
+      <label class="block text-sm font-medium">{copy.email}<input class="consultation-form__control" type="email" name="email" required autocomplete="email"></label>
+      <label class="block text-sm font-medium">{copy.phone}<input class="consultation-form__control" type="tel" name="phone" autocomplete="tel"></label>
+      <label class="block text-sm font-medium">{copy.company}<input class="consultation-form__control" name="company" autocomplete="organization"></label>
+      <fieldset class="contact-tags"><legend class="text-sm font-medium">{copy.type}</legend><div class="contact-tags__list">
+        {copy.kinds.map((kind, index) => <label class="contact-tag"><input type="checkbox" name="project_type" value={['Restaurant', 'Café', 'Hotel', 'Retail', 'Office', 'Other'][index]}><span>{kind}</span></label>)}
+      </div></fieldset>
+      <label class="block text-sm font-medium">{copy.notes}<textarea class="consultation-form__control" name="notes" rows="4"></textarea></label>
+      <label class="block text-sm font-medium">{copy.files}<input type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp"></label>
+      <p id="consultation-error" role="alert" hidden></p>
+      <button class="bg-black px-8 py-4 text-sm text-white" type="submit">{copy.submit}</button>
+      <div id="consultation-success" role="status" hidden></div>
+    </div>
+  </form>
+</section>
+
+<style>
+  .calendar-header{display:grid;grid-template-columns:2.75rem 1fr 2.75rem;align-items:center;gap:.5rem;margin-bottom:.75rem}
+  .calendar-header h4{margin:0;text-align:center;font-size:1rem;font-weight:600}
+  .calendar-nav,.calendar-day,.calendar-time{min-width:2.75rem;min-height:2.75rem;border:1px solid #d4d4d4;border-radius:.75rem;background:white;color:#111;cursor:pointer}
+  .calendar-nav{font-size:1.5rem;line-height:1}
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
+  .calendar-weekday{display:grid;place-items:center;min-height:2rem;font-size:.75rem;font-weight:600;color:#525252}
+  .calendar-days{display:contents}
+  .calendar-day{width:100%;padding:.25rem;font-size:.9rem}
+  .calendar-day:disabled{color:#a3a3a3;background:#f5f5f5;border-color:#e5e5e5;cursor:not-allowed}
+  .calendar-day.is-available{border-color:#6b8f71;background:#f0f7f1}
+  .calendar-day.is-selected,.calendar-day.is-selected:disabled{border-color:#111;background:#111;color:white}
+  .calendar-day:focus-visible,.calendar-time:focus-visible,.calendar-nav:focus-visible,.calendar-retry:focus-visible{outline:3px solid #5b7cfa;outline-offset:2px}
+  .calendar-legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.8rem;font-size:.8rem}
+  .calendar-legend span{display:flex;align-items:center;gap:.4rem}
+  .calendar-legend i{width:.75rem;height:.75rem;border:1px solid #6b8f71;border-radius:50%;background:#f0f7f1}
+  .calendar-legend i.is-unavailable{border-color:#d4d4d4;background:#f5f5f5}
+  .calendar-date-label{margin:.5rem 0;font-weight:600}
+  .calendar-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:.6rem}
+  .calendar-times>p{grid-column:1/-1;margin:0;color:#525252;font-size:.9rem}
+  .calendar-time{min-height:3rem;padding:.5rem .75rem;font-size:.95rem;font-weight:600}
+  .calendar-time[aria-pressed="true"]{border-color:#111;background:#111;color:white}
+  .calendar-timezone{margin:.65rem 0 0;font-size:.78rem;color:#525252}
+  .calendar-error{margin:0;padding:.75rem;border-radius:.65rem;background:#fff0f0;color:#8b1e1e;font-size:.9rem}
+  .calendar-retry{padding:.5rem .8rem;border:1px solid #111;border-radius:999px;background:white;color:#111;font-size:.85rem;font-weight:600}
+  @media(max-width:420px){.calendar-grid{gap:.2rem}.calendar-day,.calendar-nav{min-width:0;min-height:2.5rem;border-radius:.5rem}.calendar-weekday{font-size:.68rem}.calendar-times{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<script>
+  const translations = {
+    en: { months: 'en', error: 'Availability could not be loaded. Please try again.', retry: 'Retry availability', loading: 'Checking availability…', none: 'No times are available on this date.', select: 'Choose an available date to see times.', selected: 'Selected date', available: 'available', unavailable: 'unavailable', required: 'Choose an available date and time before submitting.', bookingError: 'Unable to request your consultation. Please try again.', success: 'Consultation confirmed.', join: 'Join your Google Meet' },
+    es: { months: 'es', error: 'No se pudo cargar la disponibilidad. Inténtalo de nuevo.', retry: 'Reintentar disponibilidad', loading: 'Consultando disponibilidad…', none: 'No hay horas disponibles este día.', select: 'Elige una fecha disponible para ver las horas.', selected: 'Fecha seleccionada', available: 'disponible', unavailable: 'no disponible', required: 'Elige una fecha y hora disponibles antes de enviar.', bookingError: 'No se pudo solicitar la consulta. Inténtalo de nuevo.', success: 'Consulta confirmada.', join: 'Unirse a Google Meet' },
+    ca: { months: 'ca', error: 'No s’ha pogut carregar la disponibilitat. Torna-ho a provar.', retry: 'Torna a provar la disponibilitat', loading: 'Consultant disponibilitat…', none: 'No hi ha hores disponibles aquest dia.', select: 'Tria una data disponible per veure les hores.', selected: 'Data seleccionada', available: 'disponible', unavailable: 'no disponible', required: 'Tria una data i hora disponibles abans d’enviar.', bookingError: 'No s’ha pogut sol·licitar la consulta. Torna-ho a provar.', success: 'Consulta confirmada.', join: 'Uneix-te a Google Meet' }
+  };
+  const booking = document.querySelector('.consultation-booking');
+  const form = document.getElementById('consultation-form');
+  if (booking && form) {
+    const locale = booking.dataset.locale || 'en';
+    const t = translations[locale] || translations.en;
+    const monthTitle = booking.querySelector('[data-calendar-month]');
+    const daysHost = booking.querySelector('[data-calendar-days]');
+    const timesHost = booking.querySelector('[data-calendar-times]');
+    const dateField = form.elements.namedItem('date');
+    const selectedLabel = booking.querySelector('[data-calendar-selected]');
+    const errorBanner = booking.querySelector('[data-calendar-error]');
+    const retryButton = booking.querySelector('[data-calendar-retry]');
+    const submitError = document.getElementById('consultation-error');
+    const success = document.getElementById('consultation-success');
+    const today = new Date(); today.setHours(0,0,0,0);
+    let month = new Date(today.getFullYear(), today.getMonth(), 1);
+    let selectedDay = '';
+    let selectedTime = '';
+    let cache = new Map();
+    let requestId = 0;
+    const keyOf = (date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    const setError = (show) => { errorBanner.textContent = t.error; errorBanner.hidden = !show; retryButton.hidden = !show; };
+    const fetchDay = async (date) => {
+      const key = keyOf(date);
+      if (cache.has(key)) return cache.get(key);
+      const response = await fetch(`https://senshac-backend.estercobles.workers.dev/api/consultation/availability?date=${key}`);
+      if (!response.ok) throw new Error('availability');
+      const data = await response.json();
+      if (!Array.isArray(data.slots)) throw new Error('availability');
+      const slots = data.slots.map((slot) => typeof slot === 'string' ? slot : slot?.time).filter((time) => typeof time === 'string' && /^\d{2}:\d{2}$/.test(time));
+      cache.set(key, slots);
+      return slots;
+    };
+    const renderTimes = (slots = null) => {
+      timesHost.replaceChildren();
+      if (slots === null) { timesHost.textContent = t.select; return; }
+      if (!slots.length) { timesHost.textContent = t.none; return; }
+      slots.forEach((time) => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'calendar-time'; button.textContent = time;
+        button.setAttribute('aria-pressed', String(selectedTime === time));
+        button.addEventListener('click', () => {
+          selectedTime = time;
+          let hidden = form.querySelector('input[name="time"]');
+          if (!hidden) { hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = 'time'; form.append(hidden); }
+          hidden.value = time; renderTimes(slots);
+        });
+        timesHost.append(button);
+      });
+    };
+    const renderCalendar = async () => {
+      const activeRequest = ++requestId;
+      setError(false); dateField.value = ''; selectedDay = ''; selectedTime = '';
+      const timeField = form.querySelector('input[name="time"]'); if (timeField) timeField.remove();
+      selectedLabel.hidden = true; renderTimes(null);
+      monthTitle.textContent = new Intl.DateTimeFormat(t.months, { month: 'long', year: 'numeric' }).format(month);
+      daysHost.replaceChildren(); daysHost.setAttribute('aria-busy','true');
+      const start = new Date(month.getFullYear(), month.getMonth(), 1);
+      const offset = (start.getDay() + 6) % 7;
+      const days = new Date(month.getFullYear(), month.getMonth()+1, 0).getDate();
+      const monthButtons = [];
+      for (let cell = 0; cell < 42; cell++) {
+        const dayNumber = cell - offset + 1;
+        const day = new Date(month.getFullYear(), month.getMonth(), dayNumber); day.setHours(0,0,0,0);
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'calendar-day'; button.textContent = String(day.getDate()); button.disabled = dayNumber < 1 || dayNumber > days || day < today;
+        if (dayNumber >= 1 && dayNumber <= days && day >= today) {
+          button.disabled = true; button.setAttribute('aria-label', new Intl.DateTimeFormat(t.months,{dateStyle:'full'}).format(day));
+          button.setAttribute('aria-label', new Intl.DateTimeFormat(t.months,{dateStyle:'full'}).format(day));
+          button.setAttribute('role','gridcell');
+          daysHost.append(button);
+          monthButtons.push({ button, day });
+        } else { button.setAttribute('aria-hidden','true'); daysHost.append(button); }
+      }
+      try {
+        let next = 0;
+        const workers = Array.from({ length: 5 }, async () => {
+          while (next < monthButtons.length && activeRequest === requestId) {
+            const { button, day } = monthButtons[next++];
+            const slots = await fetchDay(day);
+            if (activeRequest !== requestId) return;
+            button.disabled = !slots.length;
+            button.classList.toggle('is-available', slots.length > 0);
+            button.setAttribute('aria-label', `${new Intl.DateTimeFormat(t.months,{dateStyle:'full'}).format(day)} — ${slots.length ? t.available : t.unavailable}`);
+            if (slots.length) button.addEventListener('click', () => {
+              selectedDay = keyOf(day); selectedTime = ''; dateField.value = selectedDay;
+              selectedLabel.textContent = `${t.selected}: ${new Intl.DateTimeFormat(t.months,{dateStyle:'full'}).format(day)}`; selectedLabel.hidden = false;
+              const timeField = form.querySelector('input[name="time"]'); if (timeField) timeField.remove();
+              daysHost.querySelectorAll('.calendar-day').forEach((item) => item.classList.remove('is-selected'));
+              button.classList.add('is-selected'); renderTimes(slots);
+            });
+          }
+        });
+        await Promise.all(workers);
+      } catch {
+        if (activeRequest !== requestId) return;
+        setError(true); daysHost.replaceChildren(); daysHost.setAttribute('aria-busy','false'); return;
+      }
+      if (activeRequest === requestId) daysHost.setAttribute('aria-busy','false');
+    };
+    booking.querySelector('[data-calendar-previous]').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth()-1, 1); void renderCalendar(); });
+    booking.querySelector('[data-calendar-next]').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth()+1, 1); void renderCalendar(); });
+    retryButton.addEventListener('click', () => { cache.clear(); void renderCalendar(); });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); submitError.hidden = true;
+      const slots = selectedDay ? cache.get(selectedDay) : null;
+      if (!slots || !selectedTime || !slots.includes(selectedTime) || !dateField.value) { submitError.textContent = t.required; submitError.hidden = false; return; }
+      const button = form.querySelector('button[type="submit"]'); button.disabled = true;
+      try {
+        cache.delete(selectedDay);
+        const currentSlots = await fetchDay(new Date(`${selectedDay}T00:00:00`));
+        if (!currentSlots.includes(selectedTime)) throw new Error('slot');
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(t.bookingError);
+        success.replaceChildren(document.createTextNode(`${t.success} `));
+        if (data.meetLink) { const link = document.createElement('a'); link.href = data.meetLink; link.textContent = t.join; success.append(link); }
+        success.hidden = false;
+        form.querySelectorAll('input,textarea,button').forEach((field) => { field.disabled = true; });
+      } catch (error) {
+        submitError.textContent = error.message === 'slot' ? t.required : (error.message === 'availability' ? t.error : (error.message || t.bookingError)); submitError.hidden = false;
+        if (error.message === 'availability') { cache.delete(selectedDay); setError(true); }
+        if (error.message === 'slot') { cache.delete(selectedDay); selectedDay = ''; selectedTime = ''; dateField.value = ''; renderTimes(null); }
+      } finally { button.disabled = false; }
+    });
+    void renderCalendar();
+  }
+</script>
