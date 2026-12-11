@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ -f package.json ]]; then
-  npm run build
+  bun run build
 else
   mkdir -p dist
   tar \
