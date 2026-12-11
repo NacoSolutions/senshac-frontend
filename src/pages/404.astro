@@ -1,17 +1,24 @@
 ---
+import PageLayout from '../layouts/PageLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import pages from '../data/native-pages.json';
+import headExtras from '../data/home-head.html?raw';
+const page = pages.find((entry) => entry.route === '/');
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Page not found | Senshac</title>
-  </head>
-  <body>
-    <main>
-      <h1>Page not found</h1>
-      <p>The page you requested does not exist.</p>
-      <a href="/">Return home</a>
-    </main>
-  </body>
-</html>
+<PageLayout page={{ ...page, metadata: page.metadata.map((entry) => entry.tag === 'title' ? { ...entry, content: 'Page not found | Senshac' } : entry), headExtras }}>
+  <Header slot="header" lang="en" />
+  <Footer slot="footer" lang="en" />
+  <main id="main" class="legal-page">
+    <section class="py-16 md:py-24">
+      <div class="editorial-shell max-w-4xl">
+        <article class="[&_h1]:text-4xl [&_h1]:mb-8 [&_p]:text-[rgba(18,18,18,0.85)] [&_p]:leading-relaxed [&_p]:mb-4">
+          <p>404</p>
+          <h1>Page not found</h1>
+          <p>The page you requested does not exist.</p>
+          <a href="/?lang=en">Return home</a>
+        </article>
+      </div>
+    </section>
+  </main>
+</PageLayout>
