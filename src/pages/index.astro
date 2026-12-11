@@ -8,8 +8,8 @@ const current = pages.find((entry) => entry.route === '/');
 const page = { ...current, headExtras };
 ---
 <PageLayout page={page}>
-  <Header slot="header" lang={current.lang} chrome={current.chrome} />
-  <Footer slot="footer" lang={current.lang} chrome={current.chrome} />
+  <Header slot="header" lang={current.lang} />
+  <Footer slot="footer" lang={current.lang} />
   <div id="cursor-circle" aria-hidden="true"></div>
   <div class="bg" aria-hidden="true"></div>
   <div class="page">
@@ -28,7 +28,7 @@ const page = { ...current, headExtras };
             headline: "Diseñamos espacios para marcas que tienen algo que decir.",
             whatsappCta: "WhatsApp",
             contactHeading: "Contacto",
-            followHeading: "Síguenos", legalHeading: "Legal",
+            followHeading: "Síguenos", legalHeading: "Legal", developmentHeading: "Desarrollo por",
           },
           ca: {
             navConsultation: "Consultoria", navContact: "Contacte", privacyLabel: "Política de Privacitat", legalLabel: "Avís Legal",
@@ -36,7 +36,7 @@ const page = { ...current, headExtras };
             headline: "Dissenyem espais per a marques que tenen alguna cosa a dir.",
             whatsappCta: "WhatsApp",
             contactHeading: "Contacte",
-            followHeading: "Segueix-nos", legalHeading: "Legal",
+            followHeading: "Segueix-nos", legalHeading: "Legal", developmentHeading: "Desenvolupament per",
           },
           en: {
             navConsultation: "Consultation", navContact: "Contact", privacyLabel: "Privacy Policy", legalLabel: "Legal Notice",
@@ -44,7 +44,7 @@ const page = { ...current, headExtras };
             headline: "We design spaces for brands with something to say.",
             whatsappCta: "WhatsApp",
             contactHeading: "Contact",
-            followHeading: "Follow us", legalHeading: "Legal",
+            followHeading: "Follow us", legalHeading: "Legal", developmentHeading: "Development by",
           },
         };
 
@@ -66,16 +66,9 @@ const page = { ...current, headExtras };
           document.getElementById("nav-contact").href = `/${lang}/contact`;
           document.querySelectorAll("[data-legal]").forEach((el) => { el.textContent = t[el.dataset.legal]; el.href = `/${lang}/${el.dataset.legal === "privacyLabel" ? "privacy-policy" : "legal-notice"}`; });
           try { localStorage.setItem("senshac_lang", lang); } catch {}
-          langMenu.querySelectorAll("button").forEach((btn) => btn.setAttribute("aria-current", String(btn.dataset.lang === lang)));
+          langMenu.querySelectorAll("a").forEach((link) => link.setAttribute("aria-current", String(link.textContent.trim().toLowerCase() === lang)));
           closeMenu();
         }
-
-        langTrigger.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const isOpen = !langMenu.hidden;
-          langMenu.hidden = isOpen;
-          langTrigger.setAttribute("aria-expanded", String(!isOpen));
-        });
 
         langMenu.querySelectorAll("button").forEach((btn) => {
           btn.addEventListener("click", () => setLang(btn.dataset.lang));

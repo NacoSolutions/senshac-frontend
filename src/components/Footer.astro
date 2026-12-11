@@ -1,7 +1,29 @@
 ---
-import BrandMark from './BrandMark.astro';
-const { lang } = Astro.props;
-const source = Astro.props.source || '';
-const footer = Astro.props.chrome?.footer || source.match(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/i)?.[0] || '';
+const { lang = 'es' } = Astro.props;
+const copy = {
+  es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollo por' },
+  ca: { contact: 'Contacte', follow: 'Segueix-nos', legal: 'Legal', privacy: 'Política de Privacitat', notice: 'Avís Legal', development: 'Desenvolupament per' },
+  en: { contact: 'Contact', follow: 'Follow us', legal: 'Legal', privacy: 'Privacy Policy', notice: 'Legal Notice', development: 'Development by' },
+};
+const text = copy[lang] || copy.es;
 ---
-{footer ? <Fragment set:html={footer} /> : <footer class="site-footer"><div class="editorial-shell footer-grid"><a href={`/?lang=${lang}`} aria-label="Senshac home"><BrandMark kind="wordmark" size="footer" /></a></div></footer>}
+<footer class="shell site-footer" data-site-chrome="footer">
+  <a href={`/?lang=${lang}`} class="brand-mark footer-brand" aria-label="Senshac home"><span>sens</span><span class="brand-mark__star">*</span><span>hac</span></a>
+  <div class="footer-cols">
+    <div class="footer-col"><h2 data-i18n="contactHeading">{text.contact}</h2><div class="footer-list">
+      <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+      <a href="tel:+34661661426">+34 661 661 426</a>
+      <a href="https://wa.me/34661661426" target="_blank" rel="noopener noreferrer">Sens*hac ↗</a>
+    </div></div>
+    <div class="footer-col"><h2 data-i18n="followHeading">{text.follow}</h2><div class="footer-list">
+      <a href="https://www.instagram.com/sens_hac/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      <a href="https://www.linkedin.com/company/senshac/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <a href="https://www.pinterest.com/senshac_design/" target="_blank" rel="noopener noreferrer">Pinterest ↗</a>
+    </div></div>
+    <div class="footer-col"><h2 data-i18n="legalHeading">{text.legal}</h2><div class="footer-list">
+      <a href={`/${lang}/privacy-policy/`} data-legal="privacyLabel">{text.privacy}</a>
+      <a href={`/${lang}/legal-notice/`} data-legal="legalLabel">{text.notice}</a>
+    </div></div>
+  </div>
+  <div class="footer-credit"><span data-i18n="developmentHeading">{text.development}</span> <a href="https://nacosolutions.com/" target="_blank" rel="noopener noreferrer">Naco Solutions</a></div>
+</footer>
