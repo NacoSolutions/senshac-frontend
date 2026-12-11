@@ -140,7 +140,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -196,7 +196,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -415,7 +415,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -471,7 +471,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -690,7 +690,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -746,7 +746,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -965,7 +965,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -1021,7 +1021,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -1240,7 +1240,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -1296,7 +1296,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -1515,7 +1515,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -1571,7 +1571,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -1744,7 +1744,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       },
       {
@@ -1779,7 +1779,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "/images/senshac-social.svg"
+          "content": "/images/senshac-social.png"
         }
       }
     ],
