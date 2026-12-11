@@ -1,0 +1,216 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import NativeLegalPage from '../../../components/NativeLegalPage.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import pages from '../../../data/native-pages.json';
+import headExtras from '../../../data/legal-head.html?raw';
+const current = pages.find((entry) => entry.route === Astro.url.pathname);
+const page = { ...current, headExtras };
+---
+<PageLayout page={page}>
+  <Header slot="header" lang={current.lang} chrome={current.chrome} />
+  <Footer slot="footer" lang={current.lang} chrome={current.chrome} />
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
+  Skip to content
+  </a><!-- In-iframe bridge bootstrap for prerendered pages (the middleware only
+       injects on SSR responses). No-op outside the admin iframe; the
+       window flag dedupes across multiple <TinaIsland> on one page. -->
+  <script is:inline type="module">const adminOrigin = null;
+
+    if (window.self !== window.top && !window.__tinaBootstrap) {
+      window.__tinaBootstrap = 1;
+      const { init, refreshForms } = await import('/admin/bridge.js');
+      init(adminOrigin ? { adminOrigin } : undefined);
+      document.addEventListener('astro:page-load', refreshForms);
+    }
+  </script>
+  <div class="relative z-50" data-tina-island="/tina-island/header?relativePath=es.json&amp;lang=es&amp;headerStyle=default&amp;pageChrome=%7B%22header%22%3A%7B%22style%22%3A%22default%22%2C%22mode%22%3A%22fixed%22%2C%22scrolling%22%3A%22transparent-dark%22%2C%22atFinal%22%3A%22opaque-light%22%7D%7D&amp;pageSource=%7B%22collection%22%3A%22legal%22%2C%22relativePath%22%3A%22es%2Fprivacy-policy.mdx%22%2C%22chromePath%22%3A%22chrome%22%7D">
+    <div x-data="{
+      langOpen: false,
+      scrolled: false,
+      isTransparent: false,
+      appearance: 'transparent-dark',
+      scrollingAppearance: 'transparent-dark',
+      finalAppearance: 'opaque-light'
+    }" x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => { scrolled = window.scrollY > 50 }, { passive: true })" data-astro-cid-3ef6ksr2>  </div>
+  </div>
+  <NativeLegalPage>
+    <h2 id="política-de-privacidad">Política de Privacidad</h2>
+    <h3 id="1-responsable-del-tratamiento">1. Responsable del Tratamiento</h3>
+    <p><strong>Sens*Hac</strong>
+    Contacto: <a href="mailto:ester@senshac.com">ester@senshac.com</a></p>
+    <h3 id="2-información-que-recopilamos">2. Información que Recopilamos</h3>
+    <p>Recopilamos información que nos proporcionas directamente, como:</p>
+    <ul>
+      <li><strong>Información de Contacto</strong>: Nombre, dirección de correo electrónico, número de teléfono cuando nos contactas a través de nuestros formularios.</li>
+      <li><strong>Información del Proyecto</strong>: Detalles sobre los requisitos y preferencias de tu proyecto.</li>
+      <li><strong>Datos de Comunicación</strong>: Registros de correspondencia cuando nos contactas.</li>
+    </ul>
+    <h3 id="3-cómo-utilizamos-tu-información">3. Cómo Utilizamos Tu Información</h3>
+    <p>Utilizamos la información que recopilamos para:</p>
+    <ul>
+      <li>Responder a tus consultas y proporcionar servicio al cliente</li>
+      <li>Comunicarnos contigo sobre proyectos y servicios</li>
+      <li>Enviarte actualizaciones y comunicaciones de marketing (con tu consentimiento)</li>
+      <li>Mejorar nuestro sitio web y servicios</li>
+    </ul>
+    <h3 id="4-base-legal-para-el-tratamiento">4. Base Legal para el Tratamiento</h3>
+    <p>Procesamos tus datos personales basándonos en:</p>
+    <ul>
+      <li><strong>Consentimiento</strong>: Cuando proporcionas voluntariamente tus datos a través de nuestros formularios de contacto</li>
+      <li><strong>Interés Legítimo</strong>: Para responder a consultas y mejorar nuestros servicios</li>
+      <li><strong>Necesidad Contractual</strong>: Cuando el procesamiento es necesario para la ejecución del proyecto</li>
+    </ul>
+    <h3 id="5-compartición-de-datos">5. Compartición de Datos</h3>
+    <p>No vendemos tu información personal. Podemos compartir tus datos con:</p>
+    <ul>
+      <li>Proveedores de servicios que asisten en nuestras operaciones</li>
+      <li>Asesores profesionales (abogados, contables)</li>
+      <li>Autoridades cuando lo requiera la ley</li>
+    </ul>
+    <h3 id="6-retención-de-datos">6. Retención de Datos</h3>
+    <p>Conservamos tus datos personales solo durante el tiempo necesario para cumplir los fines para los que fueron recopilados, típicamente:</p>
+    <ul>
+      <li>Datos del formulario de contacto: 2 años desde el último contacto</li>
+      <li>Datos del proyecto: 7 años después de la finalización del proyecto (requisitos legales)</li>
+    </ul>
+    <h3 id="7-tus-derechos">7. Tus Derechos</h3>
+    <p>Bajo el RGPD, tienes derecho a:</p>
+    <ul>
+      <li>Acceder a tus datos personales</li>
+      <li>Rectificar datos inexactos</li>
+      <li>Solicitar la eliminación de tus datos</li>
+      <li>Restringir el procesamiento</li>
+      <li>Portabilidad de datos</li>
+      <li>Oponerte al procesamiento</li>
+      <li>Retirar el consentimiento</li>
+    </ul>
+    <p>Para ejercer estos derechos, contáctanos en <a href="mailto:ester@senshac.com">ester@senshac.com</a>.</p>
+    <h3 id="8-transferencias-internacionales">8. Transferencias Internacionales</h3>
+    <p>Tus datos se procesan principalmente dentro del Espacio Económico Europeo (EEE). Si se transfieren fuera del EEE, nos aseguramos de que existan las salvaguardas apropiadas.</p>
+    <h2 id="sitio-web-sin-cookies">Sitio Web Sin Cookies</h2>
+    <p>Este sitio web <strong>no utiliza cookies</strong>. Respetamos tu privacidad y hemos diseñado nuestro sitio para funcionar sin necesidad de almacenar información en tu dispositivo.</p>
+    <h3 id="analítica-sin-cookies">Analítica Sin Cookies</h3>
+    <p>Utilizamos Cloudflare Web Analytics para comprender cómo los visitantes interactúan con nuestro sitio web. Esta herramienta:</p>
+    <ul>
+      <li><strong>No utiliza cookies</strong> ni almacena ningún dato en tu dispositivo</li>
+      <li><strong>No rastrea usuarios</strong> individualmente entre sesiones</li>
+      <li><strong>No recopila información personal identificable</strong></li>
+      <li>Solo registra datos agregados y anónimos sobre las visitas a páginas</li>
+    </ul>
+    <h3 id="sin-seguimiento-de-terceros">Sin Seguimiento de Terceros</h3>
+    <p>No integramos servicios de terceros que establezcan cookies de seguimiento. No hay:</p>
+    <ul>
+      <li>Cookies de Google Analytics</li>
+      <li>Cookies de redes sociales</li>
+      <li>Cookies de publicidad o remarketing</li>
+    </ul>
+    <h3 id="almacenamiento-del-navegador">Almacenamiento del Navegador</h3>
+    <p>Utilizamos el almacenamiento local del navegador únicamente para:</p>
+    <ul>
+      <li>Recordar tus preferencias de idioma</li>
+    </ul>
+    <p>Esta información permanece solo en tu dispositivo y nunca se envía a nuestros servidores.</p>
+    <h2 id="actualizaciones-de-esta-política">Actualizaciones de Esta Política</h2>
+    <p>Podemos actualizar esta política periódicamente. La fecha de “Última Actualización” en la parte superior indica la revisión más reciente.</p>
+    <h2 id="contáctanos">Contáctanos</h2>
+    <p>Para preguntas sobre esta política de privacidad, contacta:</p>
+    <p><strong>Email</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+    <strong>Dirección</strong>: Barcelona, España</p>
+  </NativeLegalPage>
+  <!-- In-iframe bridge bootstrap for prerendered pages (the middleware only
+       injects on SSR responses). No-op outside the admin iframe; the
+       window flag dedupes across multiple <TinaIsland> on one page. -->
+  <script is:inline type="module">const adminOrigin = null;
+
+    if (window.self !== window.top && !window.__tinaBootstrap) {
+      window.__tinaBootstrap = 1;
+      const { init, refreshForms } = await import('/admin/bridge.js');
+      init(adminOrigin ? { adminOrigin } : undefined);
+      document.addEventListener('astro:page-load', refreshForms);
+    }
+  </script>
+  <div data-tina-island="/tina-island/footer?relativePath=es.json&amp;lang=es&amp;pageChrome=%7B%22header%22%3A%7B%22style%22%3A%22default%22%2C%22mode%22%3A%22fixed%22%2C%22scrolling%22%3A%22transparent-dark%22%2C%22atFinal%22%3A%22opaque-light%22%7D%7D&amp;pageSource=%7B%22collection%22%3A%22legal%22%2C%22relativePath%22%3A%22es%2Fprivacy-policy.mdx%22%2C%22chromePath%22%3A%22chrome%22%7D">    </div>
+  <div id="cursor-circle" aria-hidden="true"></div>
+  <script is:inline>
+    (() => {
+      const INTERACTIVE_SELECTOR =
+        'a, button, input, select, textarea, summary, [role="button"]';
+      const INACTIVITY_MS = 2200;
+
+      const cleanupKey = "__senshacCursorCleanup";
+
+      const initCursor = () => {
+        if (typeof window[cleanupKey] === "function") {
+          window[cleanupKey]();
+          window[cleanupKey] = undefined;
+        }
+
+        const cursor = document.getElementById("cursor-circle");
+        if (!cursor || !window.matchMedia("(hover: hover)").matches) return;
+
+        let isHovering = false;
+        let hideTimer;
+
+        const onMouseMove = (event) => {
+          cursor.style.left = `${event.clientX}px`;
+          cursor.style.top = `${event.clientY}px`;
+          cursor.style.opacity = "1";
+
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            cursor.style.opacity = "0";
+          }, INACTIVITY_MS);
+
+          const target = event.target instanceof Element ? event.target : null;
+          const interactive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+          if (interactive !== isHovering) {
+            isHovering = interactive;
+            cursor.style.transform = `translate(-50%, -50%) scale(${isHovering ? 1.5 : 1})`;
+          }
+        };
+
+        const onMouseLeave = () => {
+          clearTimeout(hideTimer);
+          cursor.style.opacity = "0";
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+
+        window[cleanupKey] = () => {
+          clearTimeout(hideTimer);
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+        };
+      };
+
+      initCursor();
+      if (!window.__senshacCursorPageLoadBound) {
+        window.__senshacCursorPageLoadBound = true;
+        document.addEventListener("astro:page-load", initCursor);
+      }
+    })();
+  </script>
+  <!-- Alpine.js Initialization -->
+  <script is:inline type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.C9YJ5-Ge.js"></script>
+  <script is:inline data-cfasync="false">
+        // Allow click-through navigation in TinaCMS iframe by holding Alt or Meta/Ctrl
+        document.addEventListener('click', function(e) {
+          if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) {
+            const link = e.target.closest('a');
+            if (link && link.href) {
+              e.stopPropagation(); // Prevent TinaCMS from intercepting
+              e.preventDefault();  // Stop default so we can control navigation
+              if (link.target === '_blank') {
+                window.open(link.href, '_blank');
+              } else {
+                window.location.href = link.href;
+              }
+            }
+          }
+        }, true); // Use capture phase to run before Tina's listeners
+      </script>
+
+</PageLayout>

@@ -4,7 +4,7 @@ const { lang } = Astro.props;
 const labels = { es: ['Consultoría', 'Contacto'], ca: ['Consultoria', 'Contacte'], en: ['Consultation', 'Contact'] };
 const routeLabels = labels[lang] || labels.es;
 const currentPath = Astro.url.pathname;
-const source = Astro.props.source;
-const header = source.match(/<header\b[^>]*>[\s\S]*?<\/header\s*>/i)?.[0] || '';
+const source = Astro.props.source || '';
+const header = Astro.props.chrome?.header || source.match(/<header\b[^>]*>[\s\S]*?<\/header\s*>/i)?.[0] || '';
 ---
 {header ? <Fragment set:html={header} /> : <header class="site-header"><nav aria-label="Menu" class="editorial-shell site-nav"><a href={`/?lang=${lang}`} aria-label="Senshac home"><BrandMark kind="wordmark" size="header" /></a><ul class="site-nav__links"><li><a href={`/${lang}/consultation/`}>{routeLabels[0]}</a></li><li><a href={`/${lang}/contact/`}>{routeLabels[1]}</a></li></ul></nav></header>}
