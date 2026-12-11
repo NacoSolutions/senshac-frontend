@@ -4,7 +4,17 @@
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",
-  "scripts": {"build": "astro build", "dev": "astro dev", "preview": "astro preview"},
-  "dependencies": {"@unocss/astro": "^66.5.10", "@unocss/preset-wind4": "^66.7.0", "astro": "^6.4.6", "unocss": "^66.5.10"},
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@unocss/astro": "^66.5.10",
+    "@unocss/preset-wind4": "^66.7.0",
+    "astro": "^6.4.6",
+    "hls.js": "^1.7.5",
+    "unocss": "^66.5.10"
+  },
   "devDependencies": {}
 }
