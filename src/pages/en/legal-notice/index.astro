@@ -1,0 +1,188 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import NativeLegalPage from '../../../components/NativeLegalPage.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import pages from '../../../data/native-pages.json';
+import headExtras from '../../../data/legal-head.html?raw';
+const current = pages.find((entry) => entry.route === Astro.url.pathname);
+const page = { ...current, headExtras };
+---
+<PageLayout page={page}>
+  <Header slot="header" lang={current.lang} chrome={current.chrome} />
+  <Footer slot="footer" lang={current.lang} chrome={current.chrome} />
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
+  Skip to content
+  </a><!-- In-iframe bridge bootstrap for prerendered pages (the middleware only
+       injects on SSR responses). No-op outside the admin iframe; the
+       window flag dedupes across multiple <TinaIsland> on one page. -->
+  <script is:inline type="module">const adminOrigin = null;
+
+    if (window.self !== window.top && !window.__tinaBootstrap) {
+      window.__tinaBootstrap = 1;
+      const { init, refreshForms } = await import('/admin/bridge.js');
+      init(adminOrigin ? { adminOrigin } : undefined);
+      document.addEventListener('astro:page-load', refreshForms);
+    }
+  </script>
+  <div class="relative z-50" data-tina-island="/tina-island/header?relativePath=en.json&amp;lang=en&amp;headerStyle=default&amp;pageChrome=%7B%22header%22%3A%7B%22style%22%3A%22default%22%2C%22mode%22%3A%22fixed%22%2C%22scrolling%22%3A%22transparent-dark%22%2C%22atFinal%22%3A%22opaque-light%22%7D%7D&amp;pageSource=%7B%22collection%22%3A%22legal%22%2C%22relativePath%22%3A%22en%2Flegal-notice.mdx%22%2C%22chromePath%22%3A%22chrome%22%7D">
+    <div x-data="{
+      langOpen: false,
+      scrolled: false,
+      isTransparent: false,
+      appearance: 'transparent-dark',
+      scrollingAppearance: 'transparent-dark',
+      finalAppearance: 'opaque-light'
+    }" x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => { scrolled = window.scrollY > 50 }, { passive: true })" data-astro-cid-3ef6ksr2>  </div>
+  </div>
+  <NativeLegalPage>
+    <h2 id="legal-notice">Legal Notice</h2>
+    <h3 id="website-owner">Website Owner</h3>
+    <p><strong>Sens*Hac</strong>
+    Interior Design Studio</p>
+    <p><strong>Contact</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+    <strong>Location</strong>: Barcelona, Spain</p>
+    <h3 id="purpose">Purpose</h3>
+    <p>This website provides information about the interior design services offered by Sens*Hac, including portfolio projects, service descriptions, and contact information.</p>
+    <h3 id="intellectual-property">Intellectual Property</h3>
+    <p>All content on this website, including but not limited to:</p>
+    <ul>
+      <li>Text, graphics, logos, and images</li>
+      <li>Design elements and layout</li>
+      <li>Photographs and renderings</li>
+      <li>Brand elements and trademarks</li>
+    </ul>
+    <p>is the property of Sens*Hac or its licensors and is protected by intellectual property laws. Unauthorized use, reproduction, or distribution is prohibited.</p>
+    <h3 id="project-images">Project Images</h3>
+    <p>Project photographs and renderings displayed on this website may include:</p>
+    <ul>
+      <li>Original work by Sens*Hac</li>
+      <li>Collaborative work with credited partners</li>
+      <li>Third-party renders (credited where applicable)</li>
+    </ul>
+    <p>Use of these images without written permission is prohibited.</p>
+    <h3 id="disclaimer">Disclaimer</h3>
+    <p>The information on this website is provided for general informational purposes only. While we strive to keep content accurate and up-to-date:</p>
+    <ul>
+      <li>We make no warranties about completeness, reliability, or accuracy</li>
+      <li>Any reliance on this information is at your own risk</li>
+      <li>Project outcomes may vary based on specific circumstances</li>
+    </ul>
+    <h3 id="external-links">External Links</h3>
+    <p>This website may contain links to third-party websites. We are not responsible for:</p>
+    <ul>
+      <li>Content on external websites</li>
+      <li>Privacy practices of external sites</li>
+      <li>Accuracy of third-party information</li>
+    </ul>
+    <h3 id="limitation-of-liability">Limitation of Liability</h3>
+    <p>To the fullest extent permitted by law, Sens*Hac shall not be liable for:</p>
+    <ul>
+      <li>Direct, indirect, or consequential damages</li>
+      <li>Loss of data or business interruption</li>
+      <li>Damages arising from website use or inability to use</li>
+    </ul>
+    <h3 id="governing-law">Governing Law</h3>
+    <p>These terms are governed by the laws of Spain. Any disputes shall be subject to the exclusive jurisdiction of the courts of Barcelona.</p>
+    <h3 id="changes-to-this-notice">Changes to This Notice</h3>
+    <p>We reserve the right to modify this legal notice at any time. Changes become effective upon posting to this website.</p>
+    <h3 id="contact">Contact</h3>
+    <p>For legal inquiries:</p>
+    <p><strong>Email</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+    <strong>Location</strong>: Barcelona, Spain</p>
+  </NativeLegalPage>
+  <!-- In-iframe bridge bootstrap for prerendered pages (the middleware only
+       injects on SSR responses). No-op outside the admin iframe; the
+       window flag dedupes across multiple <TinaIsland> on one page. -->
+  <script is:inline type="module">const adminOrigin = null;
+
+    if (window.self !== window.top && !window.__tinaBootstrap) {
+      window.__tinaBootstrap = 1;
+      const { init, refreshForms } = await import('/admin/bridge.js');
+      init(adminOrigin ? { adminOrigin } : undefined);
+      document.addEventListener('astro:page-load', refreshForms);
+    }
+  </script>
+  <div data-tina-island="/tina-island/footer?relativePath=en.json&amp;lang=en&amp;pageChrome=%7B%22header%22%3A%7B%22style%22%3A%22default%22%2C%22mode%22%3A%22fixed%22%2C%22scrolling%22%3A%22transparent-dark%22%2C%22atFinal%22%3A%22opaque-light%22%7D%7D&amp;pageSource=%7B%22collection%22%3A%22legal%22%2C%22relativePath%22%3A%22en%2Flegal-notice.mdx%22%2C%22chromePath%22%3A%22chrome%22%7D">    </div>
+  <div id="cursor-circle" aria-hidden="true"></div>
+  <script is:inline>
+    (() => {
+      const INTERACTIVE_SELECTOR =
+        'a, button, input, select, textarea, summary, [role="button"]';
+      const INACTIVITY_MS = 2200;
+
+      const cleanupKey = "__senshacCursorCleanup";
+
+      const initCursor = () => {
+        if (typeof window[cleanupKey] === "function") {
+          window[cleanupKey]();
+          window[cleanupKey] = undefined;
+        }
+
+        const cursor = document.getElementById("cursor-circle");
+        if (!cursor || !window.matchMedia("(hover: hover)").matches) return;
+
+        let isHovering = false;
+        let hideTimer;
+
+        const onMouseMove = (event) => {
+          cursor.style.left = `${event.clientX}px`;
+          cursor.style.top = `${event.clientY}px`;
+          cursor.style.opacity = "1";
+
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            cursor.style.opacity = "0";
+          }, INACTIVITY_MS);
+
+          const target = event.target instanceof Element ? event.target : null;
+          const interactive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+          if (interactive !== isHovering) {
+            isHovering = interactive;
+            cursor.style.transform = `translate(-50%, -50%) scale(${isHovering ? 1.5 : 1})`;
+          }
+        };
+
+        const onMouseLeave = () => {
+          clearTimeout(hideTimer);
+          cursor.style.opacity = "0";
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+
+        window[cleanupKey] = () => {
+          clearTimeout(hideTimer);
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+        };
+      };
+
+      initCursor();
+      if (!window.__senshacCursorPageLoadBound) {
+        window.__senshacCursorPageLoadBound = true;
+        document.addEventListener("astro:page-load", initCursor);
+      }
+    })();
+  </script>
+  <!-- Alpine.js Initialization -->
+  <script is:inline type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.C9YJ5-Ge.js"></script>
+  <script is:inline data-cfasync="false">
+        // Allow click-through navigation in TinaCMS iframe by holding Alt or Meta/Ctrl
+        document.addEventListener('click', function(e) {
+          if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) {
+            const link = e.target.closest('a');
+            if (link && link.href) {
+              e.stopPropagation(); // Prevent TinaCMS from intercepting
+              e.preventDefault();  // Stop default so we can control navigation
+              if (link.target === '_blank') {
+                window.open(link.href, '_blank');
+              } else {
+                window.location.href = link.href;
+              }
+            }
+          }
+        }, true); // Use capture phase to run before Tina's listeners
+      </script>
+
+</PageLayout>
