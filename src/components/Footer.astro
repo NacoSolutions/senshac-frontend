@@ -27,3 +27,89 @@ const text = copy[lang] || copy.es;
   </div>
   <div class="footer-credit"><span data-i18n="developmentHeading">{text.development}</span> <a href="https://nacosolutions.com/" target="_blank" rel="noopener noreferrer">Naco Solutions</a></div>
 </footer>
+<style>
+  .site-footer {
+    position: relative;
+    isolation: isolate;
+    width: min(calc(100% - 3rem), 88vw);
+    margin-inline: auto;
+    color: #fff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-block: 1.75rem 2rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .site-footer .footer-brand {
+    display: inline;
+    flex-shrink: 0;
+    font-family: "Sinteca", sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .site-footer .footer-brand .brand-mark__star {
+    font-family: "Space Mono", monospace;
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1;
+    vertical-align: super;
+    margin-inline: 0.03em;
+  }
+
+  .site-footer .footer-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3.5rem;
+  }
+
+  .site-footer .footer-col h2 {
+    margin: 0 0 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .site-footer .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.88);
+    white-space: nowrap;
+  }
+
+  .site-footer .footer-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .site-footer .footer-credit { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .site-footer { align-items: flex-start; }
+  }
+
+  .site-footer::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: calc((100vw - 100%) / -2);
+    right: calc((100vw - 100%) / -2);
+    opacity: 1;
+    background: #0d0d0d;
+    content: "";
+  }
+</style>
