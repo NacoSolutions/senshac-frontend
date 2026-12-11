@@ -10,7 +10,6 @@ const page = { ...current, headExtras };
 <PageLayout page={page}>
   <Header slot="header" lang={current.lang} />
   <Footer slot="footer" lang={current.lang} />
-  <div id="cursor-circle" aria-hidden="true"></div>
   <div class="bg" aria-hidden="true"></div>
   <div class="page">
     <main class="shell">
@@ -90,29 +89,6 @@ const page = { ...current, headExtras };
           setLang(copy[preferredLang] ? preferredLang : "es");
         });
 
-        const cursor = document.getElementById("cursor-circle");
-        if (cursor && window.matchMedia("(hover: hover)").matches) {
-          let isHovering = false;
-          let hideTimer;
-          window.addEventListener("mousemove", (e) => {
-            cursor.style.left = `${e.clientX}px`;
-            cursor.style.top = `${e.clientY}px`;
-            cursor.style.opacity = "1";
-            clearTimeout(hideTimer);
-            hideTimer = setTimeout(() => {
-              cursor.style.opacity = "0";
-            }, 2200);
-            const interactive = Boolean(e.target.closest("a, button"));
-            if (interactive !== isHovering) {
-              isHovering = interactive;
-              cursor.style.transform = `translate(-50%, -50%) scale(${isHovering ? 1.5 : 1})`;
-            }
-          });
-          document.addEventListener("mouseleave", () => {
-            clearTimeout(hideTimer);
-            cursor.style.opacity = "0";
-          });
-        }
       </script>
 
 </PageLayout>
