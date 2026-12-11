@@ -1,23 +1,9 @@
-# Sens*hac — Coming Soon Landing Page
+# Sens*hac frontend
 
-Lightweight static WIP / Coming Soon landing page for `senshac.com` while `senshac-web` is staged on `cutover.senshac.com`.
+Static Astro site for the Sens*hac landing page and localized contact, consultation, and legal routes.
 
-## Deploy to Cloudflare Pages
+## Build
 
-1. Authenticate Wrangler (if not already logged in):
-   ```bash
-   wrangler login
-   ```
-2. Create the Cloudflare Pages project (one-time):
-   ```bash
-   wrangler pages project create senshac-coming-soon --production-branch main
-   ```
-3. Deploy:
-   ```bash
-   wrangler pages deploy . --project-name senshac-coming-soon --branch main
-   ```
-4. Attach `senshac.com` (and `www.senshac.com`) as custom domains on `senshac-coming-soon` in the Cloudflare Dashboard.
+Cloudflare Pages build command: `bash build.sh`
 
-## Cutover to `senshac-web`
-
-When `senshac-web` is ready for production, move `senshac.com` (and `www.senshac.com`) from `senshac-coming-soon` to the `senshac-web` Cloudflare Pages project and delete `senshac-coming-soon`.
+The script installs dependencies with Bun's frozen lockfile, builds Astro into `dist/`, then copies the existing Pages admin, redirects, and root metadata files into the publish directory. Pages Functions remain in `functions/` and are deployed by Cloudflare Pages.
