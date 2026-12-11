@@ -48,7 +48,7 @@ function toMarkdown(html, url, targetPath) {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]*>/g, ' ');
   body = decodeEntities(body).replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim()
-    .replace(/^\s*(?:← (?:Volver al inicio|Tornar a l'inici|Back to home)|\[(?:Prefer to answer the guided questionnaire\?|¿Prefieres responder al cuestionario guiado\?|Prefereixes respondre al qüestionari guiat\?)\]\([^\n]*\))\s*$/gm, '')
+    .replace(/^\s*\u2190 (?:Volver al inicio|Tornar a l'inici|Back to home)\s*$/gm, '')
     .replace(/\n{3,}/g, '\n\n').trim();
   const yaml = `---\ntitle: "${title.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"\ndescription: "${description.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"\nurl: "${url}"\n---`;
   return `${yaml}\n\n${body}${agentContactSection(targetPath)}\n`;
