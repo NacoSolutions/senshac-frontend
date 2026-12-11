@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 
 const output = new URL('../public/images/senshac-social.svg', import.meta.url);
+const pngOutput = new URL('../public/images/senshac-social.png', import.meta.url);
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
   <title id="title">Sens*Hac — Space, Brand Identity &amp; Strategy</title>
@@ -20,4 +22,7 @@ const svg = `<?xml version="1.0" encoding="UTF-8"?>
 </svg>`;
 await mkdir(new URL('../public/images/', import.meta.url), { recursive: true });
 await writeFile(output, svg);
-console.log(`Generated ${output.pathname}`);
+const render = spawnSync('magick', ['-background', '#0d0d0d', `${output.pathname}[0]`, '-resize', '1200x630!', '-type', 'TrueColor', '-colorspace', 'sRGB', '-strip', '-define', 'png:compression-level=9', pngOutput.pathname], { stdio: 'inherit' });
+if (render.error) throw render.error;
+if (render.status !== 0) throw new Error(`ImageMagick exited with status ${render.status}`);
+console.log(`Generated ${output.pathname} and ${pngOutput.pathname}`);
