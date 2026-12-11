@@ -17,4 +17,4 @@ Content-Type: application/json
 
 {"name":"Your name","email":"you@example.com","message":"Your inquiry","lang":"es"}
 
-Optional `mode`: `"direct"` | `"consultation"` | `"guided"`.
+Optional `mode`: `"direct"` | `"consultation"`.
