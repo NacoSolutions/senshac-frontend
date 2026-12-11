@@ -1,4 +1,5 @@
 ---
+import { localizedPath } from '../lib/locales.js';
 const { lang = 'es' } = Astro.props;
 const copy = {
   es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollo por' },
@@ -8,7 +9,7 @@ const copy = {
 const text = copy[lang] || copy.es;
 ---
 <footer class="shell site-footer" data-site-chrome="footer">
-  <a href={`/?lang=${lang}`} class="brand-mark footer-brand" aria-label="Senshac home"><span>sens</span><span class="brand-mark__star">*</span><span>hac</span></a>
+  <a href={localizedPath(lang)} class="brand-mark footer-brand" aria-label="Senshac home"><span>sens</span><span class="brand-mark__star">*</span><span>hac</span></a>
   <div class="footer-cols">
     <div class="footer-col"><h2 data-i18n="contactHeading">{text.contact}</h2><div class="footer-list">
       <a href="mailto:ester@senshac.com">ester@senshac.com</a>

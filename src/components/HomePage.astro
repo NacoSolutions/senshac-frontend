@@ -1,0 +1,30 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import pages from '../data/native-pages.json';
+import headExtras from '../data/home-head.html?raw';
+const { lang = 'es' } = Astro.props;
+const current = pages.find((entry) => entry.route === '/');
+const page = { ...current, lang, headExtras };
+const copy = {
+  es: { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' },
+  ca: { eyebrow: 'Espai, Identitat de Marca & Estratègia.', headline: 'Dissenyem espais per a marques que tenen alguna cosa a dir.' },
+  en: { eyebrow: 'Space, Brand Identity & Strategy.', headline: 'We design spaces for brands with something to say.' },
+}[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
+---
+<PageLayout page={page}>
+  <Header slot="header" lang={lang} />
+  <Footer slot="footer" lang={lang} />
+  <div class="bg" aria-hidden="true"></div>
+  <div class="page">
+    <main class="shell">
+      <div class="content">
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <h1>{copy.headline}</h1>
+      </div>
+    </main>
+  </div>
+
+
+</PageLayout>
