@@ -1,9 +1,29 @@
 ---
-const { page } = Astro.props;
+interface HeadTag {
+  tag: 'title' | 'meta' | 'link';
+  content?: string;
+  attributes?: Record<string, string>;
+}
+interface PageData {
+  lang: string;
+  body: string;
+  metadata: HeadTag[];
+  headExtras: string;
+}
+const { page } = Astro.props as { page: PageData };
 const body = page.body.replace(/<header\b[^>]*>[\s\S]*?<\/header\s*>/i, '').replace(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/i, '');
 ---
 <!doctype html>
 <html lang={page.lang} data-typography-preset="senshac">
-<head><Fragment set:html={page.head} /></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {page.metadata.map((entry) => entry.tag === 'title'
+    ? <title>{entry.content}</title>
+    : entry.tag === 'meta'
+      ? <meta {...entry.attributes} />
+      : <link {...entry.attributes} />)}
+  <Fragment set:html={page.headExtras} />
+</head>
 <body><slot name="header" /><Fragment set:html={body} /><slot name="footer" /></body>
 </html>
