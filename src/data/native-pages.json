@@ -140,7 +140,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -196,7 +196,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -415,7 +415,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -471,7 +471,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -690,7 +690,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -746,7 +746,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -965,7 +965,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -1021,7 +1021,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -1240,7 +1240,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -1296,7 +1296,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -1515,7 +1515,7 @@
         "tag": "meta",
         "attributes": {
           "property": "og:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -1571,7 +1571,7 @@
         "tag": "meta",
         "attributes": {
           "name": "twitter:image",
-          "content": "https://media.senshac.com/images/home/hero/1280.webp"
+          "content": "/images/senshac-social.svg"
         }
       },
       {
@@ -1717,6 +1717,69 @@
         "attributes": {
           "rel": "canonical",
           "href": "https://senshac.com/"
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "property": "og:type",
+          "content": "website"
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "property": "og:title",
+          "content": "Sens*hac — Espacio, Identidad de Marca & Estrategia."
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "property": "og:description",
+          "content": "Diseñamos espacios para marcas que tienen algo que decir."
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "property": "og:image",
+          "content": "/images/senshac-social.svg"
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "property": "og:site_name",
+          "content": "Sens*Hac"
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "name": "twitter:card",
+          "content": "summary_large_image"
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "name": "twitter:title",
+          "content": "Sens*hac — Espacio, Identidad de Marca & Estrategia."
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "name": "twitter:description",
+          "content": "Diseñamos espacios para marcas que tienen algo que decir."
+        }
+      },
+      {
+        "tag": "meta",
+        "attributes": {
+          "name": "twitter:image",
+          "content": "/images/senshac-social.svg"
         }
       }
     ],
