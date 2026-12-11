@@ -1,10 +1,43 @@
 ---
-import BrandMark from './BrandMark.astro';
-const { lang } = Astro.props;
-const labels = { es: ['Consultoría', 'Contacto'], ca: ['Consultoria', 'Contacte'], en: ['Consultation', 'Contact'] };
-const routeLabels = labels[lang] || labels.es;
-const currentPath = Astro.url.pathname;
-const source = Astro.props.source || '';
-const header = Astro.props.chrome?.header || source.match(/<header\b[^>]*>[\s\S]*?<\/header\s*>/i)?.[0] || '';
+const { lang = 'es' } = Astro.props;
+const route = Astro.url.pathname.split('/').filter(Boolean).at(-1) || 'home';
+const labels = {
+  es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma' },
+  ca: { consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma' },
+  en: { consultation: 'Consultation', contact: 'Contact', select: 'Select language' },
+};
+const copy = labels[lang] || labels.es;
+const urlFor = (locale) => route === 'home' ? `/?lang=${locale}` : `/${locale}/${route}/`;
 ---
-{header ? <Fragment set:html={header} /> : <header class="site-header"><nav aria-label="Menu" class="editorial-shell site-nav"><a href={`/?lang=${lang}`} aria-label="Senshac home"><BrandMark kind="wordmark" size="header" /></a><ul class="site-nav__links"><li><a href={`/${lang}/consultation/`}>{routeLabels[0]}</a></li><li><a href={`/${lang}/contact/`}>{routeLabels[1]}</a></li></ul></nav></header>}
+<header class="shell site-header" data-site-chrome="header">
+  <a href={`/?lang=${lang}`} class="brand-mark" aria-label="Senshac home">
+    <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
+  </a>
+  <nav class="header-nav" aria-label="Menu">
+    <a id="nav-consultation" href={`/${lang}/consultation/`} data-i18n="navConsultation" aria-current={route === 'consultation' ? 'page' : undefined}>{copy.consultation}</a>
+    <a id="nav-contact" href={`/${lang}/contact/`} data-i18n="navContact" aria-current={route === 'contact' ? 'page' : undefined}>{copy.contact}</a>
+  </nav>
+  <div class="lang-dropdown">
+    <button type="button" class="lang-trigger" id="lang-trigger" aria-expanded="false" aria-controls="lang-menu" aria-label={copy.select}>
+      <span id="lang-current">{lang.toUpperCase()}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7" /></svg>
+    </button>
+    <nav class="lang-menu" id="lang-menu" aria-label={copy.select} hidden>
+      {(['es', 'ca', 'en']).map((locale) => <a href={urlFor(locale)} aria-current={lang === locale ? 'page' : undefined}>{locale.toUpperCase()}</a>)}
+    </nav>
+  </div>
+</header>
+<script>
+  const trigger = document.getElementById('lang-trigger');
+  const menu = document.getElementById('lang-menu');
+  if (trigger && menu && trigger.dataset.bound !== 'true') {
+    trigger.dataset.bound = 'true';
+    const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    trigger.addEventListener('click', () => {
+      menu.hidden = !menu.hidden;
+      trigger.setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    document.addEventListener('click', (event) => { if (!event.target.closest('.lang-dropdown')) close(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  }
+</script>
