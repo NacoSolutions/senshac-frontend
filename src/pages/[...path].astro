@@ -7,9 +7,9 @@ import PageLayout from '../layouts/PageLayout.astro';
 export function getStaticPaths() {
   const nativeRoutes = new Set(nativePages.map((page) => page.route));
   for (const lang of ['es', 'ca', 'en']) {
-  nativeRoutes.add(`/${lang}/consultation/`);
-  nativeRoutes.add(`/${lang}/contact/`);
-}
+    nativeRoutes.add(`/${lang}/consultation/`);
+    nativeRoutes.add(`/${lang}/contact/`);
+  }
   return pages.filter((page) => !nativeRoutes.has(page.route)).map((page) => ({ params: { path: page.route === '/' ? undefined : page.route.replace(/^\//, '').replace(/\/$/, '') }, props: { page } }));
 }
 const { page } = Astro.props;
