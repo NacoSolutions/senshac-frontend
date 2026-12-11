@@ -1,0 +1,6 @@
+---
+const { lang } = Astro.props;
+const source = Astro.props.source;
+const footer = source.match(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/i)?.[0] || '';
+---
+{footer ? <Fragment set:html={footer} /> : <footer class="site-footer"><div class="editorial-shell footer-grid"><a href={`/?lang=${lang}`} aria-label="Senshac home">Sens*hac</a></div></footer>}
