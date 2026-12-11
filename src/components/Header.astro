@@ -1,16 +1,18 @@
 ---
+import { localeFromPath, localizedPath } from '../lib/locales.js';
 const { lang = 'es' } = Astro.props;
-const route = Astro.url.pathname.split('/').filter(Boolean).at(-1) || 'home';
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const route = segments.length > 1 ? segments.at(-1) : 'home';
 const labels = {
   es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma' },
   ca: { consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma' },
   en: { consultation: 'Consultation', contact: 'Contact', select: 'Select language' },
 };
 const copy = labels[lang] || labels.es;
-const urlFor = (locale) => route === 'home' ? `/?lang=${locale}` : `/${locale}/${route}/`;
+const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
 ---
 <header class={`shell site-header${route === 'home' ? ' site-header--home' : ''}`} data-site-chrome="header">
-  <a href={`/?lang=${lang}`} class="brand-mark" aria-label="Senshac home">
+  <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home">
     <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
   </a>
   <nav class="header-nav" aria-label="Menu">
