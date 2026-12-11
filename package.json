@@ -17,5 +17,7 @@
     "hls.js": "^1.7.5",
     "unocss": "^66.5.10"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
 }
