@@ -1,0 +1,9 @@
+---
+const { page } = Astro.props;
+const body = page.body.replace(/<header\b[^>]*>[\s\S]*?<\/header\s*>/i, '').replace(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/i, '');
+---
+<!doctype html>
+<html lang={page.lang} data-typography-preset="senshac">
+<head><Fragment set:html={page.head} /></head>
+<body><slot name="header" /><Fragment set:html={body} /><slot name="footer" /></body>
+</html>
