@@ -13,10 +13,12 @@ export function getStaticPaths() {
   return pages.filter((page) => !nativeRoutes.has(page.route)).map((page) => ({ params: { path: page.route === '/' ? undefined : page.route.replace(/^\//, '').replace(/\/$/, '') }, props: { page } }));
 }
 const { page } = Astro.props;
+const bodyHasHeader = /<header\b/i.test(page.body);
+const bodyHasFooter = /<footer\b/i.test(page.body);
 ---
 <PageLayout page={page}>
-  <Header slot="header" lang={page.lang} source={page.source} />
+  {!bodyHasHeader && <Header slot="header" lang={page.lang} source={page.source} />}
   <Fragment set:html={page.body} />
-  <Footer slot="footer" lang={page.lang} source={page.source} />
+  {!bodyHasFooter && <Footer slot="footer" lang={page.lang} source={page.source} />}
   <Fragment slot="head" set:html={page.head || ''} />
 </PageLayout>

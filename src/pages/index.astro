@@ -65,7 +65,7 @@ const page = { ...current, headExtras };
           document.getElementById("nav-consultation").href = `/${lang}/consultation`;
           document.getElementById("nav-contact").href = `/${lang}/contact`;
           document.querySelectorAll("[data-legal]").forEach((el) => { el.textContent = t[el.dataset.legal]; el.href = `/${lang}/${el.dataset.legal === "privacyLabel" ? "privacy-policy" : "legal-notice"}`; });
-          localStorage.setItem("senshac_lang", lang);
+          try { localStorage.setItem("senshac_lang", lang); } catch {}
           langMenu.querySelectorAll("button").forEach((btn) => btn.setAttribute("aria-current", String(btn.dataset.lang === lang)));
           closeMenu();
         }
@@ -90,7 +90,9 @@ const page = { ...current, headExtras };
         });
 
         const browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
-        const preferredLang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("senshac_lang") || browserLang;
+        let savedLang = "";
+        try { savedLang = localStorage.getItem("senshac_lang") || ""; } catch {}
+        const preferredLang = (new URLSearchParams(location.search).get("lang") || savedLang || browserLang).toLowerCase();
         setLang(copy[preferredLang] ? preferredLang : "es");
 
         const cursor = document.getElementById("cursor-circle");
