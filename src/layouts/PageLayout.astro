@@ -4,6 +4,8 @@ interface HeadTag {
   content?: string;
   attributes?: Record<string, string>;
 }
+import '../styles/typography.css';
+import { getFontAssets, getFontFaceCss } from '../utils/font-assets.mjs';
 interface PageData {
   lang: string;
   metadata: HeadTag[];
@@ -11,6 +13,12 @@ interface PageData {
 }
 import Cursor from '../components/Cursor.astro';
 const { page } = Astro.props as { page: PageData };
+const fonts = getFontAssets();
+const fontFaceCss = getFontFaceCss(fonts);
+const existingLinks = page.metadata
+	.filter((entry) => entry.tag === 'link')
+	.map((entry) => entry.attributes?.href);
+const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includes(href));
 ---
 <!doctype html>
 <html lang={page.lang} data-typography-preset="senshac">
@@ -22,6 +30,9 @@ const { page } = Astro.props as { page: PageData };
     : entry.tag === 'meta'
       ? <meta {...entry.attributes} />
       : <link {...entry.attributes} />)}
+  {!existingLinks.includes('https://media.senshac.com') && <link rel="preconnect" href="https://media.senshac.com" crossorigin="anonymous" />}
+  {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
+  <style set:html={fontFaceCss} />
   <Fragment set:html={page.headExtras} />
 </head>
 <body><Cursor /><slot name="header" /><slot /><slot name="footer" /></body>
