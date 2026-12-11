@@ -1,7 +1,5 @@
 ---
 ---
-<div id="cursor-circle" aria-hidden="true"></div>
-
 <script is:inline>
   (() => {
     const cleanupKey = "__senshacCursorCleanup";
@@ -12,8 +10,14 @@
       window[cleanupKey]?.();
       window[cleanupKey] = undefined;
 
-      const cursor = document.getElementById("cursor-circle");
-      if (!cursor || !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+      let cursor = document.getElementById("cursor-circle");
+      if (!cursor) {
+        cursor = document.createElement("div");
+        cursor.id = "cursor-circle";
+        cursor.setAttribute("aria-hidden", "true");
+        document.body.prepend(cursor);
+      }
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
           window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       let isHovering = false;
