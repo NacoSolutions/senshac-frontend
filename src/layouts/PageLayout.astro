@@ -9,6 +9,7 @@ interface PageData {
   metadata: HeadTag[];
   headExtras: string;
 }
+import Cursor from '../components/Cursor.astro';
 const { page } = Astro.props as { page: PageData };
 ---
 <!doctype html>
@@ -23,5 +24,5 @@ const { page } = Astro.props as { page: PageData };
       : <link {...entry.attributes} />)}
   <Fragment set:html={page.headExtras} />
 </head>
-<body><slot name="header" /><slot /><slot name="footer" /></body>
+<body><Cursor /><slot name="header" /><slot /><slot name="footer" /></body>
 </html>
