@@ -9,8 +9,8 @@ const current = pages.find((entry) => entry.route === Astro.url.pathname);
 const page = { ...current, headExtras };
 ---
 <PageLayout page={page}>
-  <Header slot="header" lang={current.lang} chrome={current.chrome} />
-  <Footer slot="footer" lang={current.lang} chrome={current.chrome} />
+  <Header slot="header" lang={current.lang} />
+  <Footer slot="footer" lang={current.lang} />
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
   Skip to content
   </a><!-- In-iframe bridge bootstrap for prerendered pages (the middleware only
@@ -25,16 +25,6 @@ const page = { ...current, headExtras };
       document.addEventListener('astro:page-load', refreshForms);
     }
   </script>
-  <div class="relative z-50" data-tina-island="/tina-island/header?relativePath=ca.json&amp;lang=ca&amp;headerStyle=default&amp;pageChrome=%7B%22header%22%3A%7B%22style%22%3A%22default%22%2C%22mode%22%3A%22fixed%22%2C%22scrolling%22%3A%22transparent-dark%22%2C%22atFinal%22%3A%22opaque-light%22%7D%7D&amp;pageSource=%7B%22collection%22%3A%22legal%22%2C%22relativePath%22%3A%22ca%2Fprivacy-policy.mdx%22%2C%22chromePath%22%3A%22chrome%22%7D">
-    <div x-data="{
-      langOpen: false,
-      scrolled: false,
-      isTransparent: false,
-      appearance: 'transparent-dark',
-      scrollingAppearance: 'transparent-dark',
-      finalAppearance: 'opaque-light'
-    }" x-init="scrolled = window.scrollY > 50; window.addEventListener('scroll', () => { scrolled = window.scrollY > 50 }, { passive: true })" data-astro-cid-3ef6ksr2>  </div>
-  </div>
   <NativeLegalPage>
     <h2 id="política-de-privacitat">Política de Privacitat</h2>
     <h3 id="1-responsable-del-tractament">1. Responsable del Tractament</h3>
@@ -131,7 +121,6 @@ const page = { ...current, headExtras };
       document.addEventListener('astro:page-load', refreshForms);
     }
   </script>
-  <div data-tina-island="/tina-island/footer?relativePath=ca.json&amp;lang=ca&amp;pageChrome=%7B%22header%22%3A%7B%22style%22%3A%22default%22%2C%22mode%22%3A%22fixed%22%2C%22scrolling%22%3A%22transparent-dark%22%2C%22atFinal%22%3A%22opaque-light%22%7D%7D&amp;pageSource=%7B%22collection%22%3A%22legal%22%2C%22relativePath%22%3A%22ca%2Fprivacy-policy.mdx%22%2C%22chromePath%22%3A%22chrome%22%7D">    </div>
   <div id="cursor-circle" aria-hidden="true"></div>
   <script is:inline>
     (() => {
