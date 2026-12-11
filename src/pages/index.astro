@@ -89,11 +89,13 @@ const page = { ...current, headExtras };
           if (e.key === "Escape") closeMenu();
         });
 
-        const browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
-        let savedLang = "";
-        try { savedLang = localStorage.getItem("senshac_lang") || ""; } catch {}
-        const preferredLang = (new URLSearchParams(location.search).get("lang") || savedLang || browserLang).toLowerCase();
-        setLang(copy[preferredLang] ? preferredLang : "es");
+        document.addEventListener("DOMContentLoaded", () => {
+          const browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
+          let savedLang = "";
+          try { savedLang = localStorage.getItem("senshac_lang") || ""; } catch {}
+          const preferredLang = (new URLSearchParams(location.search).get("lang") || savedLang || browserLang).toLowerCase();
+          setLang(copy[preferredLang] ? preferredLang : "es");
+        });
 
         const cursor = document.getElementById("cursor-circle");
         if (cursor && window.matchMedia("(hover: hover)").matches) {
