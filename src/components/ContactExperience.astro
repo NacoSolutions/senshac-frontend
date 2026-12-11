@@ -26,6 +26,7 @@ const switchDescription = guided ? (locale === 'es' ? '¿Prefieres ir al grano?'
 const switchHref = guided ? root : `${root}/guided/`;
 const backendUrl = import.meta.env.PUBLIC_BACKEND_URL?.replace(/\/$/, '');
 const action = backendUrl ? `${backendUrl}/${locale}/api/contact` : '#';
+const backendUnavailable = { en: 'Contact service is temporarily unavailable.', es: 'El servicio de contacto no está disponible temporalmente.', ca: 'El servei de contacte no està disponible temporalment.' };
 const placeholders = { es: 'Selecciona una opción', ca: 'Selecciona una opció', en: 'Select an option' };
 const situationPrompt = { es: 'Elige la opción que mejor describe tu negocio', ca: 'Tria l’opció que descriu millor el teu negoci', en: 'Choose the option that best describes your business' };
 ---
@@ -71,7 +72,7 @@ const situationPrompt = { es: 'Elige la opción que mejor describe tu negocio', 
     </section>
   </main>
   <Footer locale={locale} />
-  <script is:inline define:vars={{ guided, paths, backendUrl, messages: { success: copy.success.replace(/<br\s*\/?\s*>/gi, ' '), error: copy.error, turnstileFailed: copy.turnstileFailed, invalidEmail: copy.invalidEmail, missingFields: copy.missingFields, invalidFile: copy.invalidFile, invalidSelection: copy.invalidSelection }, placeholders: placeholders[locale], locale }}>
+  <script is:inline define:vars={{ guided, paths, backendUrl, backendUnavailable: backendUnavailable[locale], messages: { success: copy.success.replace(/<br\s*\/?\s*>/gi, ' '), error: copy.error, turnstileFailed: copy.turnstileFailed, invalidEmail: copy.invalidEmail, missingFields: copy.missingFields, invalidFile: copy.invalidFile, invalidSelection: copy.invalidSelection }, placeholders: placeholders[locale], locale }}>
     (() => {
       const container = document.getElementById('contact-form-container');
       const form = document.getElementById('contact-form');
@@ -160,7 +161,7 @@ const situationPrompt = { es: 'Elige la opción que mejor describe tu negocio', 
       }
       let widgetId;
       form.addEventListener('submit', event => {
-        if (!backendUrl) { event.preventDefault(); feedback.hidden = false; feedback.className = 'contact-feedback contact-feedback--error'; feedback.textContent = 'Contact service is unavailable because its backend is not configured.'; return; }
+        if (!backendUrl) { event.preventDefault(); feedback.hidden = false; feedback.className = 'contact-feedback contact-feedback--error'; feedback.textContent = backendUnavailable; return; }
         const token = form.querySelector('[name="cf-turnstile-response"]');
         if (token.value) return;
         event.preventDefault();
