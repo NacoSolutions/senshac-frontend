@@ -6,12 +6,10 @@ interface HeadTag {
 }
 interface PageData {
   lang: string;
-  body: string;
   metadata: HeadTag[];
   headExtras: string;
 }
 const { page } = Astro.props as { page: PageData };
-const body = page.body.replace(/<header\b[^>]*>[\s\S]*?<\/header\s*>/i, '').replace(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/i, '');
 ---
 <!doctype html>
 <html lang={page.lang} data-typography-preset="senshac">
@@ -25,5 +23,5 @@ const body = page.body.replace(/<header\b[^>]*>[\s\S]*?<\/header\s*>/i, '').repl
       : <link {...entry.attributes} />)}
   <Fragment set:html={page.headExtras} />
 </head>
-<body><slot name="header" /><Fragment set:html={body} /><slot name="footer" /></body>
+<body><slot name="header" /><slot /><slot name="footer" /></body>
 </html>

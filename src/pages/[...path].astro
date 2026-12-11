@@ -1,10 +1,12 @@
 ---
 import pages from '../data/pages.json';
+import nativePages from '../data/native-pages.json';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 export function getStaticPaths() {
-  return pages.map((page) => ({ params: { path: page.route === '/' ? undefined : page.route.replace(/^\//, '').replace(/\/$/, '') }, props: { page } }));
+  const nativeRoutes = new Set(nativePages.map((page) => page.route));
+  return pages.filter((page) => !nativeRoutes.has(page.route)).map((page) => ({ params: { path: page.route === '/' ? undefined : page.route.replace(/^\//, '').replace(/\/$/, '') }, props: { page } }));
 }
 const { page } = Astro.props;
 ---
