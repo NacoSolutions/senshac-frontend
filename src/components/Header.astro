@@ -9,7 +9,7 @@ const labels = {
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => route === 'home' ? `/?lang=${locale}` : `/${locale}/${route}/`;
 ---
-<header class="shell site-header" data-site-chrome="header">
+<header class={`shell site-header${route === 'home' ? ' site-header--home' : ''}`} data-site-chrome="header">
   <a href={`/?lang=${lang}`} class="brand-mark" aria-label="Senshac home">
     <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
   </a>
@@ -41,3 +41,126 @@ const urlFor = (locale) => route === 'home' ? `/?lang=${locale}` : `/${locale}/$
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
   }
 </script>
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    width: min(calc(100% - 3rem), 88vw);
+    margin-inline: auto;
+    padding-block: 1.75rem;
+    color: #fff;
+    font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
+  }
+
+  .site-header--home { position: relative; }
+
+  .site-header .brand-mark {
+    display: inline;
+    flex-shrink: 0;
+    font-family: "Sinteca", sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .site-header .brand-mark__star {
+    font-family: "Space Mono", monospace;
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1;
+    vertical-align: super;
+    margin-inline: 0.03em;
+  }
+
+  .header-nav {
+    display: flex;
+    order: 0;
+    width: auto;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(1rem, 3vw, 2.25rem);
+  }
+
+  .header-nav a {
+    color: #fff;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .lang-dropdown { position: relative; margin-left: 0; }
+
+  .lang-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .lang-trigger svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    transition: transform 0.2s;
+  }
+
+  .lang-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+  .lang-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.45rem);
+    right: 0;
+    width: max-content;
+    padding: 0.2rem 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(13, 13, 13, 0.45);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .lang-menu[hidden] { display: none; }
+
+  .lang-menu a {
+    display: block;
+    width: 100%;
+    padding: 0.3rem 0.65rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .lang-menu a:hover,
+  .lang-menu a:focus-visible,
+  .lang-menu a[aria-current="page"] {
+    color: #fff;
+  }
+
+  @media (max-width: 420px) {
+    .site-header { width: calc(100% - 1.5rem); }
+    .header-nav { gap: 0.65rem; }
+    .header-nav a { font-size: 0.68rem; letter-spacing: 0.04em; }
+  }
+</style>
