@@ -176,10 +176,15 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     font-size: 2rem;
     font-weight: 700;
     letter-spacing: -0.05em;
-    line-height: 1;
+    line-height: 0.62;
     color: inherit;
     white-space: nowrap;
     vertical-align: middle;
+  }
+
+  .site-header .brand-mark > span:not(.brand-mark__star) {
+    display: inline-block;
+    transform: translateY(0.1em);
   }
 
   .site-header .brand-mark__star {
@@ -212,12 +217,18 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     white-space: nowrap;
   }
 
-  .header-nav a span {
-    /* Offset Sinteca's visible glyphs without moving or shrinking the tap target. */
-    transform: translateY(clamp(7px, 2vw, 8px));
+  .header-nav a span,
+  .lang-trigger > span {
+    /* Sinteca's cap-height sits above its line box center. */
+    transform: translateY(0.2em);
   }
 
+  .lang-trigger svg { transform: translateY(0); }
+
   .lang-dropdown { position: relative; margin-left: 0; }
+  .lang-trigger > span { transform: translateY(0.1em); }
+  .lang-trigger svg { transform: translateY(0.22em); }
+  .lang-trigger[aria-expanded="true"] svg { transform: translateY(0.22em) rotate(180deg); }
 
   .lang-trigger {
     display: inline-flex;
@@ -340,8 +351,12 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   }
 
   @media (max-width: 374px) {
-    .site-header { flex-wrap: wrap; column-gap: 0.5rem; row-gap: var(--chrome-vertical-space); }
-    .header-nav { order: 3; flex-basis: 100%; justify-content: flex-end; }
+    .site-header { flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0; padding-bottom: 0; }
+    .header-nav { order: 3; flex-basis: 100%; justify-content: flex-end; margin-bottom: var(--chrome-vertical-space); }
+    .header-nav a span { transform: translateY(0.2em); }
+    .lang-trigger > span { transform: translateY(0.1em); }
+    .lang-trigger svg { transform: translateY(0.22em); }
+    .lang-trigger[aria-expanded="true"] svg { transform: translateY(0.22em) rotate(180deg); }
     .lang-dropdown { margin-left: auto; }
   }
 
