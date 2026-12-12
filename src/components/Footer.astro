@@ -40,7 +40,19 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     width: 100%;
     color: rgb(31 41 55);
     background: transparent;
-    transition: background-color 400ms var(--site-ease), color 400ms var(--site-ease);
+    transition: color 400ms var(--site-ease);
+  }
+
+  .site-footer-surface::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: var(--chrome-opaque-background);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 400ms var(--site-ease);
   }
 
   .site-footer-surface[data-chrome-position="fixed"] { position: fixed; inset: auto 0 0; z-index: 9997; }
@@ -48,7 +60,8 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer-surface[data-chrome-position="in-flow"] { position: relative; }
 
   .site-footer-surface--photo { color: #fff; }
-  .site-footer-surface.is-scrolled { color: var(--chrome-opaque-foreground); background: var(--chrome-opaque-background); }
+  .site-footer-surface.is-scrolled { color: var(--chrome-opaque-foreground); }
+  .site-footer-surface.is-scrolled::before { opacity: 1; }
 
   .site-footer {
     position: relative;
@@ -166,6 +179,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
 
   @media (prefers-reduced-motion: reduce) {
     .site-footer-surface { transition: none; }
+    .site-footer-surface::before { transition: none; }
   }
 
 </style>
