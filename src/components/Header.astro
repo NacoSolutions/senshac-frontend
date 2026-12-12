@@ -3,6 +3,7 @@ import { localeFromPath, localizedPath } from '../lib/locales.js';
 const { lang = 'es' } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = segments.length > 1 ? segments.at(-1) : 'home';
+const isLegalPage = ['privacy-policy', 'legal-notice'].includes(route);
 const labels = {
   es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma' },
   ca: { consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma' },
@@ -11,7 +12,7 @@ const labels = {
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
 ---
-<header class={`shell site-header${route === 'home' ? ' site-header--home' : ''}`} data-site-chrome="header">
+<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', isLegalPage && 'site-header--light']} data-site-chrome="header" data-header-style={isLegalPage ? 'default' : 'transparent'}>
   <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home">
     <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
   </a>
@@ -30,6 +31,13 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   </div>
 </header>
 <script>
+  const header = document.querySelector('.site-header');
+  if (header) {
+    const updateHeaderAppearance = () => header.classList.toggle('is-scrolled', window.scrollY > 50);
+    updateHeaderAppearance();
+    window.addEventListener('scroll', updateHeaderAppearance, { passive: true });
+  }
+
   const dropdown = document.querySelector('.lang-dropdown');
   const trigger = dropdown?.querySelector('.lang-trigger');
   const menu = dropdown?.querySelector('.lang-menu');
@@ -88,9 +96,12 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     padding-block: 1.75rem;
     color: #fff;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
+    transition: background-color 320ms ease, color 320ms ease;
   }
 
   .site-header--home { position: relative; }
+  .site-header--light { color: rgb(31 41 55); }
+  .site-header.is-scrolled { background: rgb(255 255 255 / 95%); color: rgb(31 41 55); backdrop-filter: blur(8px); }
 
   .site-header .brand-mark {
     display: inline;
@@ -100,7 +111,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     font-weight: 700;
     letter-spacing: -0.05em;
     line-height: 1;
-    color: #fff;
+    color: inherit;
     white-space: nowrap;
   }
 
@@ -124,7 +135,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   }
 
   .header-nav a {
-    color: #fff;
+    color: inherit;
     font-size: 0.8125rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -176,6 +187,13 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     color: #fff;
   }
 
+  .site-header--light .lang-menu--dark,
+  .site-header.is-scrolled .lang-menu--dark {
+    border-color: rgba(31, 41, 55, 0.16);
+    background: rgba(255, 255, 255, 0.95);
+    color: rgb(31 41 55);
+  }
+
   .lang-menu__item {
     display: block;
     width: 100%;
@@ -189,6 +207,9 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     transition: background-color 280ms ease, color 280ms ease;
   }
 
+  .site-header--light .lang-menu__item,
+  .site-header.is-scrolled .lang-menu__item { color: rgba(31, 41, 55, 0.72); }
+
   .lang-menu__item:hover,
   .lang-menu__item:focus-visible {
     background: rgba(255, 255, 255, 0.12);
@@ -196,14 +217,30 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     outline: none;
   }
 
+  .site-header--light .lang-menu__item:hover,
+  .site-header--light .lang-menu__item:focus-visible,
+  .site-header.is-scrolled .lang-menu__item:hover,
+  .site-header.is-scrolled .lang-menu__item:focus-visible {
+    background: rgba(31, 41, 55, 0.08);
+    color: #111827;
+  }
+
   .lang-menu__item[aria-current="true"] {
     color: #fff;
     font-weight: 600;
   }
 
+  .site-header--light .lang-menu__item[aria-current="true"],
+  .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: #111827; }
+
   @media (max-width: 420px) {
     .site-header { width: calc(100% - 1.5rem); }
     .header-nav { gap: 0.65rem; }
     .header-nav a { font-size: 0.68rem; letter-spacing: 0.04em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header { transition: none; }
+    .lang-trigger, .lang-trigger svg, .lang-menu__item { transition: none; }
   }
 </style>
