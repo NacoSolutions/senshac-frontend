@@ -7,8 +7,10 @@ const copy = {
   en: { contact: 'Contact', follow: 'Follow us', legal: 'Legal', privacy: 'Privacy Policy', notice: 'Legal Notice', development: 'Development by', design: 'Design by' },
 };
 const text = copy[lang] || copy.es;
+const isHomePage = ['/', '/en/', '/es/', '/ca/'].includes(Astro.url.pathname);
+const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
 ---
-<div class="site-footer-surface"><footer class="shell site-footer" data-site-chrome="footer">
+<div class:list={['site-footer-surface', isPhotoPage && 'site-footer-surface--photo']}><footer class="shell site-footer" data-site-chrome="footer">
   <div class="footer-top">
   <div class="footer-cols">
     <div class="footer-col"><h2 data-i18n="contactHeading">{text.contact}</h2><div class="footer-list">
@@ -34,18 +36,20 @@ const text = copy[lang] || copy.es;
     position: relative;
     isolation: isolate;
     width: 100%;
-    color: #fff;
-    background: #0d0d0d;
+    color: rgb(31 41 55);
+    background: transparent;
+    transition: background-color 320ms ease, color 320ms ease;
   }
 
-  body.homepage-backdrop .site-footer-surface { background: transparent; }
+  .site-footer-surface--photo { color: #fff; }
+  .site-footer-surface.is-scrolled { color: #fff; background: #0d0d0d; }
 
   .site-footer {
     position: relative;
     width: min(calc(100% - 3rem), 88vw);
     margin-inline: auto;
     border-top: 0;
-    color: #fff;
+    color: inherit;
     display: flex;
     flex-direction: column;
     padding-block: 1.5rem 1.75rem;
@@ -67,7 +71,7 @@ const text = copy[lang] || copy.es;
     flex-shrink: 0;
     align-items: flex-start;
     justify-content: flex-end;
-    color: #fff;
+    color: inherit;
     white-space: nowrap;
   }
 
@@ -90,7 +94,7 @@ const text = copy[lang] || copy.es;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: rgba(255, 255, 255, 0.88);
+    color: inherit;
     white-space: nowrap;
   }
 
@@ -101,7 +105,9 @@ const text = copy[lang] || copy.es;
     gap: 0.35rem;
   }
 
-  .site-footer .footer-bottom { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(255,255,255,.22); padding-top: .75rem; }
+  .site-footer .footer-bottom { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(31,41,55,.22); padding-top: .75rem; }
+  .site-footer-surface--photo .site-footer .footer-bottom,
+  .site-footer-surface.is-scrolled .site-footer .footer-bottom { border-top-color: rgba(255,255,255,.22); }
   .site-footer .footer-bottom { width: 100%; }
   .site-footer .footer-attributions, .site-footer .footer-legal { display: flex; flex-direction: column; gap: .25rem; }
   .site-footer .footer-attributions { align-items: flex-start; }
@@ -122,6 +128,10 @@ const text = copy[lang] || copy.es;
     .site-footer .footer-bottom { align-items: flex-start; }
     .site-footer .footer-attributions, .site-footer .footer-legal { gap: .25rem; }
     .site-footer .footer-attribution, .site-footer .footer-credit { white-space: normal; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer-surface { transition: none; }
   }
 
 </style>
