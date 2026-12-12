@@ -1,0 +1,24 @@
+{
+  "theme": {
+    "default": "light",
+    "attribute": "data-chrome-theme",
+    "supported": ["light", "dark"]
+  },
+  "header": {
+    "position": {
+      "default": "fixed",
+      "home": "in-flow"
+    },
+    "appearance": {
+      "atBoundary": "transparent",
+      "away": "opaque"
+    }
+  },
+  "footer": {
+    "position": "in-flow",
+    "appearance": {
+      "atBoundary": "transparent",
+      "away": "opaque"
+    }
+  }
+}

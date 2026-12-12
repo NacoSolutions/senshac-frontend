@@ -1,5 +1,7 @@
 ---
 import '../styles/typography.css';
+import '../styles/chrome-theme.css';
+import chrome from '../data/chrome.json';
 import { getFontAssets, getFontFaceCss } from '../utils/font-assets.mjs';
 import Cursor from '../components/Cursor.astro';
 import { localeFromPath, localizedUrl, locales } from '../lib/locales.js';
@@ -31,7 +33,7 @@ const existingLinks = metadata
 const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includes(href));
 ---
 <!doctype html>
-<html lang={lang} data-typography-preset="senshac">
+<html lang={lang} data-typography-preset="senshac" data-chrome-theme={chrome.theme.default}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

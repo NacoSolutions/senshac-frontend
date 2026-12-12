@@ -1,5 +1,6 @@
 ---
 import { localizedPath } from '../lib/locales.js';
+import chrome from '../data/chrome.json';
 const { lang = 'es' } = Astro.props;
 const copy = {
   es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollo por', design: 'Diseño de' },
@@ -10,7 +11,7 @@ const text = copy[lang] || copy.es;
 const isHomePage = ['/', '/en/', '/es/', '/ca/'].includes(Astro.url.pathname);
 const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
 ---
-<div class:list={['site-footer-surface', isPhotoPage && 'site-footer-surface--photo']}><footer class="shell site-footer" data-site-chrome="footer">
+<div class:list={['site-footer-surface', isPhotoPage && 'site-footer-surface--photo']} data-chrome-position={chrome.footer.position} data-chrome-at-boundary={chrome.footer.appearance.atBoundary} data-chrome-away={chrome.footer.appearance.away}><footer class="shell site-footer" data-site-chrome="footer">
   <div class="footer-top">
   <div class="footer-cols">
     <div class="footer-col"><h2 data-i18n="contactHeading">{text.contact}</h2><div class="footer-list">
@@ -41,8 +42,12 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
     transition: background-color 320ms ease, color 320ms ease;
   }
 
+  .site-footer-surface[data-chrome-position="fixed"] { position: fixed; inset: auto 0 0; z-index: 9997; }
+  .site-footer-surface[data-chrome-position="sticky"] { position: sticky; bottom: 0; }
+  .site-footer-surface[data-chrome-position="in-flow"] { position: relative; }
+
   .site-footer-surface--photo { color: #fff; }
-  .site-footer-surface.is-scrolled { color: #fff; background: #0d0d0d; }
+  .site-footer-surface.is-scrolled { color: var(--chrome-opaque-foreground); background: var(--chrome-opaque-background); }
 
   .site-footer {
     position: relative;
@@ -88,6 +93,7 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
   }
 
   .site-footer .footer-col a {
@@ -106,8 +112,8 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
   }
 
   .site-footer .footer-bottom { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(31,41,55,.22); padding-top: .75rem; }
-  .site-footer-surface--photo .site-footer .footer-bottom,
-  .site-footer-surface.is-scrolled .site-footer .footer-bottom { border-top-color: rgba(255,255,255,.22); }
+  .site-footer-surface--photo .site-footer .footer-bottom { border-top-color: rgba(255,255,255,.22); }
+  .site-footer-surface.is-scrolled .site-footer .footer-bottom { border-top-color: var(--chrome-opaque-divider); }
   .site-footer .footer-bottom { width: 100%; }
   .site-footer .footer-attributions, .site-footer .footer-legal { display: flex; flex-direction: column; gap: .25rem; }
   .site-footer .footer-attributions { align-items: flex-start; }
