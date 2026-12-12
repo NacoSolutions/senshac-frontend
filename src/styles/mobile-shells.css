@@ -1,6 +1,37 @@
+/* Keep the chrome, wide page content, and legal card on one responsive grid. */
+:root {
+  --page-shell-width: min(
+    calc(100% - clamp(2rem, 6vw, 6rem)),
+    calc(94vw - clamp(0px, calc(36vw - 432px), 6vw))
+  );
+}
+
+.site-header-surface .site-header,
+.site-footer {
+  width: var(--page-shell-width);
+  max-width: none;
+  margin-inline: auto;
+}
+
+.contact-block .editorial-shell-wide,
+.consultation-page .editorial-shell-wide {
+  width: var(--page-shell-width);
+  max-width: none;
+  margin-inline: auto;
+}
+
+.legal-page__section {
+  padding-inline: calc((100% - var(--page-shell-width)) / 2);
+}
+
+.legal-page__shell {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
 @media (max-width: 767px) {
   .contact-block .editorial-shell-wide,
   .consultation-page .editorial-shell-wide {
-    width: calc(100% - clamp(1rem, 3vw, 3rem) * 2);
+    width: var(--page-shell-width);
   }
 }
