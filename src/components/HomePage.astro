@@ -14,16 +14,16 @@ const copy = {
 }[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
 ---
 <PageLayout page={page}>
-  <Header slot="header" lang={lang} />
-  <Footer slot="footer" lang={lang} />
-  <div class="bg" aria-hidden="true"></div>
-  <div class="page">
+  <div slot="footer" class="page">
+    <Header lang={lang} />
+    <div class="bg" aria-hidden="true"></div>
     <main class="shell">
       <div class="content">
         <p class="eyebrow">{copy.eyebrow}</p>
         <h1>{copy.headline}</h1>
       </div>
     </main>
+    <Footer lang={lang} />
   </div>
 
 

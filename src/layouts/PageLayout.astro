@@ -49,5 +49,5 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   <style set:html={fontFaceCss} />
   <Fragment set:html={page.headExtras} />
 </head>
-<body><slot name="header" /><slot /><slot name="footer" /><Cursor /></body>
+<body class:list={{ 'homepage-backdrop': Astro.url.pathname === '/' || /^\/(en|es|ca)\/$/.test(Astro.url.pathname) }}><slot name="header" /><slot /><slot name="footer" /><Cursor /></body>
 </html>
