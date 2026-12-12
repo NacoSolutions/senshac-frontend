@@ -9,16 +9,67 @@ const page = pages.find((entry) => entry.route === '/');
 <PageLayout page={{ ...page, metadata: page.metadata.map((entry) => entry.tag === 'title' ? { ...entry, content: 'Page not found | Senshac' } : entry), headExtras }}>
   <Header slot="header" lang="en" />
   <Footer slot="footer" lang="en" />
-  <main id="main" class="legal-page">
-    <section class="py-16 md:py-24">
-      <div class="editorial-shell max-w-4xl">
-        <article class="[&_h1]:text-4xl [&_h1]:mb-8 [&_p]:text-[rgba(18,18,18,0.85)] [&_p]:leading-relaxed [&_p]:mb-4">
-          <p>404</p>
-          <h1>Page not found</h1>
-          <p>The page you requested does not exist.</p>
-          <a href="/en/">Return home</a>
-        </article>
-      </div>
+  <main id="main" class="not-found-page">
+    <section class="not-found-content" aria-labelledby="not-found-title">
+      <p class="not-found-code">404</p>
+      <h1 id="not-found-title">Page not found</h1>
+      <p class="not-found-description">The page you requested does not exist.</p>
     </section>
   </main>
 </PageLayout>
+
+<style>
+  .not-found-page {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100svh;
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    padding: clamp(8rem, 24vh, 12rem) clamp(1.25rem, 6vw, 5rem) clamp(4rem, 12vh, 7rem);
+    overflow: hidden;
+    color: #fff;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%),
+      url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center 54% / cover no-repeat;
+  }
+
+  .not-found-content {
+    width: min(100%, 48rem);
+    text-align: center;
+  }
+
+  .not-found-code {
+    margin: 0 0 1rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.875rem;
+    letter-spacing: 0.16em;
+  }
+
+  .not-found-content h1 {
+    margin: 0;
+    color: #fff;
+    font-family: var(--site-font-display, "Jozsika", Georgia, serif);
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .not-found-description {
+    max-width: 32rem;
+    margin: 1.25rem auto 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 640px) {
+    .not-found-page {
+      background-position: 58% center;
+      padding-inline: 1.25rem;
+    }
+  }
+</style>
