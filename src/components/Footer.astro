@@ -3,9 +3,9 @@ import { localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
 const { lang = 'es', photoBackdrop = false } = Astro.props;
 const copy = {
-  es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollado por', design: 'Diseño de' },
-  ca: { contact: 'Contacte', follow: 'Segueix-nos', legal: 'Legal', privacy: 'Política de Privacitat', notice: 'Avís Legal', development: 'Desenvolupat per', design: 'Disseny de' },
-  en: { contact: 'Contact', follow: 'Follow us', legal: 'Legal', privacy: 'Privacy Policy', notice: 'Legal Notice', development: 'Developed by', design: 'Design by' },
+  es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollado por', design: 'Diseñado por' },
+  ca: { contact: 'Contacte', follow: 'Segueix-nos', legal: 'Legal', privacy: 'Política de Privacitat', notice: 'Avís Legal', development: 'Desenvolupat per', design: 'Dissenyat per' },
+  en: { contact: 'Contact', follow: 'Follow us', legal: 'Legal', privacy: 'Privacy Policy', notice: 'Legal Notice', development: 'Developed by', design: 'Designed by' },
 };
 const text = copy[lang] || copy.es;
 const isHomePage = ['/', '/en/', '/es/', '/ca/'].includes(Astro.url.pathname);
