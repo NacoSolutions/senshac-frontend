@@ -8,7 +8,7 @@ const copy = {
 };
 const text = copy[lang] || copy.es;
 ---
-<footer class="shell site-footer" data-site-chrome="footer">
+<div class="site-footer-surface"><footer class="shell site-footer" data-site-chrome="footer">
   <div class="footer-top">
   <div class="footer-cols">
     <div class="footer-col"><h2 data-i18n="contactHeading">{text.contact}</h2><div class="footer-list">
@@ -28,11 +28,20 @@ const text = copy[lang] || copy.es;
     <div class="footer-attributions"><div class="footer-attribution"><span>{text.design}</span> <a href="https://senshac.com/" target="_blank" rel="noopener noreferrer">Sens’hac</a></div><div class="footer-credit"><span data-i18n="developmentHeading">{text.development}</span> <a href="https://nacosolutions.com/" target="_blank" rel="noopener noreferrer">Naco Solutions</a></div></div>
     <div class="footer-legal"><a href={`/${lang}/privacy-policy/`} data-legal="privacyLabel">{text.privacy}</a><a href={`/${lang}/legal-notice/`} data-legal="legalLabel">{text.notice}</a></div>
   </div>
-</footer>
+</footer></div>
 <style>
-  .site-footer {
+  .site-footer-surface {
     position: relative;
     isolation: isolate;
+    width: 100%;
+    color: #fff;
+    background: #0d0d0d;
+  }
+
+  body.homepage-backdrop .site-footer-surface { background: transparent; }
+
+  .site-footer {
+    position: relative;
     width: min(calc(100% - 3rem), 88vw);
     margin-inline: auto;
     border-top: 0;
@@ -115,14 +124,4 @@ const text = copy[lang] || copy.es;
     .site-footer .footer-attribution, .site-footer .footer-credit { white-space: normal; }
   }
 
-  .site-footer::before {
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    left: calc((100vw - 100%) / -2);
-    right: calc((100vw - 100%) / -2);
-    opacity: 1;
-    background: #0d0d0d;
-    content: "";
-  }
 </style>
