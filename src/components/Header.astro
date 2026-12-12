@@ -1,9 +1,11 @@
 ---
 import { localeFromPath, localizedPath } from '../lib/locales.js';
+import chrome from '../data/chrome.json';
 const { lang = 'es' } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = segments.length > 1 ? segments.at(-1) : 'home';
 const isLegalPage = ['privacy-policy', 'legal-notice'].includes(route);
+const headerPosition = route === 'home' ? chrome.header.position.home : chrome.header.position.default;
 const labels = {
   es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma' },
   ca: { consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma' },
@@ -12,7 +14,7 @@ const labels = {
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
 ---
-<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home', isLegalPage && 'site-header-surface--default']}>
+<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home', isLegalPage && 'site-header-surface--default']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
 <header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', isLegalPage && 'site-header--light']} data-site-chrome="header" data-header-style={isLegalPage ? 'default' : 'transparent'}>
   <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home">
     <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
@@ -33,6 +35,8 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
 </header>
 </div>
 <script>
+  import chrome from '../data/chrome.json';
+
   const updateChromeAppearance = () => {
     const header = document.querySelector('.site-header');
     const headerSurface = header?.closest('.site-header-surface');
@@ -41,9 +45,18 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     const atTop = scrollY <= 1;
     const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 1;
 
-    header?.classList.toggle('is-scrolled', !atTop);
-    headerSurface?.classList.toggle('is-scrolled', !atTop);
-    footerSurface?.classList.toggle('is-scrolled', !atBottom);
+    const setState = (surface, atBoundary, component) => {
+      if (!surface) return;
+      const state = atBoundary ? 'boundary' : 'away';
+      const appearance = atBoundary ? component.appearance.atBoundary : component.appearance.away;
+      surface.dataset.chromeState = state;
+      surface.dataset.chromeAppearance = appearance;
+      surface.classList.toggle('is-scrolled', appearance === 'opaque');
+    };
+
+    setState(headerSurface, atTop, chrome.header);
+    setState(footerSurface, atBottom, chrome.footer);
+    header?.classList.toggle('is-scrolled', headerSurface?.dataset.chromeAppearance === 'opaque');
   };
 
   updateChromeAppearance();
@@ -108,8 +121,11 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   }
 
   .site-header-surface--home { position: relative; }
+  .site-header-surface[data-chrome-position="fixed"] { position: fixed; }
+  .site-header-surface[data-chrome-position="sticky"] { position: sticky; top: 0; }
+  .site-header-surface[data-chrome-position="in-flow"] { position: relative; }
   .site-header-surface--default { color: rgb(31 41 55); }
-  .site-header-surface.is-scrolled { background: rgb(255 255 255 / 95%); color: rgb(31 41 55); backdrop-filter: blur(8px); }
+  .site-header-surface.is-scrolled { background: var(--chrome-header-background); color: var(--chrome-opaque-foreground); backdrop-filter: blur(8px); }
 
   .site-header {
     position: relative !important;
@@ -129,7 +145,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   }
 
   .site-header--light { color: rgb(31 41 55); }
-  .site-header.is-scrolled { color: rgb(31 41 55); }
+  .site-header.is-scrolled { color: var(--chrome-opaque-foreground); }
 
   .site-header .brand-mark {
     display: inline;
@@ -218,11 +234,16 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     color: #fff;
   }
 
-  .site-header--light .lang-menu--dark,
-  .site-header.is-scrolled .lang-menu--dark {
+  .site-header--light .lang-menu--dark {
     border-color: rgba(31, 41, 55, 0.16);
     background: rgba(255, 255, 255, 0.95);
     color: rgb(31 41 55);
+  }
+
+  .site-header.is-scrolled .lang-menu--dark {
+    border-color: var(--chrome-menu-border);
+    background: var(--chrome-menu-background);
+    color: var(--chrome-menu-foreground);
   }
 
   .lang-menu__item {
@@ -238,8 +259,8 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     transition: background-color 280ms ease, color 280ms ease;
   }
 
-  .site-header--light .lang-menu__item,
-  .site-header.is-scrolled .lang-menu__item { color: rgba(31, 41, 55, 0.72); }
+  .site-header--light .lang-menu__item { color: rgba(31, 41, 55, 0.72); }
+  .site-header.is-scrolled .lang-menu__item { color: var(--chrome-menu-muted-foreground); }
 
   .lang-menu__item:hover,
   .lang-menu__item:focus-visible {
@@ -249,11 +270,15 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   }
 
   .site-header--light .lang-menu__item:hover,
-  .site-header--light .lang-menu__item:focus-visible,
-  .site-header.is-scrolled .lang-menu__item:hover,
-  .site-header.is-scrolled .lang-menu__item:focus-visible {
+  .site-header--light .lang-menu__item:focus-visible {
     background: rgba(31, 41, 55, 0.08);
     color: #111827;
+  }
+
+  .site-header.is-scrolled .lang-menu__item:hover,
+  .site-header.is-scrolled .lang-menu__item:focus-visible {
+    background: var(--chrome-menu-hover);
+    color: var(--chrome-menu-foreground);
   }
 
   .lang-menu__item[aria-current="true"] {
@@ -261,8 +286,8 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     font-weight: 600;
   }
 
-  .site-header--light .lang-menu__item[aria-current="true"],
-  .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: #111827; }
+  .site-header--light .lang-menu__item[aria-current="true"] { color: #111827; }
+  .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
 
   @media (max-width: 420px) {
     .header-nav { gap: 0.65rem; }
