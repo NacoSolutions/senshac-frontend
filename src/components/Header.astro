@@ -156,13 +156,15 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    width: min(calc(100% - var(--chrome-gutter) * 2), 88vw);
+    width: min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem);
     margin-inline: auto;
     padding-block: var(--chrome-vertical-space);
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color 320ms var(--site-ease);
   }
+
+  .site-header { width: min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem); }
 
   .site-header--light { color: rgb(31 41 55); }
   .site-header.is-scrolled { color: var(--chrome-opaque-foreground); }
@@ -325,7 +327,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
 
   @media (max-width: 420px) {
-    .site-header { width: min(calc(100% - var(--chrome-gutter) * 2), 88vw); }
+    .site-header { width: min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem); }
     .site-header .brand-mark { font-size: clamp(1.65rem, 8vw, 2rem); }
     .header-nav { gap: clamp(0.45rem, 2vw, 0.75rem); }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
