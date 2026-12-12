@@ -1,7 +1,7 @@
 ---
 import { localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
-const { lang = 'es' } = Astro.props;
+const { lang = 'es', photoBackdrop = false } = Astro.props;
 const copy = {
   es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollo por', design: 'Diseño de' },
   ca: { contact: 'Contacte', follow: 'Segueix-nos', legal: 'Legal', privacy: 'Política de Privacitat', notice: 'Avís Legal', development: 'Desenvolupament per', design: 'Disseny de' },
@@ -9,7 +9,7 @@ const copy = {
 };
 const text = copy[lang] || copy.es;
 const isHomePage = ['/', '/en/', '/es/', '/ca/'].includes(Astro.url.pathname);
-const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
+const isPhotoPage = isHomePage || photoBackdrop || Astro.url.pathname.endsWith('/contact/');
 ---
 <div class:list={['site-footer-surface', isPhotoPage && 'site-footer-surface--photo']} data-chrome-position={chrome.footer.position} data-chrome-at-boundary={chrome.footer.appearance.atBoundary} data-chrome-away={chrome.footer.appearance.away}><footer class="shell site-footer" data-site-chrome="footer">
   <div class="footer-top">
@@ -62,6 +62,10 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
     font-size: 0.875rem;
     line-height: 1.35;
   }
+
+  /* The shared surface controls chrome backgrounds; legacy page styles may
+     target the inner footer element directly. */
+  .site-footer-surface > .site-footer { background-color: transparent; }
 
   .site-footer .footer-top {
     display: grid;
