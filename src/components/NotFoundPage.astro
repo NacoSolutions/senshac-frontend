@@ -1,0 +1,91 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import pages from '../data/native-pages.json';
+import headExtras from '../data/home-head.html?raw';
+
+const { lang = 'es' } = Astro.props;
+const copy = {
+  es: { title: 'Página no encontrada', description: 'La página que has solicitado no existe.' },
+  ca: { title: 'Pàgina no trobada', description: 'La pàgina que has sol·licitat no existeix.' },
+  en: { title: 'Page not found', description: 'The page you requested does not exist.' },
+}[lang] ?? { title: 'Página no encontrada', description: 'La página que has solicitado no existe.' };
+const page = pages.find((entry) => entry.route === '/');
+const localizedPage = {
+  ...page,
+  lang,
+  metadata: page.metadata.map((entry) => entry.tag === 'title'
+    ? { ...entry, content: `${copy.title} | Senshac` }
+    : entry.tag === 'meta' && entry.attributes?.name === 'description'
+      ? { ...entry, attributes: { ...entry.attributes, content: copy.description } }
+      : entry),
+};
+---
+<PageLayout page={{ ...localizedPage, headExtras }}>
+  <Header slot="header" lang={lang} notFound />
+  <Footer slot="footer" lang={lang} />
+  <main id="main" class="not-found-page">
+    <section class="not-found-content" aria-labelledby="not-found-title">
+      <p class="not-found-code">404</p>
+      <h1 id="not-found-title">{copy.title}</h1>
+      <p class="not-found-description">{copy.description}</p>
+    </section>
+  </main>
+</PageLayout>
+
+<style>
+  .not-found-page {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100svh;
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    padding: clamp(8rem, 24vh, 12rem) clamp(1.25rem, 6vw, 5rem) clamp(4rem, 12vh, 7rem);
+    overflow: hidden;
+    color: #fff;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%),
+      url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center 54% / cover no-repeat;
+  }
+
+  .not-found-content {
+    width: min(100%, 48rem);
+    text-align: center;
+  }
+
+  .not-found-code {
+    margin: 0 0 1rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.875rem;
+    letter-spacing: 0.16em;
+  }
+
+  .not-found-content h1 {
+    margin: 0;
+    color: #fff;
+    font-family: var(--site-font-display, "Jozsika", Georgia, serif);
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .not-found-description {
+    max-width: 32rem;
+    margin: 1.25rem auto 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 640px) {
+    .not-found-page {
+      background-position: 58% center;
+      padding-inline: 1.25rem;
+    }
+  }
+</style>

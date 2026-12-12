@@ -1,0 +1,11 @@
+---
+import NotFoundPage from '../../components/NotFoundPage.astro';
+import { locales } from '../../lib/locales.js';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+---
+<NotFoundPage lang={lang} />
