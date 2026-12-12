@@ -8,4 +8,4 @@ Localized homepages use `/es/`, `/en/`, and `/ca/`; interior routes keep the sam
 
 Cloudflare Pages build command: `bash build.sh`
 
-The script installs dependencies with Bun's frozen lockfile, builds Astro into `dist/`, then copies the Pages admin, public redirects, and root metadata files into the publish directory. Astro generates the locale-aware sitemap. Pages Functions remain in `functions/` and are deployed by Cloudflare Pages.
+The script installs dependencies with Bun's frozen lockfile and builds Astro into `dist/`. Static files in `public/` (including Pages admin, redirects, metadata, icons, and legacy route assets) are copied by Astro. Astro generates the locale-aware sitemap. Pages Functions remain in `functions/` and are deployed by Cloudflare Pages.
