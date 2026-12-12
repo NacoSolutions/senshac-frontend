@@ -74,14 +74,35 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
 
   if (dropdown && trigger && menu && trigger.dataset.bound !== 'true') {
     trigger.dataset.bound = 'true';
+    let closeTimer;
+    let openFrame;
     const setOpen = (open, restoreFocus = false) => {
-      menu.hidden = !open;
+      clearTimeout(closeTimer);
+      cancelAnimationFrame(openFrame);
       trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        menu.hidden = false;
+        menu.inert = false;
+        menu.removeAttribute('aria-hidden');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) menu.classList.add('is-open');
+        else {
+          void menu.offsetHeight;
+          openFrame = requestAnimationFrame(() => menu.classList.add('is-open'));
+        }
+      } else {
+        menu.inert = true;
+        menu.setAttribute('aria-hidden', 'true');
+        menu.classList.remove('is-open');
+        const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200;
+        closeTimer = window.setTimeout(() => { menu.hidden = true; }, delay);
+      }
       if (restoreFocus) trigger.focus();
     };
     const focusItem = (index) => {
       setOpen(true);
-      items[index]?.focus();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) items[index]?.focus();
+      else requestAnimationFrame(() => items[index]?.focus());
     };
 
     trigger.addEventListener('click', () => setOpen(menu.hidden));
@@ -117,7 +138,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     min-height: 0;
     color: #fff;
     background: transparent;
-    transition: background-color 320ms ease, color 320ms ease, backdrop-filter 320ms ease;
+    transition: background-color 320ms var(--site-ease), color 320ms var(--site-ease), backdrop-filter 320ms var(--site-ease);
   }
 
   .site-header-surface--home { position: relative; }
@@ -141,7 +162,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     padding-block: 1.25rem;
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
-    transition: color 320ms ease;
+    transition: color 320ms var(--site-ease);
   }
 
   .site-header--light { color: rgb(31 41 55); }
@@ -204,13 +225,13 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: opacity 320ms ease, color 320ms ease;
+    transition: opacity 320ms var(--site-ease), color 320ms var(--site-ease);
   }
 
   .lang-trigger svg {
     width: 0.75rem;
     height: 0.75rem;
-    transition: transform 320ms ease;
+    transition: transform 320ms var(--site-ease);
   }
 
   .lang-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -224,6 +245,19 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     padding: 0.2rem 0;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-0.25rem);
+    transition: opacity 180ms var(--site-ease), transform 180ms var(--site-ease), visibility 0s linear 180ms;
+  }
+
+  .lang-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition: opacity 180ms var(--site-ease), transform 180ms var(--site-ease), visibility 0s;
   }
 
   .lang-menu[hidden] { display: none; }
@@ -256,7 +290,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     text-align: center;
     text-transform: uppercase;
     text-decoration: none;
-    transition: background-color 280ms ease, color 280ms ease;
+    transition: background-color 280ms var(--site-ease), color 280ms var(--site-ease);
   }
 
   .site-header--light .lang-menu__item { color: rgba(31, 41, 55, 0.72); }
@@ -302,6 +336,6 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
 
   @media (prefers-reduced-motion: reduce) {
     .site-header, .site-header-surface { transition: none; }
-    .lang-trigger, .lang-trigger svg, .lang-menu__item { transition: none; }
+    .lang-trigger, .lang-trigger svg, .lang-menu, .lang-menu.is-open, .lang-menu__item { transition: none; }
   }
 </style>
