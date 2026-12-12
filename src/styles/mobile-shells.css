@@ -1,0 +1,6 @@
+@media (max-width: 767px) {
+  .contact-block .editorial-shell-wide,
+  .consultation-page .editorial-shell-wide {
+    width: calc(100% - clamp(1rem, 3vw, 3rem) * 2);
+  }
+}
