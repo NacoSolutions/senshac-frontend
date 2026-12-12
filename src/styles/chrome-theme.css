@@ -1,4 +1,5 @@
 :root {
+  --chrome-vertical-space: 1.0625rem;
   --chrome-opaque-background: #fff;
   --chrome-header-background: rgb(255 255 255 / 95%);
   --chrome-opaque-foreground: rgb(31 41 55);

@@ -159,7 +159,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     justify-content: space-between;
     width: min(calc(100% - var(--chrome-gutter, clamp(0.75rem, 4vw, 1.5rem)) * 2), 88vw);
     margin-inline: auto;
-    padding-block: 1.25rem;
+    padding-block: var(--chrome-vertical-space);
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color 320ms var(--site-ease);
