@@ -39,7 +39,7 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
     width: 100%;
     color: rgb(31 41 55);
     background: transparent;
-    transition: background-color 320ms ease, color 320ms ease;
+    transition: background-color 320ms var(--site-ease), color 320ms var(--site-ease);
   }
 
   .site-footer-surface[data-chrome-position="fixed"] { position: fixed; inset: auto 0 0; z-index: 9997; }
