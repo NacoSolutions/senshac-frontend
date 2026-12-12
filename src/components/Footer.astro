@@ -52,7 +52,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
 
   .site-footer {
     position: relative;
-    width: min(calc(100% - var(--chrome-gutter) * 2), 88vw);
+    width: min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem);
     margin-inline: auto;
     border-top: 0;
     color: inherit;
@@ -67,6 +67,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   /* The shared surface controls chrome backgrounds; legacy page styles may
      target the inner footer element directly. */
   .site-footer-surface > .site-footer { background-color: transparent; }
+  .site-footer { width: min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem); }
 
   .site-footer .footer-top {
     display: grid;
