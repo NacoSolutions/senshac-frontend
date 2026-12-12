@@ -22,9 +22,9 @@ const localizedPage = {
       : entry),
 };
 ---
-<PageLayout page={{ ...localizedPage, headExtras }}>
+<PageLayout page={{ ...localizedPage, headExtras, isNotFound: true }}>
   <Header slot="header" lang={lang} notFound />
-  <Footer slot="footer" lang={lang} />
+  <Footer slot="footer" lang={lang} photoBackdrop />
   <main id="main" class="not-found-page">
     <section class="not-found-content" aria-labelledby="not-found-title">
       <p class="not-found-code">404</p>
@@ -47,9 +47,17 @@ const localizedPage = {
     padding: clamp(8rem, 24vh, 12rem) clamp(1.25rem, 6vw, 5rem) clamp(4rem, 12vh, 7rem);
     overflow: hidden;
     color: #fff;
-    background:
+    background: transparent;
+  }
+
+  :global(body.not-found-backdrop) {
+    background-image:
       linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%),
-      url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center 54% / cover no-repeat;
+      url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45");
+    background-position: center, center 54%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
   }
 
   .not-found-content {
@@ -84,8 +92,9 @@ const localizedPage = {
 
   @media (max-width: 640px) {
     .not-found-page {
-      background-position: 58% center;
       padding-inline: 1.25rem;
     }
+
+    :global(body.not-found-backdrop) { background-position: center, 58% center; }
   }
 </style>
