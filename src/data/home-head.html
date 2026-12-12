@@ -40,6 +40,11 @@
           url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center / cover no-repeat;
       }
 
+      body.homepage-backdrop .site-footer::before { background: transparent; }
+      body.homepage-backdrop .site-footer::before { content: none; }
+      body.homepage-backdrop .site-footer { isolation: auto; }
+      body.homepage-backdrop .page { justify-content: space-between; }
+
       .shell {
         position: relative;
         z-index: 1;
