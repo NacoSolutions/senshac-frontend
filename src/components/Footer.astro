@@ -57,6 +57,7 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
     color: inherit;
     display: flex;
     flex-direction: column;
+    gap: var(--chrome-vertical-space);
     padding-block: 1rem 1.25rem;
     font-size: 0.875rem;
     line-height: 1.35;
@@ -68,7 +69,7 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: 1rem;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0;
   }
 
   .site-footer .footer-brand {
@@ -129,7 +130,7 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
   .site-footer .footer-star { display: block; font-family: "Space Mono", monospace; font-size: clamp(5.5rem, 9vw, 8.5rem); line-height: .65; }
 
   @media (max-width: 640px) {
-    .site-footer .footer-top { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-bottom: .5rem; }
+    .site-footer .footer-top { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
     .site-footer .footer-cols { display: grid; width: 100%; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); column-gap: clamp(.5rem, 3vw, 1rem); }
     .site-footer .footer-brand { justify-content: center; }
     .site-footer .footer-top > .footer-brand { grid-column: 1 / -1; justify-self: center; align-self: center; }
@@ -138,6 +139,11 @@ const isPhotoPage = isHomePage || Astro.url.pathname.endsWith('/contact/');
     .site-footer .footer-bottom { align-items: flex-start; }
     .site-footer .footer-attributions, .site-footer .footer-legal { gap: .25rem; }
     .site-footer .footer-attribution, .site-footer .footer-credit { white-space: normal; }
+  }
+
+  @media (max-width: 360px) {
+    .site-footer .footer-bottom { flex-direction: column; gap: .5rem; }
+    .site-footer .footer-legal { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
   }
 
   @media (prefers-reduced-motion: reduce) {
