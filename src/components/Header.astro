@@ -45,8 +45,12 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
 
     const setState = (surface, distance, component) => {
       if (!surface) return;
-      const boundaryThreshold = surface.dataset.chromeState === 'boundary' ? 2 : 1;
-      const atBoundary = distance <= boundaryThreshold;
+      const currentState = surface.dataset.chromeState;
+      const atBoundary = currentState === 'boundary'
+        ? distance <= 50
+        : currentState === 'away'
+          ? distance <= 2
+          : distance <= 50;
       const state = atBoundary ? 'boundary' : 'away';
       const appearance = atBoundary ? component.appearance.atBoundary : component.appearance.away;
       surface.dataset.chromeState = state;
