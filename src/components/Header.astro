@@ -12,6 +12,7 @@ const labels = {
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
 ---
+<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home', isLegalPage && 'site-header-surface--default']}>
 <header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', isLegalPage && 'site-header--light']} data-site-chrome="header" data-header-style={isLegalPage ? 'default' : 'transparent'}>
   <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home">
     <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
@@ -30,10 +31,17 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     </div>
   </div>
 </header>
+</div>
 <script>
   const header = document.querySelector('.site-header');
   if (header) {
-    const updateHeaderAppearance = () => header.classList.toggle('is-scrolled', window.scrollY > 50);
+    const surface = header.closest('.site-header-surface');
+    const updateHeaderAppearance = () => {
+      const scrolled = window.scrollY > 50;
+      const shouldScrollStyle = !header.classList.contains('site-header--home') && scrolled;
+      header.classList.toggle('is-scrolled', shouldScrollStyle);
+      surface?.classList.toggle('is-scrolled', shouldScrollStyle);
+    };
     updateHeaderAppearance();
     window.addEventListener('scroll', updateHeaderAppearance, { passive: true });
   }
@@ -81,12 +89,26 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   }
 </script>
 <style>
-  .site-header {
+  .site-header-surface {
     position: fixed;
-    top: 0;
-    right: 0;
-    left: 0;
+    inset: 0 0 auto;
     z-index: 30;
+    min-height: 0;
+    color: #fff;
+    background: transparent;
+    transition: background-color 320ms ease, color 320ms ease, backdrop-filter 320ms ease;
+  }
+
+  .site-header-surface--home { position: relative; }
+  .site-header-surface.is-scrolled,
+  .site-header-surface--home { background: transparent; backdrop-filter: none; }
+  .site-header-surface--home.is-scrolled { color: #fff; }
+  .site-header-surface.is-scrolled:not(.site-header-surface--home),
+  .site-header-surface--default { background: rgb(255 255 255 / 95%); color: rgb(31 41 55); backdrop-filter: blur(8px); }
+
+  .site-header {
+    position: absolute;
+    inset-inline: 0;
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -96,12 +118,12 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     padding-block: 1.75rem;
     color: #fff;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
-    transition: background-color 320ms ease, color 320ms ease;
+    transition: color 320ms ease;
   }
 
   .site-header--home { position: relative; }
   .site-header--light { color: rgb(31 41 55); }
-  .site-header.is-scrolled { background: rgb(255 255 255 / 95%); color: rgb(31 41 55); backdrop-filter: blur(8px); }
+  .site-header.is-scrolled:not(.site-header--home) { color: rgb(31 41 55); }
 
   .site-header .brand-mark {
     display: inline;
@@ -240,7 +262,7 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .site-header { transition: none; }
+    .site-header, .site-header-surface { transition: none; }
     .lang-trigger, .lang-trigger svg, .lang-menu__item { transition: none; }
   }
 </style>
