@@ -12,6 +12,7 @@ interface HeadTag {
   attributes?: Record<string, string>;
 }
 interface PageData {
+  route?: string;
   lang: string;
   metadata: HeadTag[];
   headExtras: string;
@@ -20,6 +21,7 @@ interface PageData {
 
 const { page } = Astro.props as { page: PageData };
 const lang = localeFromPath(Astro.url.pathname, page.lang);
+const isLegalPage = /^\/(?:en|es|ca)\/(?:privacy-policy|legal-notice)\/$/.test(page.route ?? Astro.url.pathname);
 const canonical = localizedUrl(lang, Astro.url.pathname);
 const metadata = page.metadata
   .filter((entry) => !(entry.tag === 'link' && ['canonical', 'alternate'].includes(entry.attributes?.rel ?? '')))
@@ -52,5 +54,5 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   <style set:html={fontFaceCss} />
   <Fragment set:html={page.headExtras} />
 </head>
-<body class:list={{ 'homepage-backdrop': Astro.url.pathname === '/' || /^\/(en|es|ca)\/$/.test(Astro.url.pathname), 'not-found-backdrop': page.isNotFound }}><slot name="header" /><slot /><slot name="footer" /><Cursor /></body>
+<body class:list={{ 'homepage-backdrop': Astro.url.pathname === '/' || /^\/(en|es|ca)\/$/.test(Astro.url.pathname), 'not-found-backdrop': page.isNotFound, 'legal-backdrop': isLegalPage }}><slot name="header" /><slot /><slot name="footer" /><Cursor /></body>
 </html>
