@@ -1,5 +1,6 @@
 :root {
-  --chrome-vertical-space: 1.0625rem;
+  --chrome-gutter: clamp(0.75rem, 4vw, 1.5rem);
+  --chrome-vertical-space: calc(var(--chrome-gutter) / 2);
   --chrome-opaque-background: #fff;
   --chrome-header-background: rgb(255 255 255 / 95%);
   --chrome-opaque-foreground: rgb(31 41 55);
