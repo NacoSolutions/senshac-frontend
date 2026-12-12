@@ -220,6 +220,16 @@
         letter-spacing: -0.01em;
       }
 
+      /* Outrank UnoCSS's later heading reset on mobile without changing desktop. */
+      @media (max-width: 767px) {
+        main .content h1 {
+          font-family: "Jozsika", Georgia, serif;
+          font-weight: 300;
+          font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+          line-height: 1.08;
+        }
+      }
+
       .footer-link-arrow {
         display: inline-flex;
         align-items: center;
