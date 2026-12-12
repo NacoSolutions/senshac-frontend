@@ -20,11 +20,15 @@ const copy = {
     <main class="shell">
       <div class="content">
         <p class="eyebrow">{copy.eyebrow}</p>
-        <h1>{copy.headline}</h1>
+        <h1 class="home-title">{copy.headline}</h1>
       </div>
     </main>
     <Footer lang={lang} />
   </div>
-
-
+  <style>
+    .home-title { font-size: clamp(2.1rem, 3.7778vw, 3.4rem); }
+    @media (max-width: 767px) {
+      .content .home-title { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+    }
+  </style>
 </PageLayout>

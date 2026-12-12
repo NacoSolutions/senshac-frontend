@@ -2,9 +2,9 @@
 import { localizedPath } from '../lib/locales.js';
 const { lang = 'es' } = Astro.props;
 const copy = {
-  es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollo por' },
-  ca: { contact: 'Contacte', follow: 'Segueix-nos', legal: 'Legal', privacy: 'Política de Privacitat', notice: 'Avís Legal', development: 'Desenvolupament per' },
-  en: { contact: 'Contact', follow: 'Follow us', legal: 'Legal', privacy: 'Privacy Policy', notice: 'Legal Notice', development: 'Development by' },
+  es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollo por', design: 'Diseño de' },
+  ca: { contact: 'Contacte', follow: 'Segueix-nos', legal: 'Legal', privacy: 'Política de Privacitat', notice: 'Avís Legal', development: 'Desenvolupament per', design: 'Disseny de' },
+  en: { contact: 'Contact', follow: 'Follow us', legal: 'Legal', privacy: 'Privacy Policy', notice: 'Legal Notice', development: 'Development by', design: 'Design by' },
 };
 const text = copy[lang] || copy.es;
 ---
@@ -27,6 +27,7 @@ const text = copy[lang] || copy.es;
     </div></div>
   </div>
   <div class="footer-credit"><span data-i18n="developmentHeading">{text.development}</span> <a href="https://nacosolutions.com/" target="_blank" rel="noopener noreferrer">Naco Solutions</a></div>
+  <div class="footer-attribution"><span class="footer-star" aria-hidden="true">*</span><span><span>{text.design}</span> <a href="https://senshac.com/" target="_blank" rel="noopener noreferrer">Sens’hac</a></span></div>
 </footer>
 <style>
   .site-footer {
@@ -99,8 +100,19 @@ const text = copy[lang] || copy.es;
 
   .site-footer .footer-credit { opacity: 1; }
 
+  .site-footer .footer-attribution { display: flex; flex-basis: 100%; align-items: center; justify-content: center; gap: 0.6rem; }
+  .site-footer .footer-attribution > span:last-child { white-space: nowrap; }
+  .site-footer .footer-attribution a { color: inherit; }
+  .site-footer .footer-star { font-family: "Space Mono", monospace; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; }
+
   @media (max-width: 640px) {
-    .site-footer { align-items: flex-start; }
+    .site-footer { align-items: flex-start; justify-content: flex-start; }
+    .site-footer .footer-brand { flex-basis: 100%; }
+    .site-footer .footer-cols { column-gap: 1.5rem; }
+    .site-footer .footer-col a { white-space: normal; overflow-wrap: anywhere; }
+    .site-footer .footer-credit,
+    .site-footer .footer-attribution { flex-basis: 100%; }
+    .site-footer .footer-attribution > span:last-child { white-space: normal; }
   }
 
   .site-footer::before {
