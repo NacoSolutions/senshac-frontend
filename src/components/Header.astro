@@ -1,7 +1,7 @@
 ---
 import { localeFromPath, localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
-const { lang = 'es' } = Astro.props;
+const { lang = 'es', notFound = false } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = segments.length > 1 ? segments.at(-1) : 'home';
 const isLegalPage = ['privacy-policy', 'legal-notice'].includes(route);
@@ -12,7 +12,7 @@ const labels = {
   en: { consultation: 'Consultation', contact: 'Contact', select: 'Select language' },
 };
 const copy = labels[lang] || labels.es;
-const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
+const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.pathname);
 ---
 <div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home', isLegalPage && 'site-header-surface--default']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
 <header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', isLegalPage && 'site-header--light']} data-site-chrome="header" data-header-style={isLegalPage ? 'default' : 'transparent'}>
