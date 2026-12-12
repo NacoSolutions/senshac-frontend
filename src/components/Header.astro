@@ -4,7 +4,6 @@ import chrome from '../data/chrome.json';
 const { lang = 'es', notFound = false } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = segments.length > 1 ? segments.at(-1) : 'home';
-const isLegalPage = ['privacy-policy', 'legal-notice'].includes(route);
 const headerPosition = route === 'home' ? chrome.header.position.home : chrome.header.position.default;
 const labels = {
   es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma' },
@@ -14,8 +13,8 @@ const labels = {
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.pathname);
 ---
-<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home', isLegalPage && 'site-header-surface--default']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
-<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', isLegalPage && 'site-header--light']} data-site-chrome="header" data-header-style={isLegalPage ? 'default' : 'transparent'}>
+<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
+<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home']} data-site-chrome="header" data-header-style="transparent">
   <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home">
     <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
   </a>

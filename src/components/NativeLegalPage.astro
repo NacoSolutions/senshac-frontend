@@ -1,11 +1,53 @@
 ---
 ---
 <main id="main" class="legal-page">
-  <section class="py-16 md:py-24">
-    <div class="editorial-shell max-w-4xl">
-      <article class="[&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:text-[rgba(18,18,18,0.85)] [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
+  <section class="legal-page__section">
+    <div class="legal-page__shell">
+      <article class="legal-page__card [&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:text-[rgba(18,18,18,0.85)] [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
         <slot />
       </article>
     </div>
   </section>
 </main>
+
+<style>
+  .legal-page {
+    min-height: 100vh;
+    color: #111827;
+  }
+
+  .legal-page__section {
+    padding: clamp(7rem, 12vh, 9rem) clamp(1rem, 3vw, 3rem) clamp(2rem, 5vh, 4rem);
+  }
+
+  .legal-page__shell {
+    width: min(100%, 56rem);
+    margin-inline: auto;
+  }
+
+  .legal-page__card {
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+    border: 1px solid rgb(255 255 255 / 62%);
+    border-radius: 1.75rem;
+    background: rgb(255 255 255 / 93%);
+    box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 16%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  :global(body.legal-backdrop) {
+    background-image:
+      linear-gradient(180deg, rgb(0 0 0 / 46%) 0%, rgb(0 0 0 / 56%) 52%, rgb(0 0 0 / 76%) 100%),
+      url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45");
+    background-position: center, center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+
+  @media (max-width: 640px) {
+    .legal-page__section { padding-inline: 1rem; }
+    .legal-page__card { border-radius: 1.25rem; }
+    :global(body.legal-backdrop) { background-position: center, 58% center; }
+  }
+</style>
