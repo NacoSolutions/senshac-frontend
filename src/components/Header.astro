@@ -120,9 +120,9 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    width: min(calc(100% - 3rem), 88vw);
+    width: min(calc(100% - var(--chrome-gutter, clamp(0.75rem, 4vw, 1.5rem)) * 2), 88vw);
     margin-inline: auto;
-    padding-block: 1.75rem;
+    padding-block: 1.25rem;
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color 320ms ease;
@@ -163,6 +163,9 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   }
 
   .header-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
     color: inherit;
     font-size: 0.8125rem;
     letter-spacing: 0.08em;
@@ -262,9 +265,14 @@ const urlFor = (locale) => localizedPath(locale, Astro.url.pathname);
   .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: #111827; }
 
   @media (max-width: 420px) {
-    .site-header { width: calc(100% - 1.5rem); }
     .header-nav { gap: 0.65rem; }
     .header-nav a { font-size: 0.68rem; letter-spacing: 0.04em; }
+  }
+
+  @media (max-width: 640px) {
+    .site-header { flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0.25rem; }
+    .header-nav { order: 3; flex-basis: 100%; justify-content: flex-end; }
+    .lang-dropdown { margin-left: auto; }
   }
 
   @media (prefers-reduced-motion: reduce) {
