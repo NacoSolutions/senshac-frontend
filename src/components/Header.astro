@@ -177,6 +177,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     line-height: 1;
     color: inherit;
     white-space: nowrap;
+    vertical-align: middle;
   }
 
   .site-header .brand-mark__star {
@@ -195,13 +196,13 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     width: auto;
     align-items: center;
     justify-content: flex-start;
-    gap: clamp(1rem, 3vw, 2.25rem);
+    gap: clamp(0.75rem, 2.2vw, 2.25rem);
   }
 
   .header-nav a {
     display: inline-flex;
     align-items: center;
-    min-height: 2rem;
+    min-height: 2.75rem;
     color: inherit;
     font-size: 0.8125rem;
     letter-spacing: 0.08em;
@@ -215,7 +216,8 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.25rem 0;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.25rem;
     border: 0;
     background: none;
     color: inherit;
@@ -323,11 +325,14 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
 
   @media (max-width: 420px) {
-    .header-nav { gap: 0.65rem; }
-    .header-nav a { font-size: 0.68rem; letter-spacing: 0.04em; }
+    .site-header { width: min(calc(100% - var(--chrome-gutter) * 2), 88vw); }
+    .site-header .brand-mark { font-size: clamp(1.65rem, 8vw, 2rem); }
+    .header-nav { gap: clamp(0.45rem, 2vw, 0.75rem); }
+    .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
+    .lang-trigger { font-size: 0.75rem; letter-spacing: 0.04em; }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 374px) {
     .site-header { flex-wrap: wrap; column-gap: 0.5rem; row-gap: var(--chrome-vertical-space); }
     .header-nav { order: 3; flex-basis: 100%; justify-content: flex-end; }
     .lang-dropdown { margin-left: auto; }
