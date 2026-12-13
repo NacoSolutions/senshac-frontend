@@ -5,11 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 // Usage: bun run build && node tests/chrome-footer-states.mjs
-// Env: CHROME (chromium binary), OUT (evidence dir, default tmpdir).
+// Env: CHROME (chromium binary), OUT (evidence dir, default tmpdir),
+//      ROUTE (consultation|contact, default consultation),
+//      BACKDROP (backdrop selector, default .<ROUTE>-backdrop).
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const CHROME = process.env.CHROME || '/usr/bin/chromium';
 const OUT = process.env.OUT || join(tmpdir(), 'consultation-footer-check');
+const ROUTE = process.env.ROUTE || 'consultation';
+const BACKDROP = process.env.BACKDROP || `.${ROUTE}-backdrop`;
 mkdirSync(`${OUT}/shots`, { recursive: true });
 const PORT = Number(process.env.CDP_PORT || 9337);
 const SRV = Number(process.env.PORT || 4399);
@@ -48,7 +52,7 @@ const STATE = `(() => {
   const surf = document.querySelector('.site-footer-surface');
   const footer = surf.querySelector('.site-footer');
   const before = getComputedStyle(surf, '::before');
-  const bd = document.querySelector('.consultation-backdrop');
+  const bd = document.querySelector(${JSON.stringify(BACKDROP)});
   const bdCs = getComputedStyle(bd);
   const br = bd.getBoundingClientRect();
   const rect = footer.getBoundingClientRect();
@@ -68,7 +72,7 @@ const STATE = `(() => {
     beforeBackground: before.backgroundColor,
     footerColor: getComputedStyle(footer).color,
     footerRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-    backdrop: { count: document.querySelectorAll('.consultation-backdrop').length, position: bdCs.position, zIndex: bdCs.zIndex, rect: [br.left, br.top, br.width, br.height].map(Math.round), viewport: [innerWidth, innerHeight] },
+    backdrop: { count: document.querySelectorAll(${JSON.stringify(BACKDROP)}).length, position: bdCs.position, zIndex: bdCs.zIndex, rect: [br.left, br.top, br.width, br.height].map(Math.round), viewport: [innerWidth, innerHeight] },
     photoPictureCount: pictures.length,
     backgroundImageElements: bgUrlEls,
   };
@@ -102,7 +106,7 @@ const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 async function waitReady() {
   for (let i = 0; i < 100; i++) {
-    const ok = await evaluate(`document.readyState === 'complete' && (!document.querySelector('.consultation-backdrop img') || document.querySelector('.consultation-backdrop img').complete)`);
+    const ok = await evaluate(`document.readyState === 'complete' && (!document.querySelector(${JSON.stringify(BACKDROP + ' img')}) || document.querySelector(${JSON.stringify(BACKDROP + ' img')}).complete)`);
     if (ok) break;
     await sleep(100);
   }
@@ -130,7 +134,7 @@ await send('Runtime.enable');
 for (const locale of LOCALES) {
   for (const vp of VIEWPORTS) {
     await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
-    await send('Page.navigate', { url: `http://127.0.0.1:${SRV}/${locale}/consultation/` });
+    await send('Page.navigate', { url: `http://127.0.0.1:${SRV}/${locale}/${ROUTE}/` });
     await waitReady();
     const combo = { locale, viewport: vp.name };
     const scrollTo = async (y) => { await evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(700); };
