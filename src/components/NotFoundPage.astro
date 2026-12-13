@@ -92,7 +92,13 @@ const localizedPage = {
 
   @media (max-width: 640px) {
     .not-found-page {
-      padding-inline: 1.25rem;
+      padding-inline: 0;
+    }
+
+    .not-found-content {
+      width: var(--page-shell-width);
+      margin-inline: auto;
+      text-align: center;
     }
 
     :global(body.not-found-backdrop) { background-position: center, 58% center; }
