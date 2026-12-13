@@ -79,7 +79,7 @@ const text = copy[lang] ?? copy.es;
       <div class="contact-block__content grid grid-cols-1">
         <div class="contact-block__grid editorial-grid-12 items-start">
           <div class="contact-block__links editorial-rail-left text-white">
-            <h1 class="m-0 font-sans font-semibold uppercase text-white text-[clamp(2.25rem,3.6vw,3.75rem)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
+            <h1 class="m-0 font-sans font-semibold uppercase text-white text-[length:var(--type-form-page-title)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
           </div>
           <div class="contact-block__form editorial-rail-main">
             <div class="mb-8">
@@ -212,7 +212,7 @@ const text = copy[lang] ?? copy.es;
     display: grid;
     grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.3fr);
     align-items: center;
-    gap: 0.5rem clamp(1rem, 3vw, 2rem);
+    gap: var(--form-field-gap);
   }
   .contact-form .contact-form__field--top { align-items: start; }
   .contact-form input::placeholder,
@@ -229,8 +229,8 @@ const text = copy[lang] ?? copy.es;
     padding: 0.5rem 0;
     color: inherit;
     font: inherit;
-    font-size: 1rem;
-    line-height: 1.4;
+    font-size: var(--type-form-control-size);
+    line-height: var(--type-leading-relaxed);
     background: transparent;
     border: 0;
     border-bottom: 1px solid #555;
