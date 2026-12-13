@@ -1,0 +1,224 @@
+{
+  "es": {
+    "title": "CONSULTORÍA ESTRATÉGICA",
+    "descriptor": "Sesión estratégica de 90 minutos · Hoja de ruta en 72 h",
+    "price": "295 € + IVA",
+    "summary": "Una auditoría intensiva para evaluar tu espacio y tomar decisiones estratégicas que mejoren el funcionamiento y la imagen de tu negocio.",
+    "guaranteeTitle": "GARANTÍA DE CONTINUIDAD",
+    "guarantee": "Si tras la consultoría decides contratar el Proyecto Integral o el Estilismo / Rebranding, abonamos el 100% del importe de esta sesión (295 € + IVA) en los honorarios del proyecto.",
+    "calendarTitle": "RESERVA TU SESIÓN",
+    "calendarUrl": "https://cal.com/senshac/consultoria-estrategica?embed=true&theme=light",
+    "calendarLabel": "Calendario de reserva de Consultoría Estratégica",
+    "includesTitle": "QUÉ INCLUYE",
+    "includes": [
+      [
+        "Análisis previo:",
+        "Revisión de la documentación facilitada (planos, fotografías y retos clave) antes de la sesión."
+      ],
+      [
+        "Sesión estratégica (90 minutos):",
+        "Diagnóstico en directo sobre distribución, flujo operativo e imagen de marca."
+      ],
+      [
+        "Criterio técnico y de diseño:",
+        "Directrices claras para optimizar el espacio y definir las prioridades de intervención."
+      ],
+      [
+        "Hoja de ruta personalizada:",
+        "Dossier con las conclusiones, recomendaciones de actuación y enlaces con piezas de mobiliario, materiales y distribuidores."
+      ],
+      [
+        "Entrega rápida:",
+        "Documentación enviada en un plazo máximo de 72 h."
+      ]
+    ],
+    "needsTitle": "QUÉ NECESITAMOS ANTES DE LA SESIÓN",
+    "needs": [
+      [
+        "Información del local:",
+        "Planos (o croquis acotado) y fotografías del espacio actual."
+      ],
+      [
+        "Identidad de marca:",
+        "Manual corporativo, logos o material gráfico disponible."
+      ],
+      [
+        "Contexto del proyecto:",
+        "Puntos críticos a resolver, cuellos de botella detectados o dudas específicas que quieras priorizar."
+      ]
+    ],
+    "formTitle": "ENVÍA TU BRIEF PREVIO",
+    "success": "Hemos recibido tu brief de Consultoría Estratégica. Te responderemos en menos de 24/48 h.",
+    "nameLabel": "Persona de contacto *",
+    "namePlaceholder": "Juan Rodríguez",
+    "companyLabel": "Empresa",
+    "companyPlaceholder": "Nombre SL",
+    "emailLabel": "Correo *",
+    "emailPlaceholder": "juan@empresa.com",
+    "phoneLabel": "Telf.",
+    "phonePlaceholder": "600 000 000",
+    "messageLabel": "Tipo de negocio y tus preocupaciones principales *",
+    "messagePlaceholder": "Ej.: Bar, tienda de ropa... No tengo espacio de almacenaje...",
+    "attachTitle": "ADJUNTAR DOCUMENTOS",
+    "attachDescription": "Opcional · Planos, fotos o dosier (PDF, JPG, PNG o WebP · máx. 3 archivos, 5 MB c/u)",
+    "privacyLead": "Acepto la",
+    "privacy": "política de privacidad",
+    "privacyHref": "/es/privacy-policy",
+    "submit": "Enviar brief y solicitar sesión",
+    "errors": {
+      "missingFields": "Por favor, completa todos los campos obligatorios y acepta la política de privacidad.",
+      "invalidEmail": "Por favor, introduce una dirección de correo válida.",
+      "invalidFile": "Revisa los documentos adjuntos (máx. 3 archivos PDF, JPG, PNG o WebP de hasta 5 MB cada uno).",
+      "turnstileFailed": "No se pudo verificar el envío. Inténtalo de nuevo.",
+      "error": "Ha ocurrido un error al enviar tu solicitud. Inténtalo de nuevo más tarde."
+    }
+  },
+  "ca": {
+    "title": "CONSULTORIA ESTRATÈGICA",
+    "descriptor": "Sessió estratègica de 90 minuts · Full de ruta en 72 h",
+    "price": "295 € + IVA",
+    "summary": "Una auditoria intensiva per avaluar el teu espai i prendre decisions estratègiques que millorin el funcionament i la imatge del teu negoci.",
+    "guaranteeTitle": "GARANTIA DE CONTINUÏTAT",
+    "guarantee": "Si després de la consultoria decideixes contractar el Projecte Integral o l'Estilisme / Rebranding, abonem el 100% de l'import d'aquesta sessió (295 € + IVA) en els honoraris del projecte.",
+    "calendarTitle": "RESERVA LA TEVA SESSIÓ",
+    "calendarUrl": "https://cal.com/senshac/consultoria-estrategica-ca?embed=true&theme=light",
+    "calendarLabel": "Calendari de reserva de Consultoria Estratègica",
+    "includesTitle": "QUÈ INCLOU",
+    "includes": [
+      [
+        "Anàlisi prèvia:",
+        "Revisió de la documentació facilitada (plànols, fotografies i reptes clau) abans de la sessió."
+      ],
+      [
+        "Sessió estratègica (90 minuts):",
+        "Diagnòstic en directe sobre distribució, flux operatiu i imatge de marca."
+      ],
+      [
+        "Criteri tècnic i de disseny:",
+        "Directrius clares per optimitzar l'espai i definir les prioritats d'intervenció."
+      ],
+      [
+        "Full de ruta personalitzat:",
+        "Dossier amb les conclusions, recomanacions d'actuació i enllaços amb peces de mobiliari, materials i distribuïdors."
+      ],
+      [
+        "Lliurament ràpid:",
+        "Documentació enviada en un termini màxim de 72 h."
+      ]
+    ],
+    "needsTitle": "QUÈ NECESSITEM ABANS DE LA SESSIÓ",
+    "needs": [
+      [
+        "Informació del local:",
+        "Plànols (o croquis acotat) i fotografies de l'espai actual."
+      ],
+      [
+        "Identitat de marca:",
+        "Manual corporatiu, logotips o material gràfic disponible."
+      ],
+      [
+        "Context del projecte:",
+        "Punts crítics a resoldre, colls d'ampolla detectats o dubtes específics que vulguis prioritzar."
+      ]
+    ],
+    "formTitle": "ENVIA EL TEU BRIEF PREVI",
+    "success": "Hem rebut el teu brief de Consultoria Estratègica. Et respondrem en menys de 24/48 h.",
+    "nameLabel": "Persona de contacte *",
+    "namePlaceholder": "Joan Rodríguez",
+    "companyLabel": "Empresa",
+    "companyPlaceholder": "Nom SL",
+    "emailLabel": "Correu *",
+    "emailPlaceholder": "joan@empresa.com",
+    "phoneLabel": "Tel.",
+    "phonePlaceholder": "600 000 000",
+    "messageLabel": "Tipus de negoci i les teves preocupacions principals *",
+    "messagePlaceholder": "Ex.: Bar, botiga de roba... No tinc espai d'emmagatzematge...",
+    "attachTitle": "ADJUNTAR DOCUMENTS",
+    "attachDescription": "Opcional · Plànols, fotos o dossier (PDF, JPG, PNG o WebP · màx. 3 fitxers, 5 MB c/u)",
+    "privacyLead": "Accepto la",
+    "privacy": "política de privacitat",
+    "privacyHref": "/ca/privacy-policy",
+    "submit": "Enviar brief i sol·licitar sessió",
+    "errors": {
+      "missingFields": "Si us plau, completa tots els camps obligatoris i accepta la política de privacitat.",
+      "invalidEmail": "Si us plau, introdueix una adreça de correu vàlida.",
+      "invalidFile": "Revisa els documents adjunts (màx. 3 fitxers PDF, JPG, PNG o WebP de fins a 5 MB cadascun).",
+      "turnstileFailed": "No s'ha pogut verificar l'enviament. Torna-ho a provar.",
+      "error": "S'ha produït un error en enviar la sol·licitud. Torna-ho a provar més tard."
+    }
+  },
+  "en": {
+    "title": "STRATEGIC CONSULTATION",
+    "descriptor": "90-minute strategic session · Roadmap in 72 h",
+    "price": "€295 + VAT",
+    "summary": "An intensive audit to evaluate your space and make strategic decisions that improve your business operations and brand image.",
+    "guaranteeTitle": "CONTINUITY GUARANTEE",
+    "guarantee": "If you decide to hire a Full-Scope Project or Styling / Rebranding after the consultation, we credit 100% of this session fee (€295 + VAT) towards the project fees.",
+    "calendarTitle": "BOOK YOUR SESSION",
+    "calendarUrl": "https://cal.com/senshac/strategic-consultation?embed=true&theme=light",
+    "calendarLabel": "Strategic Consultation booking calendar",
+    "includesTitle": "WHAT'S INCLUDED",
+    "includes": [
+      [
+        "Pre-session analysis:",
+        "Review of the documentation provided (floor plans, photographs, and key challenges) ahead of the session."
+      ],
+      [
+        "Strategic session (90 minutes):",
+        "Live diagnosis covering layout, operational flow, and brand expression."
+      ],
+      [
+        "Technical & design criteria:",
+        "Clear guidelines to optimize the space and define intervention priorities."
+      ],
+      [
+        "Tailored roadmap:",
+        "Dossier with findings, action recommendations, and links to furniture pieces, materials, and suppliers."
+      ],
+      [
+        "Fast delivery:",
+        "Documentation delivered within 72 hours."
+      ]
+    ],
+    "needsTitle": "WHAT WE NEED BEFORE THE SESSION",
+    "needs": [
+      [
+        "Space information:",
+        "Floor plans (or dimensioned sketch) and photographs of the current space."
+      ],
+      [
+        "Brand identity:",
+        "Brand guidelines, logos, or any available graphic material."
+      ],
+      [
+        "Project context:",
+        "Critical pain points, operational bottlenecks, or specific questions you want to prioritize."
+      ]
+    ],
+    "formTitle": "SEND YOUR PRE-SESSION BRIEF",
+    "success": "We have received your Strategic Consultation brief. We will reply within 24–48 h.",
+    "nameLabel": "Contact person *",
+    "namePlaceholder": "Alex Smith",
+    "companyLabel": "Company",
+    "companyPlaceholder": "Company Ltd",
+    "emailLabel": "Email *",
+    "emailPlaceholder": "alex@company.com",
+    "phoneLabel": "Phone",
+    "phonePlaceholder": "+34 600 000 000",
+    "messageLabel": "Type of business and main concerns *",
+    "messagePlaceholder": "E.g. Café, clothing boutique... We are short on storage space...",
+    "attachTitle": "ATTACH DOCUMENTS",
+    "attachDescription": "Optional · Floor plans, photos, or brief (PDF, JPG, PNG, or WebP · max 3 files, 5 MB each)",
+    "privacyLead": "I accept the",
+    "privacy": "privacy policy",
+    "privacyHref": "/en/privacy-policy",
+    "submit": "Send brief and request session",
+    "errors": {
+      "missingFields": "Please complete all required fields and accept the privacy policy.",
+      "invalidEmail": "Please enter a valid email address.",
+      "invalidFile": "Please check the attached files (max 3 PDF, JPG, PNG, or WebP files up to 5 MB each).",
+      "turnstileFailed": "Verification failed. Please try again.",
+      "error": "Something went wrong while sending your brief. Please try again later."
+    }
+  }
+}
