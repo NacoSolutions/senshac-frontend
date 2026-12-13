@@ -2,9 +2,9 @@
 import { localeFromPath, localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
 import BrandMark from './BrandMark.astro';
-const { lang = 'es', notFound = false } = Astro.props;
+const { lang = 'es', notFound = false, isHome = false } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
-const route = segments.length > 1 ? segments.at(-1) : 'home';
+const route = isHome ? 'home' : segments.at(-1);
 const headerPosition = route === 'home' ? chrome.header.position.home : chrome.header.position.default;
 const labels = {
   es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma' },
