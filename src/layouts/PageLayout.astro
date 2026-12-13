@@ -53,6 +53,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   {!existingLinks.includes('https://media.senshac.com') && <link rel="preconnect" href="https://media.senshac.com" crossorigin="anonymous" />}
   {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
   <style set:html={fontFaceCss} />
+  <style is:global set:html={`:root { ${chrome.motion.cssVariable}: ${chrome.motion.durationMs}ms; }`} />
   <Fragment set:html={page.headExtras} />
 </head>
 <body class:list={{ 'homepage-backdrop': Astro.url.pathname === '/' || /^\/(en|es|ca)\/$/.test(Astro.url.pathname), 'not-found-backdrop': page.isNotFound, 'legal-backdrop': isLegalPage }}><slot name="header" /><slot /><slot name="footer" /><Cursor /></body>
