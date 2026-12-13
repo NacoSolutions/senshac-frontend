@@ -14,7 +14,6 @@ body{font-size:1.125rem}:root{--duration-overlay:.38s;--duration-expand:.48s;--d
   padding-block: 1.5rem;
   color: #fff;
 }
-body > header[data-site-chrome="header"] { left: 6vw; right: 6vw; width: auto; margin: 0; transform: none; }
 .site-header > .brand-mark {
   display: inline-flex;
   flex: 0 0 auto;
