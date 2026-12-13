@@ -1,4 +1,6 @@
 ---
+import { BREAKPOINTS, maxWidth, minWidth } from "../lib/breakpoints.mjs";
+
 interface Props {
 	id: string;
 	alt?: string;
@@ -13,9 +15,9 @@ interface Props {
 
 const SLOT_SIZES = {
 	full: "100vw",
-	content: "(min-width: 1200px) 1152px, (min-width: 768px) 60vw, 100vw",
-	grid: "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw",
-	logo: "(min-width: 768px) 128px, 96px",
+	content: `${minWidth(BREAKPOINTS.xl)} 1152px, ${minWidth(BREAKPOINTS.md)} 60vw, 100vw`,
+	grid: `${maxWidth(BREAKPOINTS.sm)} 100vw, ${maxWidth(BREAKPOINTS.lg)} 50vw, 33vw`,
+	logo: `${minWidth(BREAKPOINTS.md)} 128px, 96px`,
 } as const;
 const IMAGE_WIDTHS = [320, 480, 640, 768, 1024, 1280, 1920] as const;
 
