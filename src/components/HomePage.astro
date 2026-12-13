@@ -29,11 +29,14 @@ const copy = {
 
     :global(body.homepage-backdrop .page) {
       position: relative;
+      overflow: hidden;
+    }
+
+    /* Header + hero fill the initial viewport; the footer follows in normal flow below it. */
+    :global(body.homepage-backdrop .page-hero) {
       display: flex;
       min-height: 100svh;
       flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
     }
 
     .home-main {
@@ -67,12 +70,14 @@ const copy = {
       letter-spacing: -0.01em;
     }
 
+    /* Shared 12-column grid (matches editorial-grid-12); headline starts at column 5. */
     @media (min-width: 768px) {
       .home-main {
-        grid-template-columns: minmax(0, 34fr) minmax(0, 7fr) minmax(0, 59fr);
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: calc(var(--spacing) * 6);
       }
 
-      .home-content { grid-column: 3; }
+      .home-content { grid-column: 5 / -1; }
     }
 
     @media (max-width: 767px) {
