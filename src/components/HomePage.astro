@@ -1,7 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import pages from '../data/native-pages.json';
-import '../styles/home-backdrop.css';
 const { lang = 'es' } = Astro.props;
 const current = pages.find((entry) => entry.route === '/');
 const page = { ...current, lang };
@@ -12,18 +11,83 @@ const copy = {
 }[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
 ---
 <PageLayout page={page}>
-  <div class="bg" aria-hidden="true"></div>
-  <main class="shell">
-      <div class="content">
-        <p class="eyebrow">{copy.eyebrow}</p>
-        <h1 class="home-title">{copy.headline}</h1>
-      </div>
+  <div class="home-backdrop" aria-hidden="true"></div>
+  <main class="home-main">
+    <div class="home-content">
+      <p class="home-eyebrow">{copy.eyebrow}</p>
+      <h1 class="home-title">{copy.headline}</h1>
+    </div>
   </main>
   <style>
-    .home-title { font-size: clamp(2.1rem, 3.7778vw, 3.4rem); }
+    :global(html:has(body.homepage-backdrop)) { min-height: 100%; }
+
+    :global(body.homepage-backdrop) {
+      min-height: 100%;
+      background-color: #0d0d0d;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :global(body.homepage-backdrop .page) {
+      position: relative;
+      display: flex;
+      min-height: 100svh;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .home-backdrop {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%),
+        url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center / cover no-repeat;
+    }
+
+    .home-main {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 3rem, 88vw);
+      margin-inline: auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 1rem;
+      padding-top: clamp(10rem, 40vh, 26rem);
+      padding-bottom: clamp(2rem, 5vh, 4rem);
+    }
+
+    .home-eyebrow {
+      margin: 0 0 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .home-title {
+      margin: 0;
+      font-family: var(--site-font-display, "Jozsika", Georgia, serif);
+      font-size: clamp(2.1rem, 3.7778vw, 3.4rem);
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 768px) {
+      .home-main {
+        grid-template-columns: minmax(0, 34fr) minmax(0, 7fr) minmax(0, 59fr);
+      }
+
+      .home-content { grid-column: 3; }
+    }
+
     @media (max-width: 767px) {
-      .shell { width: var(--page-shell-width); }
-      .content .home-title { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+      .home-main { width: var(--page-shell-width); }
+      .home-title { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
     }
   </style>
 </PageLayout>
