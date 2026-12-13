@@ -131,10 +131,10 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   .site-header.is-scrolled { color: var(--chrome-opaque-foreground); }
 
   .site-header {
-    position: relative !important;
-    z-index: auto !important;
-    left: 0 !important;
-    right: auto !important;
+    position: relative;
+    z-index: auto;
+    left: 0;
+    right: auto;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 1.5rem;
@@ -147,8 +147,6 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
-
-  .site-header { width: var(--page-shell-width, min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem)); }
 
   .site-header--light { color: rgb(31 41 55); }
   .site-header-surface.is-scrolled .site-header { color: var(--chrome-opaque-foreground); }
