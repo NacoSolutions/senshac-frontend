@@ -156,9 +156,9 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     display: inline;
     flex-shrink: 0;
     font-family: "Sinteca", sans-serif;
-    font-size: 2rem;
+    font-size: var(--type-wordmark-size);
     font-weight: 700;
-    letter-spacing: -0.05em;
+    letter-spacing: var(--type-wordmark-tracking);
     line-height: 0.62;
     color: inherit;
     white-space: nowrap;
@@ -171,7 +171,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   }
 
   .site-header :global(.brand-mark__star) {
-    font-family: "Space Mono", monospace;
+    font-family: var(--font-mono);
     font-size: 0.7em;
     font-weight: 700;
     letter-spacing: 0;
@@ -195,8 +195,8 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     align-items: center;
     min-height: 2.75rem;
     color: inherit;
-    font-size: 0.8125rem;
-    letter-spacing: 0.08em;
+    font-size: var(--type-label);
+    letter-spacing: var(--type-label-tracking);
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -218,8 +218,8 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     background: none;
     color: inherit;
     font: inherit;
-    font-size: 0.875rem;
-    letter-spacing: 0.08em;
+    font-size: var(--type-caption);
+    letter-spacing: var(--type-label-tracking);
     text-transform: uppercase;
     cursor: pointer;
     transition: opacity var(--chrome-transition-duration, 400ms) var(--site-ease), color var(--chrome-transition-duration, 400ms) var(--site-ease);
@@ -282,8 +282,8 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     width: 100%;
     padding: 0.3rem 0.65rem;
     color: rgba(255, 255, 255, 0.72);
-    font-size: 0.8125rem;
-    letter-spacing: 0.08em;
+    font-size: var(--type-label);
+    letter-spacing: var(--type-label-tracking);
     text-align: center;
     text-transform: uppercase;
     text-decoration: none;
