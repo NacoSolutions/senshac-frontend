@@ -1,6 +1,7 @@
 ---
 import '../styles/consultation-page.css';
 import consultationPages from '../data/consultation-pages.json';
+import R2Picture from './R2Picture.astro';
 
 interface Props {
   lang: 'es' | 'ca' | 'en';
@@ -8,31 +9,19 @@ interface Props {
 
 const { lang } = Astro.props;
 const text = consultationPages[lang] ?? consultationPages.es;
-const imageWidths = [320, 480, 640, 768, 1024, 1280, 1920];
-const imageSrcset = (format: string) => imageWidths
-  .map((width) => `https://media.senshac.com/images/reference-intake/contact/background/${width}.${format}?v=2026-07-23-slot-ladder-q45 ${width}w`)
-  .join(', ');
 ---
 <main id="main" class="min-h-screen">
   <section class="consultation-page relative w-full min-h-screen overflow-clip pt-28 pb-20 md:py-32">
     <div class="consultation-page__backdrop absolute inset-0 overflow-hidden">
-      <picture>
-        <source type="image/avif" srcset={imageSrcset('avif')} sizes="100vw" />
-        <source type="image/webp" srcset={imageSrcset('webp')} sizes="100vw" />
-        <img
-          src="https://media.senshac.com/images/reference-intake/contact/background/1280.webp?v=2026-07-23-slot-ladder-q45"
-          srcset={imageSrcset('webp')}
-          sizes="100vw"
-          alt=""
-          class="w-full h-full object-cover"
-          style="color: transparent"
-          width="1280"
-          height="960"
-          loading="eager"
-          decoding="sync"
-          fetchpriority="high"
-        />
-      </picture>
+      <R2Picture
+        id="reference-intake/contact/background"
+        alt=""
+        class="w-full h-full object-cover"
+        mediaSlot="full"
+        width={1280}
+        height={960}
+        eager
+      />
       <div class="absolute inset-0" style="background: rgba(0, 0, 0, 0.49);" aria-hidden="true"></div>
     </div>
 
