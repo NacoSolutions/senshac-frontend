@@ -1,7 +1,5 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import Header from './Header.astro';
-import Footer from './Footer.astro';
 import pages from '../data/native-pages.json';
 import headExtras from '../data/home-head.html?raw';
 
@@ -23,8 +21,6 @@ const localizedPage = {
 };
 ---
 <PageLayout page={{ ...localizedPage, headExtras, isNotFound: true }}>
-  <Header slot="header" lang={lang} notFound />
-  <Footer slot="footer" lang={lang} photoBackdrop />
   <main id="main" class="not-found-page">
     <section class="not-found-content" aria-labelledby="not-found-title">
       <p class="not-found-code">404</p>
