@@ -1,16 +1,12 @@
 ---
 import PageLayout from '../../../layouts/PageLayout.astro';
 import NativeLegalPage from '../../../components/NativeLegalPage.astro';
-import Header from '../../../components/Header.astro';
-import Footer from '../../../components/Footer.astro';
 import pages from '../../../data/native-pages.json';
 import headExtras from '../../../data/legal-head.html?raw';
 const current = pages.find((entry) => entry.route === Astro.url.pathname);
 const page = { ...current, headExtras };
 ---
 <PageLayout page={page}>
-  <Header slot="header" lang={current.lang} />
-  <Footer slot="footer" lang={current.lang} />
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
   Skip to content
   </a><!-- In-iframe bridge bootstrap for prerendered pages (the middleware only

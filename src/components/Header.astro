@@ -34,43 +34,6 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
 </header>
 </div>
 <script>
-  import chrome from '../data/chrome.json';
-
-  const updateChromeAppearance = () => {
-    const header = document.querySelector('.site-header');
-    const headerSurface = header?.closest('.site-header-surface');
-    const footerSurface = document.querySelector('.site-footer-surface');
-    const scrollY = Math.max(0, window.scrollY || 0);
-    const bottomDistance = Math.max(0, document.documentElement.scrollHeight - window.innerHeight - scrollY);
-
-    const setState = (surface, distance, component) => {
-      if (!surface) return;
-      const currentState = surface.dataset.chromeState;
-      const atBoundary = currentState === 'boundary'
-        ? distance <= chrome.thresholds.opaqueBeyondPx
-        : currentState === 'away'
-          ? distance <= chrome.thresholds.transparentWithinPx
-          : distance <= chrome.thresholds.opaqueBeyondPx;
-      const state = atBoundary ? 'boundary' : 'away';
-      const appearance = atBoundary ? component.appearance.atBoundary : component.appearance.away;
-      surface.dataset.chromeState = state;
-      surface.dataset.chromeAppearance = appearance;
-      surface.classList.toggle('is-scrolled', appearance === 'opaque');
-    };
-
-    setState(headerSurface, scrollY, chrome.header);
-    setState(footerSurface, bottomDistance, chrome.footer);
-    header?.classList.toggle('is-scrolled', headerSurface?.dataset.chromeAppearance === 'opaque');
-  };
-
-  updateChromeAppearance();
-  window.addEventListener('scroll', updateChromeAppearance, { passive: true });
-  window.addEventListener('resize', updateChromeAppearance, { passive: true });
-  window.addEventListener('load', updateChromeAppearance, { once: true });
-  window.addEventListener('pageshow', updateChromeAppearance);
-  document.addEventListener('astro:page-load', updateChromeAppearance);
-  if ('ResizeObserver' in window) new ResizeObserver(updateChromeAppearance).observe(document.documentElement);
-
   const dropdown = document.querySelector('.lang-dropdown');
   const trigger = dropdown?.querySelector('.lang-trigger');
   const menu = dropdown?.querySelector('.lang-menu');
