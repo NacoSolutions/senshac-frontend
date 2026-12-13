@@ -21,7 +21,7 @@
   }
 
   .legal-page__shell {
-    width: min(100%, 56rem);
+    width: var(--page-shell-width, min(100%, 56rem));
     margin-inline: auto;
   }
 
@@ -30,6 +30,9 @@
     border: 1px solid rgb(255 255 255 / 62%);
     border-radius: 1.75rem;
     background: rgb(255 255 255 / 93%);
+    max-width: 56rem;
+    margin-inline: auto;
+    color: #111827;
     box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 16%);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
