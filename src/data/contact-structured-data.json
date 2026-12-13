@@ -1,0 +1,26 @@
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": "https://senshac.com/",
+  "name": "Sens*Hac",
+  "description": "Interior design studio specialized in commercial, gastronomy, and entertainment spaces.",
+  "url": "https://senshac.com/",
+  "telephone": "+34 661 661 426",
+  "email": "ester@senshac.com",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Barcelona",
+    "addressCountry": "ES"
+  },
+  "founder": {
+    "@type": "Person",
+    "name": "Ester Cobles Pérez"
+  },
+  "sameAs": [
+    "https://www.instagram.com/sens_hac/",
+    "https://www.linkedin.com/company/senshac/",
+    "https://www.pinterest.com/senshac_design/"
+  ],
+  "priceRange": "$$",
+  "image": "https://media.senshac.com/images/home/hero/1280.webp"
+}

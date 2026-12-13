@@ -2,7 +2,9 @@
 import ContactPage from '../../../components/ContactPage.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import pages from '../../../data/pages.json';
-const page = pages.find((entry) => entry.route === Astro.url.pathname);
+import structuredData from '../../../data/contact-structured-data.json';
+const current = pages.find((entry) => entry.route === Astro.url.pathname);
+const page = { ...current, structuredData };
 ---
 <PageLayout page={page}>
   <ContactPage lang={page.lang} />
