@@ -66,7 +66,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
 
   .site-footer {
     position: relative;
-    width: var(--page-shell-width, min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem));
+    width: var(--page-shell-width);
     margin-inline: auto;
     border-top: 0;
     color: inherit;
@@ -75,15 +75,13 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     gap: var(--chrome-vertical-space);
     padding-block: var(--chrome-vertical-space);
     padding-top: calc(var(--chrome-vertical-space) + 0.25rem);
-    font-size: 0.875rem;
-    line-height: 1.35;
+    font-size: var(--type-caption);
+    line-height: var(--type-leading-compact);
   }
 
   /* The shared surface controls chrome backgrounds; legacy page styles may
      target the inner footer element directly. */
   .site-footer-surface > .site-footer { background-color: transparent; }
-  .site-footer { width: var(--page-shell-width, min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem)); }
-
   .site-footer .footer-top {
     display: grid;
     width: 100%;
@@ -100,10 +98,10 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     justify-content: flex-end;
     color: inherit;
     font-family: var(--site-font-body, "Sinteca", sans-serif);
-    font-size: 2rem;
+    font-size: var(--type-wordmark-size);
     font-weight: 700;
     font-synthesis: weight;
-    letter-spacing: -0.05em;
+    letter-spacing: var(--type-wordmark-tracking);
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
@@ -130,7 +128,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    line-height: 1.35;
+    line-height: var(--type-leading-compact);
     color: inherit;
     white-space: nowrap;
   }
@@ -172,7 +170,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     }
     .site-footer .footer-attributions,
     .site-footer .footer-legal { min-width: 0; }
-    .site-footer .footer-legal a { line-height: 1.4; }
+    .site-footer .footer-legal a { line-height: var(--type-leading-relaxed); }
     .site-footer .footer-attributions, .site-footer .footer-legal { gap: .25rem; }
     .site-footer .footer-attribution, .site-footer .footer-credit { white-space: normal; }
   }
