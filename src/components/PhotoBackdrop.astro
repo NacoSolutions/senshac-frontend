@@ -1,7 +1,7 @@
 ---
 import R2Picture from './R2Picture.astro';
 ---
-<div class="contact-backdrop" aria-hidden="true">
+<div class="photo-backdrop-layer" aria-hidden="true">
   <R2Picture
     id="reference-intake/contact/background"
     alt=""
@@ -10,15 +10,15 @@ import R2Picture from './R2Picture.astro';
     height={960}
     eager
   />
-  <div class="contact-backdrop__scrim"></div>
+  <div class="photo-backdrop-layer__scrim"></div>
 </div>
 
 <style is:global>
-  body:has(.contact-backdrop) {
+  body:has(.photo-backdrop-layer) {
     background-color: #0d0d0d;
   }
 
-  .contact-backdrop {
+  .photo-backdrop-layer {
     position: fixed;
     z-index: -1;
     inset: 0;
@@ -27,8 +27,8 @@ import R2Picture from './R2Picture.astro';
     background-color: #0d0d0d;
   }
 
-  .contact-backdrop picture,
-  .contact-backdrop img {
+  .photo-backdrop-layer picture,
+  .photo-backdrop-layer img {
     position: absolute;
     inset: 0;
     display: block;
@@ -38,7 +38,7 @@ import R2Picture from './R2Picture.astro';
     object-position: center;
   }
 
-  .contact-backdrop__scrim {
+  .photo-backdrop-layer__scrim {
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.49);
