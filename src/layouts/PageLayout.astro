@@ -7,6 +7,7 @@ import { getFontAssets, getFontFaceCss } from '../utils/font-assets.mjs';
 import Cursor from '../components/Cursor.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import RevealLifecycle from '../components/RevealLifecycle.astro';
 import { localeFromPath, localizedUrl, locales } from '../lib/locales.js';
 
 interface HeadTag {
@@ -18,7 +19,7 @@ interface PageData {
   route?: string;
   lang: string;
   metadata: HeadTag[];
-  headExtras?: string;
+  structuredData?: Record<string, unknown>;
   isNotFound?: boolean;
 }
 
@@ -29,6 +30,7 @@ const route = pathname.split('/').filter(Boolean).at(-1) ?? 'home';
 const isHomePage = pathname === '/' || /^\/(?:en|es|ca)\/?$/.test(pathname);
 const isNotFound = Boolean(page.isNotFound) || /(?:^|\/)404(?:\.html)?$/.test(pathname);
 const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(pathname);
+const hasRevealLifecycle = /\/(?:contact|consultation|privacy-policy|legal-notice)\/$/.test(pathname);
 const photoBackdrop = isHomePage || isNotFound || isLegalPage || route === 'contact' || route === 'consultation';
 const bodyClasses = {
   'homepage-backdrop': isHomePage,
@@ -67,7 +69,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
   <style set:html={fontFaceCss} />
   <style is:global set:html={`:root { ${chrome.motion.cssVariable}: ${chrome.motion.durationMs}ms; }`} />
-  {page.headExtras && <Fragment set:html={page.headExtras} />}
+  {page.structuredData && <script type="application/ld+json" set:html={JSON.stringify(page.structuredData)} />}
 </head>
 <body class:list={bodyClasses}>
   {isHomePage ? (
@@ -84,6 +86,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
     </>
   )}
   <Cursor />
+  {hasRevealLifecycle && <RevealLifecycle />}
 </body>
 </html>
 <script>
