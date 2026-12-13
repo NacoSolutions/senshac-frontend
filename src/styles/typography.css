@@ -15,6 +15,17 @@
 	--type-accordion-title: clamp(1.2rem, 1.8vw, 1.625rem);
 	--type-service-card-title: clamp(1.2rem, 1.75vw, 1.625rem);
 	--type-faq: clamp(1.05rem, 1.35vw, 1.25rem);
+	--type-form-page-title: clamp(2.25rem, 3.6vw, 3.75rem);
+	--type-form-control-size: 1rem;
+	--type-caption: 0.875rem;
+	--type-label: 0.8125rem;
+	--type-label-tracking: 0.08em;
+	--type-leading-relaxed: 1.4;
+	--type-leading-compact: 1.35;
+	--type-wordmark-size: 2rem;
+	--type-wordmark-tracking: -0.05em;
+	--font-mono: "Space Mono", monospace;
+	--form-field-gap: 0.5rem clamp(1rem, 3vw, 2rem);
 }
 
 .editorial-heading--compact { line-height: 1.15; text-transform: uppercase; }
