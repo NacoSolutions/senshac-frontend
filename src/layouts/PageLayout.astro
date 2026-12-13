@@ -18,7 +18,7 @@ interface PageData {
   route?: string;
   lang: string;
   metadata: HeadTag[];
-  headExtras: string;
+  headExtras?: string;
   isNotFound?: boolean;
 }
 
@@ -67,7 +67,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
   <style set:html={fontFaceCss} />
   <style is:global set:html={`:root { ${chrome.motion.cssVariable}: ${chrome.motion.durationMs}ms; }`} />
-  <Fragment set:html={page.headExtras} />
+  {page.headExtras && <Fragment set:html={page.headExtras} />}
 </head>
 <body class:list={bodyClasses}>
   {isHomePage ? (
