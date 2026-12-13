@@ -72,6 +72,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   {page.structuredData && <script type="application/ld+json" set:html={JSON.stringify(page.structuredData)} />}
 </head>
 <body class:list={bodyClasses}>
+  <slot name="backdrop" />
   {isHomePage ? (
     <div class="page">
       <slot name="header"><Header lang={lang} notFound={isNotFound} /></slot>
