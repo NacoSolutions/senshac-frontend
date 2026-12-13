@@ -1,7 +1,7 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import pages from '../data/native-pages.json';
-import headExtras from '../data/home-head.html?raw';
+import '../styles/home-backdrop.css';
 
 const { lang = 'es' } = Astro.props;
 const copy = {
@@ -20,7 +20,7 @@ const localizedPage = {
       : entry),
 };
 ---
-<PageLayout page={{ ...localizedPage, headExtras, isNotFound: true }}>
+<PageLayout page={{ ...localizedPage, isNotFound: true }}>
   <main id="main" class="not-found-page">
     <section class="not-found-content" aria-labelledby="not-found-title">
       <p class="not-found-code">404</p>
