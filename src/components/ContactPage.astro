@@ -1,5 +1,4 @@
 ---
-import '../styles/contact-page.css';
 import R2Picture from './R2Picture.astro';
 
 const { lang = 'es' } = Astro.props;
@@ -265,6 +264,11 @@ const text = copy[lang] ?? copy.es;
     gap: 0.5rem clamp(1rem, 3vw, 2rem);
   }
   .contact-form .contact-form__field--top { align-items: start; }
+  .contact-form input::placeholder,
+  .contact-form textarea::placeholder {
+    opacity: 1;
+    color: #9ca3af;
+  }
   .contact-form .contact-form__control {
     box-sizing: border-box;
     width: 100%;
@@ -284,6 +288,15 @@ const text = copy[lang] ?? copy.es;
   .contact-form textarea.contact-form__control { min-height: 6rem; resize: vertical; }
   .contact-form .contact-form__control:focus { border-bottom-color: #000; outline: none; }
   .contact-form .contact-form__control:focus-visible { border-bottom-color: #000; outline: 2px solid; outline-offset: 2px; }
+  :global(body:has(.contact-page) footer) {
+    z-index: 10;
+    position: relative;
+    background-color: #000;
+    transition: background-color 0.4s;
+  }
+  :global(body:has(.contact-page) footer[data-at-bottom="true"]) {
+    background-color: transparent !important;
+  }
   @media (max-width: 767px) {
     .contact-block__grid { display: flex; flex-direction: column; gap: 2rem; }
     .contact-block__links, .contact-block__form { width: 100%; }
