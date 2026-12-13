@@ -1,6 +1,7 @@
 ---
 import { localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
+import BrandMark from './BrandMark.astro';
 const { lang = 'es', photoBackdrop = false } = Astro.props;
 const copy = {
   es: { contact: 'Contacto', follow: 'Síguenos', legal: 'Legal', privacy: 'Política de Privacidad', notice: 'Aviso Legal', development: 'Desarrollado por', design: 'Diseñado por' },
@@ -26,7 +27,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
       <a href="https://www.pinterest.com/senshac_design/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 20l4-9"/><path d="M10.7 14c.437 1.263 1.43 2 2.55 2 2.071 0 3.75-1.554 3.75-4a5 5 0 1 0-9.7 1.7"/></svg><span>Pinterest</span><svg class="footer-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></a>
     </div></div>
   </div>
-  <a href={localizedPath(lang)} class="brand-mark footer-brand" aria-label="Senshac home"><span class="footer-star" aria-hidden="true">*</span></a>
+  <a href={localizedPath(lang)} class="brand-mark footer-brand" aria-label="Senshac home"><BrandMark kind="symbol" /></a>
   </div>
   <div class="footer-bottom">
     <div class="footer-attributions"><div class="footer-attribution"><span>{text.design}</span> <a href="https://senshac.com/" target="_blank" rel="noopener noreferrer">Sens’hac</a></div><div class="footer-credit"><span data-i18n="developmentHeading">{text.development}</span> <a href="https://nacosolutions.com/" target="_blank" rel="noopener noreferrer">Naco Solutions</a></div></div>
@@ -150,7 +151,6 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer .footer-attribution > span:last-child { white-space: nowrap; }
   .site-footer .footer-attribution a,
   .site-footer .footer-credit a { color: inherit; }
-  .site-footer .footer-star { display: block; font-family: "Space Mono", monospace; font-size: clamp(5.5rem, 9vw, 8.5rem); line-height: .65; }
 
   @media (max-width: 640px) {
     .site-footer .footer-top { grid-template-columns: minmax(0, 1fr); gap: var(--chrome-vertical-space); }
@@ -158,7 +158,6 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     .site-footer .footer-brand { justify-content: center; }
     .site-footer .footer-top > .footer-brand { grid-column: 1 / -1; justify-self: center; align-self: center; }
     .site-footer .footer-col a { min-height: 1.5rem; gap: 0.4rem; white-space: normal; overflow-wrap: anywhere; }
-    .site-footer .footer-star { font-size: clamp(4.5rem, 20vw, 6rem); }
     .site-footer .footer-bottom {
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;

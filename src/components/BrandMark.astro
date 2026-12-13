@@ -1,17 +1,9 @@
 ---
 type Kind = 'wordmark' | 'symbol';
-type Size = 'header' | 'footer' | 'legacy';
-interface Props { kind?: Kind; size?: Size; }
-const { kind = 'wordmark', size = 'header' } = Astro.props;
+import '../styles/brand-mark.css';
+interface Props { kind?: Kind; }
+const { kind = 'wordmark' } = Astro.props;
 ---
-<span class:list={['brand-mark', `brand-mark--${kind}`, `brand-mark--${size}`]} aria-hidden="true">{kind === 'wordmark' && <span>sens</span>}<span class="brand-mark__star">*</span>{kind === 'wordmark' && <span>hac</span>}</span>
-<style is:inline>
-  .brand-mark { display: inline-flex; align-items: baseline; color: inherit; white-space: nowrap; }
-  .brand-mark--wordmark { display: inline; font-family: "Sinteca", sans-serif; font-size: 2rem; font-weight: 700; font-style: normal; font-synthesis: weight; letter-spacing: -0.05em; line-height: 1; }
-  .brand-mark__star { color: currentColor; font-family: "Space Mono", monospace; font-size: 0.85em; font-weight: 700; font-style: normal; letter-spacing: 0; line-height: 1; margin-inline: 0.03em; }
-  .brand-mark--wordmark .brand-mark__star { font-size: 0.7em; vertical-align: super; }
-  .brand-mark--symbol { font-family: "Space Mono", monospace; font-size: 2.5rem; font-weight: 700; font-style: normal; line-height: 1; }
-  .brand-mark--symbol .brand-mark__star { color: currentColor; font-size: 1em; margin: 0; }
-  .brand-mark--footer { font-size: 3rem; }
-  .brand-mark--legacy { font-size: 1.5rem; }
-</style>
+<Fragment>
+  {kind === 'wordmark' ? <><span>sens</span><span class="brand-mark__star">*</span><span>hac</span></> : <span class="footer-star" aria-hidden="true">*</span>}
+</Fragment>
