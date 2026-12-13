@@ -8,18 +8,7 @@ const page = current;
 <PageLayout page={page}>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
   Skip to content
-  </a><!-- In-iframe bridge bootstrap for prerendered pages (the middleware only
-       injects on SSR responses). No-op outside the admin iframe; the
-       window flag dedupes across multiple <TinaIsland> on one page. -->
-  <script is:inline type="module">const adminOrigin = null;
-
-    if (window.self !== window.top && !window.__tinaBootstrap) {
-      window.__tinaBootstrap = 1;
-      const { init, refreshForms } = await import('/admin/bridge.js');
-      init(adminOrigin ? { adminOrigin } : undefined);
-      document.addEventListener('astro:page-load', refreshForms);
-    }
-  </script>
+  </a>
   <NativeLegalPage>
     <h2 id="legal-notice">Legal Notice</h2>
     <h3 id="website-owner">Website Owner</h3>
@@ -76,18 +65,6 @@ const page = current;
     <p><strong>Email</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
     <strong>Location</strong>: Barcelona, Spain</p>
   </NativeLegalPage>
-  <!-- In-iframe bridge bootstrap for prerendered pages (the middleware only
-       injects on SSR responses). No-op outside the admin iframe; the
-       window flag dedupes across multiple <TinaIsland> on one page. -->
-  <script is:inline type="module">const adminOrigin = null;
-
-    if (window.self !== window.top && !window.__tinaBootstrap) {
-      window.__tinaBootstrap = 1;
-      const { init, refreshForms } = await import('/admin/bridge.js');
-      init(adminOrigin ? { adminOrigin } : undefined);
-      document.addEventListener('astro:page-load', refreshForms);
-    }
-  </script>
   <div id="cursor-circle" aria-hidden="true"></div>
   <script is:inline>
     (() => {
@@ -151,22 +128,5 @@ const page = current;
   </script>
   <!-- Alpine.js Initialization -->
   <script is:inline type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.C9YJ5-Ge.js"></script>
-  <script is:inline data-cfasync="false">
-        // Allow click-through navigation in TinaCMS iframe by holding Alt or Meta/Ctrl
-        document.addEventListener('click', function(e) {
-          if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) {
-            const link = e.target.closest('a');
-            if (link && link.href) {
-              e.stopPropagation(); // Prevent TinaCMS from intercepting
-              e.preventDefault();  // Stop default so we can control navigation
-              if (link.target === '_blank') {
-                window.open(link.href, '_blank');
-              } else {
-                window.location.href = link.href;
-              }
-            }
-          }
-        }, true); // Use capture phase to run before Tina's listeners
-      </script>
 
 </PageLayout>
