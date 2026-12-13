@@ -1,6 +1,7 @@
 ---
 import { localeFromPath, localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
+import BrandMark from './BrandMark.astro';
 const { lang = 'es', notFound = false } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = segments.length > 1 ? segments.at(-1) : 'home';
@@ -15,9 +16,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
 ---
 <div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
 <header class:list={['shell', 'site-header', route === 'home' && 'site-header--home']} data-site-chrome="header" data-header-style="transparent">
-  <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home">
-    <span>sens</span><span class="brand-mark__star">*</span><span>hac</span>
-  </a>
+  <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home"><BrandMark /></a>
   <nav class="header-nav" aria-label="Menu">
     <a id="nav-consultation" href={`/${lang}/consultation/`} data-i18n="navConsultation" aria-current={route === 'consultation' ? 'page' : undefined}><span>{copy.consultation}</span></a>
     <a id="nav-contact" href={`/${lang}/contact/`} data-i18n="navContact" aria-current={route === 'contact' ? 'page' : undefined}><span>{copy.contact}</span></a>
@@ -166,12 +165,12 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     vertical-align: middle;
   }
 
-  .site-header .brand-mark > span:not(.brand-mark__star) {
+  .site-header :global(.brand-mark > span:not(.brand-mark__star)) {
     display: inline-block;
     transform: translateY(4px);
   }
 
-  .site-header .brand-mark__star {
+  .site-header :global(.brand-mark__star) {
     font-family: "Space Mono", monospace;
     font-size: 0.7em;
     font-weight: 700;
@@ -331,7 +330,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     .header-nav { justify-content: space-evenly; gap: 0; }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
     .lang-trigger { font-size: 0.75rem; letter-spacing: 0.04em; }
-    .site-header .brand-mark > span:not(.brand-mark__star) { transform: translateY(6px); }
+    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(6px); }
     .header-nav a span { transform: translateY(13px); }
     .lang-trigger > span,
     .lang-trigger svg { transform: translateY(12px); }
