@@ -10,7 +10,7 @@ const copy = {
 const text = copy[lang] || copy.es;
 const isHomePage = ['/', '/en/', '/es/', '/ca/'].includes(Astro.url.pathname);
 const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(Astro.url.pathname);
-const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.pathname.endsWith('/contact/');
+const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.pathname.endsWith('/contact/') || Astro.url.pathname.endsWith('/consultation/');
 ---
 <div class:list={['site-footer-surface', isPhotoPage && 'site-footer-surface--photo']} data-chrome-position={chrome.footer.position} data-chrome-at-boundary={chrome.footer.appearance.atBoundary} data-chrome-away={chrome.footer.appearance.away}><footer class="shell site-footer" data-site-chrome="footer">
   <div class="footer-top">
