@@ -1,0 +1,46 @@
+---
+import R2Picture from './R2Picture.astro';
+---
+<div class="consultation-backdrop" aria-hidden="true">
+  <R2Picture
+    id="reference-intake/contact/background"
+    alt=""
+    mediaSlot="full"
+    width={1280}
+    height={960}
+    eager
+  />
+  <div class="consultation-backdrop__scrim"></div>
+</div>
+
+<style is:global>
+  body:has(.consultation-backdrop) {
+    background-color: #0d0d0d;
+  }
+
+  .consultation-backdrop {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #0d0d0d;
+  }
+
+  .consultation-backdrop picture,
+  .consultation-backdrop img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .consultation-backdrop__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.49);
+  }
+</style>
