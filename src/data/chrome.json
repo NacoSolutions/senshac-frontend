@@ -4,6 +4,15 @@
     "attribute": "data-chrome-theme",
     "supported": ["light", "dark"]
   },
+  "thresholds": {
+    "opaqueBeyondPx": 50,
+    "transparentWithinPx": 2
+  },
+  "motion": {
+    "durationMs": 400,
+    "reduced": "none",
+    "cssVariable": "--chrome-transition-duration"
+  },
   "header": {
     "position": {
       "default": "fixed",

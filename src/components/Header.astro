@@ -47,10 +47,10 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
       if (!surface) return;
       const currentState = surface.dataset.chromeState;
       const atBoundary = currentState === 'boundary'
-        ? distance <= 50
+        ? distance <= chrome.thresholds.opaqueBeyondPx
         : currentState === 'away'
-          ? distance <= 2
-          : distance <= 50;
+          ? distance <= chrome.thresholds.transparentWithinPx
+          : distance <= chrome.thresholds.opaqueBeyondPx;
       const state = atBoundary ? 'boundary' : 'away';
       const appearance = atBoundary ? component.appearance.atBoundary : component.appearance.away;
       surface.dataset.chromeState = state;
@@ -143,7 +143,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     min-height: 0;
     color: #fff;
     background: transparent;
-    transition: color 400ms var(--site-ease);
+    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
 
   .site-header-surface::before {
@@ -155,7 +155,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     background: var(--chrome-header-background);
     backdrop-filter: blur(8px);
     opacity: 0;
-    transition: opacity 400ms var(--site-ease);
+    transition: opacity var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
 
   .site-header-surface--home { position: relative; }
@@ -165,6 +165,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   .site-header-surface--default { color: rgb(31 41 55); }
   .site-header-surface.is-scrolled { color: var(--chrome-opaque-foreground); }
   .site-header-surface.is-scrolled::before { opacity: 1; }
+  .site-header.is-scrolled { color: var(--chrome-opaque-foreground); }
 
   .site-header {
     position: relative !important;
@@ -181,13 +182,13 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     padding-top: var(--chrome-header-top-inset, calc(var(--chrome-vertical-space) + 0.625rem));
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
-    transition: color 400ms var(--site-ease);
+    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
 
   .site-header { width: var(--page-shell-width, min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem)); }
 
   .site-header--light { color: rgb(31 41 55); }
-  .site-header.is-scrolled { color: var(--chrome-opaque-foreground); }
+  .site-header-surface.is-scrolled .site-header { color: var(--chrome-opaque-foreground); }
 
   .site-header .brand-mark {
     grid-column: 1 / 4;
@@ -261,13 +262,13 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: opacity 400ms var(--site-ease), color 400ms var(--site-ease);
+    transition: opacity var(--chrome-transition-duration, 400ms) var(--site-ease), color var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
 
   .lang-trigger svg {
     width: 0.75rem;
     height: 0.75rem;
-    transition: transform 400ms var(--site-ease);
+    transition: transform var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
 
   .lang-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -359,11 +360,12 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   .site-header--light .lang-menu__item[aria-current="true"] { color: #111827; }
   .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
 
-  @media (max-width: 767px) {
+  @media (max-width: 800px) {
     .site-header { width: var(--page-shell-width, min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem)); }
     .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0; row-gap: 0; padding-bottom: 0; }
-    .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin-bottom: var(--chrome-vertical-space); }
-    .site-header .brand-mark, .lang-dropdown { grid-row: 1; }
+    .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
+    .site-header > .lang-dropdown { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; }
+    .site-header > .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin-bottom: var(--chrome-vertical-space); }
     .site-header .brand-mark { font-size: clamp(1.65rem, 8vw, 2rem); }
     .header-nav { justify-content: space-evenly; gap: 0; }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
@@ -376,7 +378,6 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   }
 
   @media (max-width: 374px) {
-    .lang-dropdown { grid-column: 11 / -1; }
     .header-nav a span { transform: translateY(14px); }
     .lang-dropdown { margin-left: auto; }
   }
