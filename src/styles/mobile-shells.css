@@ -21,11 +21,11 @@
 }
 
 .legal-page__section {
-  padding-inline: calc((100% - var(--page-shell-width)) / 2);
+  padding-inline: 0;
 }
 
 .legal-page__shell {
-  width: min(100%, 56rem);
+  width: var(--page-shell-width);
   margin-inline: auto;
 }
 
