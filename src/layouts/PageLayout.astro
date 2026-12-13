@@ -33,11 +33,19 @@ const isNotFound = Boolean(page.isNotFound) || /(?:^|\/)404(?:\.html)?$/.test(pa
 const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(pathname);
 const hasRevealLifecycle = /\/(?:contact|consultation|privacy-policy|legal-notice)\/$/.test(pathname);
 const photoBackdrop = isHomePage || isNotFound || isLegalPage || route === 'contact' || route === 'consultation';
-const hasPhotoLayer = route === 'contact' || route === 'consultation';
+const HOME_PHOTO = 'redesign/photos/img-9212';
+const photoLayer = isHomePage
+  ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%)' }
+  : isNotFound
+    ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%)', position: 'center 54%', mobilePosition: '58% center' }
+    : isLegalPage
+      ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgb(0 0 0 / 46%) 0%, rgb(0 0 0 / 56%) 52%, rgb(0 0 0 / 76%) 100%)', mobilePosition: '58% center' }
+      : route === 'contact' || route === 'consultation'
+        ? {}
+        : null;
 const bodyClasses = {
   'homepage-backdrop': isHomePage,
   'not-found-backdrop': isNotFound,
-  'legal-backdrop': isLegalPage,
   'photo-backdrop': photoBackdrop,
 };
 const canonical = localizedUrl(lang, Astro.url.pathname);
@@ -76,7 +84,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   {page.structuredData && <script type="application/ld+json" set:html={JSON.stringify(page.structuredData)} />}
 </head>
 <body class:list={bodyClasses}>
-  <slot name="backdrop">{hasPhotoLayer && <PhotoBackdrop />}</slot>
+  <slot name="backdrop">{photoLayer && <PhotoBackdrop {...photoLayer} />}</slot>
   {isHomePage ? (
     <div class="page">
       <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
