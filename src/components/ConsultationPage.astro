@@ -288,4 +288,14 @@ const text = consultationPages[lang] ?? consultationPages.es;
       row-gap: 0.5rem;
     }
   }
+
+  :global(body:has(.consultation-page) .site-footer-surface--photo) {
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.49), rgba(0, 0, 0, 0.49)),
+      url("https://media.senshac.com/images/reference-intake/contact/background/1280.webp?v=2026-07-23-slot-ladder-q45");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
 </style>
