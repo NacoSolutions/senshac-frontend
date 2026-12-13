@@ -1,4 +1,5 @@
 ---
+import ContactBackdrop from '../../../components/ContactBackdrop.astro';
 import ContactPage from '../../../components/ContactPage.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import pages from '../../../data/pages.json';
@@ -7,5 +8,6 @@ const current = pages.find((entry) => entry.route === Astro.url.pathname);
 const page = { ...current, structuredData };
 ---
 <PageLayout page={page}>
+  <ContactBackdrop slot="backdrop" />
   <ContactPage lang={page.lang} />
 </PageLayout>
