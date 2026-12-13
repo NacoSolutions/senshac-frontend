@@ -106,9 +106,12 @@ for (const route of ROUTES) {
     }
     await sleep(800);
     const maxY = await evaluate(`document.documentElement.scrollHeight - innerHeight`);
-    const steps = [['top', 0], ['down-80', maxY - 80], ['down-0', maxY], ['up-80', maxY - 80], ['up-0', maxY]];
+    // The -80 steps need 80px of scroll range; shorter pages cannot reach that target, so they are skipped
+    // instead of clamped (a clamped target would sit at the top and wrongly expect an opaque footer).
+    const steps = [['top', 0], ['down-80', maxY - 80], ['down-0', maxY], ['up-80', maxY - 80], ['up-0', maxY]]
+      .filter(([step, y]) => !(step.endsWith('-80') && y < 0));
     for (const [step, y] of steps) {
-      await evaluate(`window.scrollTo({ top: ${Math.max(0, y)}, behavior: 'instant' })`);
+      await evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`);
       await sleep(700);
       const state = await evaluate(STATE);
       const shot = await send('Page.captureScreenshot', { format: 'png' });

@@ -87,8 +87,10 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   <slot name="backdrop">{photoLayer && <PhotoBackdrop {...photoLayer} />}</slot>
   {isHomePage ? (
     <div class="page">
-      <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
-      <slot />
+      <div class="page-hero">
+        <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
+        <slot />
+      </div>
       <slot name="footer"><Footer lang={lang} photoBackdrop={photoBackdrop} /></slot>
     </div>
   ) : (
