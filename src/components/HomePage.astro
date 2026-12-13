@@ -11,7 +11,6 @@ const copy = {
 }[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
 ---
 <PageLayout page={page}>
-  <div class="home-backdrop" aria-hidden="true"></div>
   <main class="home-main">
     <div class="home-content">
       <p class="home-eyebrow">{copy.eyebrow}</p>
@@ -35,15 +34,6 @@ const copy = {
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-    }
-
-    .home-backdrop {
-      position: fixed;
-      z-index: 0;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%),
-        url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45") center / cover no-repeat;
     }
 
     .home-main {
