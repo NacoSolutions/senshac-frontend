@@ -1,4 +1,5 @@
-/* Keep the chrome, wide page content, and legal card on one responsive grid. */
+/* Keep the chrome, wide page content, and legal card on one responsive grid.
+   Breakpoint scale: see src/lib/breakpoints.mjs (360, 374, 640, 768, 900, 1024, 1200). */
 :root {
   --page-shell-width: min(
     calc(100% - clamp(2rem, 6vw, 6rem)),

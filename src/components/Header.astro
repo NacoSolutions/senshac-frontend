@@ -138,7 +138,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 1.5rem;
     align-items: center;
-    width: var(--page-shell-width, min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem));
+    width: var(--page-shell-width);
     margin-inline: auto;
     padding-block: var(--chrome-vertical-space);
     padding-top: var(--chrome-header-top-inset, calc(var(--chrome-vertical-space) + 0.625rem));
@@ -321,7 +321,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
 
   @media (max-width: 900px) {
-    .site-header { width: var(--page-shell-width, min(calc(100% - clamp(1rem, 3vw, 3rem) * 2), 56rem)); }
+    .site-header { width: var(--page-shell-width); }
     .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0; row-gap: 0; padding-bottom: 0; }
     .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
     .site-header > .lang-dropdown { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; }
