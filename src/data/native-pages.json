@@ -216,13 +216,6 @@
       {
         "tag": "link",
         "attributes": {
-          "rel": "stylesheet",
-          "href": "/_astro/site-global.css"
-        }
-      },
-      {
-        "tag": "link",
-        "attributes": {
           "rel": "preconnect",
           "href": "https://media.senshac.com",
           "crossorigin": ""
@@ -479,13 +472,6 @@
         "attributes": {
           "rel": "stylesheet",
           "href": "/_astro/site-typography.css"
-        }
-      },
-      {
-        "tag": "link",
-        "attributes": {
-          "rel": "stylesheet",
-          "href": "/_astro/site-global.css"
         }
       },
       {
@@ -766,13 +752,6 @@
       {
         "tag": "link",
         "attributes": {
-          "rel": "stylesheet",
-          "href": "/_astro/site-global.css"
-        }
-      },
-      {
-        "tag": "link",
-        "attributes": {
           "rel": "preconnect",
           "href": "https://media.senshac.com",
           "crossorigin": ""
@@ -1029,13 +1008,6 @@
         "attributes": {
           "rel": "stylesheet",
           "href": "/_astro/site-typography.css"
-        }
-      },
-      {
-        "tag": "link",
-        "attributes": {
-          "rel": "stylesheet",
-          "href": "/_astro/site-global.css"
         }
       },
       {
@@ -1316,13 +1288,6 @@
       {
         "tag": "link",
         "attributes": {
-          "rel": "stylesheet",
-          "href": "/_astro/site-global.css"
-        }
-      },
-      {
-        "tag": "link",
-        "attributes": {
           "rel": "preconnect",
           "href": "https://media.senshac.com",
           "crossorigin": ""
@@ -1579,13 +1544,6 @@
         "attributes": {
           "rel": "stylesheet",
           "href": "/_astro/site-typography.css"
-        }
-      },
-      {
-        "tag": "link",
-        "attributes": {
-          "rel": "stylesheet",
-          "href": "/_astro/site-global.css"
         }
       },
       {
