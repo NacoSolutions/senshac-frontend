@@ -2,10 +2,12 @@
 import pages from '../../../data/pages.json';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import ConsultationPage from '../../../components/ConsultationPage.astro';
+import ConsultationBackdrop from '../../../components/ConsultationBackdrop.astro';
 
 const lang = 'en';
 const page = pages.find((entry) => entry.route === Astro.url.pathname);
 ---
 <PageLayout page={page}>
+  <ConsultationBackdrop slot="backdrop" />
   <ConsultationPage lang={lang} />
 </PageLayout>

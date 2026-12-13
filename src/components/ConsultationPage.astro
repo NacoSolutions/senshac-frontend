@@ -1,6 +1,5 @@
 ---
 import consultationPages from '../data/consultation-pages.json';
-import R2Picture from './R2Picture.astro';
 
 interface Props {
   lang: 'es' | 'ca' | 'en';
@@ -11,19 +10,6 @@ const text = consultationPages[lang] ?? consultationPages.es;
 ---
 <main id="main" class="min-h-screen">
   <section class="consultation-page relative w-full min-h-screen overflow-clip pt-28 pb-20 md:py-32">
-    <div class="consultation-page__backdrop absolute inset-0 overflow-hidden">
-      <R2Picture
-        id="reference-intake/contact/background"
-        alt=""
-        class="w-full h-full object-cover"
-        mediaSlot="full"
-        width={1280}
-        height={960}
-        eager
-      />
-      <div class="absolute inset-0" style="background: rgba(0, 0, 0, 0.49);" aria-hidden="true"></div>
-    </div>
-
     <div class="relative z-10 editorial-shell-wide">
       <div class="editorial-grid-12 items-start">
         <aside class="editorial-rail-left text-white space-y-8 md:sticky md:top-28">
@@ -287,15 +273,5 @@ const text = consultationPages[lang] ?? consultationPages.es;
       grid-template-columns: minmax(0, 1fr);
       row-gap: 0.5rem;
     }
-  }
-
-  :global(body:has(.consultation-page) .site-footer-surface--photo) {
-    background-image:
-      linear-gradient(rgba(0, 0, 0, 0.49), rgba(0, 0, 0, 0.49)),
-      url("https://media.senshac.com/images/reference-intake/contact/background/1280.webp?v=2026-07-23-slot-ladder-q45");
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
   }
 </style>
