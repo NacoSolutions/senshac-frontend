@@ -173,5 +173,5 @@ const page = pages.find((entry) => entry.route === Astro.url.pathname);
         }
       }, true); // Use capture phase to run before Tina's listeners
     </script>
-  <Footer slot="footer" lang={page.lang} />
+  <Footer slot="footer" lang={page.lang} photoBackdrop />
 </PageLayout>
