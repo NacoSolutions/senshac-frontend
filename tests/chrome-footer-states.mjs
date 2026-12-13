@@ -7,13 +7,13 @@ import { dirname, join } from 'node:path';
 // Usage: bun run build && node tests/chrome-footer-states.mjs
 // Env: CHROME (chromium binary), OUT (evidence dir, default tmpdir),
 //      ROUTE (consultation|contact, default consultation),
-//      BACKDROP (backdrop selector, default .<ROUTE>-backdrop).
+//      BACKDROP (backdrop selector, default .photo-backdrop-layer).
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const CHROME = process.env.CHROME || '/usr/bin/chromium';
 const OUT = process.env.OUT || join(tmpdir(), 'consultation-footer-check');
 const ROUTE = process.env.ROUTE || 'consultation';
-const BACKDROP = process.env.BACKDROP || `.${ROUTE}-backdrop`;
+const BACKDROP = process.env.BACKDROP || '.photo-backdrop-layer';
 mkdirSync(`${OUT}/shots`, { recursive: true });
 const PORT = Number(process.env.CDP_PORT || 9337);
 const SRV = Number(process.env.PORT || 4399);

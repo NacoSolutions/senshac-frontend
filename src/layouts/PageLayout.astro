@@ -7,6 +7,7 @@ import { getFontAssets, getFontFaceCss } from '../utils/font-assets.mjs';
 import Cursor from '../components/Cursor.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PhotoBackdrop from '../components/PhotoBackdrop.astro';
 import RevealLifecycle from '../components/RevealLifecycle.astro';
 import { localeFromPath, localizedUrl, locales } from '../lib/locales.js';
 
@@ -32,6 +33,7 @@ const isNotFound = Boolean(page.isNotFound) || /(?:^|\/)404(?:\.html)?$/.test(pa
 const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(pathname);
 const hasRevealLifecycle = /\/(?:contact|consultation|privacy-policy|legal-notice)\/$/.test(pathname);
 const photoBackdrop = isHomePage || isNotFound || isLegalPage || route === 'contact' || route === 'consultation';
+const hasPhotoLayer = route === 'contact' || route === 'consultation';
 const bodyClasses = {
   'homepage-backdrop': isHomePage,
   'not-found-backdrop': isNotFound,
@@ -74,7 +76,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   {page.structuredData && <script type="application/ld+json" set:html={JSON.stringify(page.structuredData)} />}
 </head>
 <body class:list={bodyClasses}>
-  <slot name="backdrop" />
+  <slot name="backdrop">{hasPhotoLayer && <PhotoBackdrop />}</slot>
   {isHomePage ? (
     <div class="page">
       <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
