@@ -41,6 +41,7 @@ const bodyClasses = {
 const canonical = localizedUrl(lang, Astro.url.pathname);
 const metadata = page.metadata
   .filter((entry) => !(entry.tag === 'link' && ['canonical', 'alternate'].includes(entry.attributes?.rel ?? '')))
+  .filter((entry) => !(isNotFound && entry.tag === 'meta' && (entry.attributes?.name === 'robots' || entry.attributes?.property === 'og:url')))
   .map((entry) => entry.tag === 'meta' && entry.attributes?.property === 'og:url'
     ? { ...entry, attributes: { ...entry.attributes, content: canonical } }
     : entry);
@@ -61,9 +62,10 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
     : entry.tag === 'meta'
       ? <meta {...entry.attributes} />
       : <link {...entry.attributes} />)}
-  <link rel="canonical" href={canonical} />
-  {locales.map((locale) => <link rel="alternate" hreflang={locale} href={localizedUrl(locale, Astro.url.pathname)} />)}
-  <link rel="alternate" hreflang="x-default" href={localizedUrl('es', Astro.url.pathname)} />
+  {isNotFound && <meta name="robots" content="noindex" />}
+  {!isNotFound && <link rel="canonical" href={canonical} />}
+  {!isNotFound && locales.map((locale) => <link rel="alternate" hreflang={locale} href={localizedUrl(locale, Astro.url.pathname)} />)}
+  {!isNotFound && <link rel="alternate" hreflang="x-default" href={localizedUrl('es', Astro.url.pathname)} />}
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
   {!existingLinks.includes('https://media.senshac.com') && <link rel="preconnect" href="https://media.senshac.com" crossorigin="anonymous" />}
   {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
@@ -75,13 +77,13 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
   <slot name="backdrop" />
   {isHomePage ? (
     <div class="page">
-      <slot name="header"><Header lang={lang} notFound={isNotFound} /></slot>
+      <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
       <slot />
       <slot name="footer"><Footer lang={lang} photoBackdrop={photoBackdrop} /></slot>
     </div>
   ) : (
     <>
-      <slot name="header"><Header lang={lang} notFound={isNotFound} /></slot>
+      <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
       <slot />
       <slot name="footer"><Footer lang={lang} photoBackdrop={photoBackdrop} /></slot>
     </>
