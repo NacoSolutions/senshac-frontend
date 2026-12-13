@@ -1,7 +1,5 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import pages from '../data/native-pages.json';
 import headExtras from '../data/home-head.html?raw';
 const { lang = 'es' } = Astro.props;
@@ -14,17 +12,13 @@ const copy = {
 }[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
 ---
 <PageLayout page={page}>
-  <div slot="footer" class="page">
-    <Header lang={lang} />
-    <div class="bg" aria-hidden="true"></div>
-    <main class="shell">
+  <div class="bg" aria-hidden="true"></div>
+  <main class="shell">
       <div class="content">
         <p class="eyebrow">{copy.eyebrow}</p>
         <h1 class="home-title">{copy.headline}</h1>
       </div>
-    </main>
-    <Footer lang={lang} />
-  </div>
+  </main>
   <style>
     .home-title { font-size: clamp(2.1rem, 3.7778vw, 3.4rem); }
     @media (max-width: 767px) {
