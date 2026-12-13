@@ -1,7 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import pages from '../data/native-pages.json';
-import '../styles/home-backdrop.css';
 
 const { lang = 'es' } = Astro.props;
 const copy = {
@@ -47,6 +46,7 @@ const localizedPage = {
   }
 
   :global(body.not-found-backdrop) {
+    background-color: #0d0d0d;
     background-image:
       linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%),
       url("https://media.senshac.com/images/redesign/photos/img-9212/1280.webp?v=2026-07-23-slot-ladder-q45");
@@ -54,6 +54,8 @@ const localizedPage = {
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
   }
 
   .not-found-content {
@@ -75,6 +77,7 @@ const localizedPage = {
     font-size: clamp(2.5rem, 7vw, 5.5rem);
     font-weight: 300;
     line-height: 1.05;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
