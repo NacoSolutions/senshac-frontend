@@ -5,10 +5,11 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "build": "bun run generate:og && bun --bun astro build && bun scripts/flatten-localized-404.mjs",
+    "build": "bun run publish:og && bun --bun astro build && bun scripts/flatten-localized-404.mjs",
     "dev": "astro dev",
     "preview": "astro preview",
-    "generate:og": "bun scripts/generate-og.mjs"
+    "publish:og": "bun scripts/publish-og.mjs",
+    "og:regenerate": "bun scripts/generate-og.mjs"
   },
   "dependencies": {
     "@unocss/astro": "^66.5.10",
@@ -19,6 +20,7 @@
     "unocss": "^66.5.10"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2"
+    "@resvg/resvg-js": "^2.6.2",
+    "fontkitten": "^1.0.3"
   }
 }
