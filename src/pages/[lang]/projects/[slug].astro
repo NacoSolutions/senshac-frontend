@@ -1,6 +1,6 @@
 ---
 import PageLayout from '../../../layouts/PageLayout.astro';
-import R2Picture from '../../../components/R2Picture.astro';
+import PhotoBackdrop from '../../../components/PhotoBackdrop.astro';
 import ProjectInfoModal from '../../../components/ProjectInfoModal.astro';
 import { mediaVersion, pageFor, projectList, projectPaths } from '../../../lib/project-pages.mjs';
 
@@ -12,17 +12,17 @@ const details = project.details[lang];
 const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project.title, description: project.description[lang] });
 ---
 <PageLayout page={page}>
+  <!-- The project photo is the shared fixed page backdrop, so it also sits under the transparent footer at rest.
+       Scrim is the former hero scrim, so the hero reads exactly as before. -->
+  <PhotoBackdrop
+    slot="backdrop"
+    image={project.mediaId}
+    width={project.width}
+    height={project.height}
+    version={mediaVersion}
+    scrim="linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%), linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%)"
+  />
   <main id="main" class="project-hero">
-    <R2Picture
-      id={project.mediaId}
-      alt={project.alt[lang]}
-      mediaSlot="full"
-      version={mediaVersion}
-      width={project.width}
-      height={project.height}
-      eager
-    />
-    <div class="project-hero__scrim" aria-hidden="true"></div>
     <div class="project-hero__bar" data-hero-bar>
       <h1 class="project-hero__title">{project.title}</h1>
       <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
@@ -43,34 +43,11 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
   }
 </script>
 <style>
-  :global(body:has(.project-hero)) { background-color: #0d0d0d; }
-
   .project-hero {
     position: relative;
     height: 100svh;
     min-height: 24rem;
     overflow: hidden;
-    background-color: #0d0d0d;
-  }
-
-  .project-hero :global(picture),
-  .project-hero :global(img) {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Keeps the overlaid header legible on bright photography. */
-  .project-hero__scrim {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%),
-      linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%);
   }
 
   /* In normal flow under the shared header: title and trigger scroll away together, whatever the header does.
