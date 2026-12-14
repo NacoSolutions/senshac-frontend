@@ -1,0 +1,26 @@
+---
+// One story image: fixed intrinsic ratio so panels can size from the track height before the file loads.
+import R2Picture from '../R2Picture.astro';
+
+interface Props {
+  image: { mediaId: string; width: number; height: number; alt: Record<string, string> };
+  lang: string;
+  version?: string;
+  fit?: 'cover' | 'contain';
+  class?: string;
+}
+
+const { image, lang, version, fit = 'cover', class: className } = Astro.props;
+---
+<div class:list={['story-frame', `story-frame--${fit}`, className]} style={`--ratio: ${image.width} / ${image.height}; --rn: ${(image.width / image.height).toFixed(4)}`}>
+  <R2Picture
+    id={image.mediaId}
+    alt={image.alt[lang]}
+    width={image.width}
+    height={image.height}
+    version={version}
+    mediaSlot="full"
+    sizes="(min-width: 768px) 70vw, 90vw"
+    class="story-image"
+  />
+</div>
