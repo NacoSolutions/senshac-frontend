@@ -3,7 +3,7 @@
 <main id="main" class="legal-page">
   <section class="legal-page__section">
     <div class="legal-page__shell">
-      <article class="legal-page__card [&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:text-[rgba(18,18,18,0.85)] [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
+      <article class="legal-page__card [&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
         <div class="legal-page__text">
           <slot />
         </div>
@@ -15,7 +15,7 @@
 <style>
   .legal-page {
     min-height: 100vh;
-    color: #111827;
+    color: var(--frost-legal-fg);
   }
 
   .legal-page__section {
@@ -30,12 +30,12 @@
   .legal-page__card {
     font-size: var(--type-legal-body);
     padding: clamp(1.25rem, 4vw, 3.5rem);
-    border: 1px solid rgb(255 255 255 / 62%);
+    border: 1px solid var(--frost-legal-border);
     border-radius: 1.75rem;
-    background: rgb(255 255 255 / 93%);
+    background: var(--frost-bg-legal);
     width: 100%;
-    color: #111827;
-    box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 16%);
+    color: var(--frost-legal-fg);
+    box-shadow: var(--frost-legal-shadow);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
   }
@@ -48,7 +48,7 @@
   .legal-page__card :global(h1) { margin-bottom: 2rem; font-size: 2.25rem; line-height: 2.5rem; }
   .legal-page__card :global(h2) { margin-top: 3rem; margin-bottom: 1rem; font-size: 1.5rem; line-height: 2rem; }
   .legal-page__card :global(h3) { margin-top: 2rem; margin-bottom: 1rem; font-size: 1.125rem; line-height: 1.75rem; }
-  .legal-page__card :global(p) { margin-bottom: 1rem; color: rgb(18 18 18 / 85%); line-height: 1.625; }
+  .legal-page__card :global(p) { margin-bottom: 1rem; color: var(--frost-legal-text); line-height: 1.625; }
   .legal-page__card :global(ul) { margin-bottom: 1rem; padding-left: 1.5rem; }
   .legal-page__card :global(li) { margin-bottom: .25rem; }
   .legal-page__card :global(a) { text-decoration: none; }
