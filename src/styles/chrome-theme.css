@@ -14,6 +14,13 @@
   --chrome-menu-foreground: rgb(31 41 55);
   --chrome-menu-muted-foreground: rgb(31 41 55 / 72%);
   --chrome-menu-hover: rgb(31 41 55 / 8%);
+  /* Frosted cards (project info panel and toggle): near-white with dark text; dark theme flips both. */
+  --frost-bg: rgb(255 255 255 / 90%);
+  --frost-bg-hover: rgb(255 255 255 / 100%);
+  --frost-fg: #000;
+  --frost-divider: rgb(0 0 0 / 15%);
+  --frost-shadow: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
+  --frost-blur: blur(6px);
 }
 
 :root[data-chrome-theme='dark'] {
@@ -26,4 +33,9 @@
   --chrome-menu-foreground: #fff;
   --chrome-menu-muted-foreground: rgb(255 255 255 / 72%);
   --chrome-menu-hover: rgb(255 255 255 / 12%);
+  --frost-bg: rgb(13 13 13 / 85%);
+  --frost-bg-hover: rgb(13 13 13 / 100%);
+  --frost-fg: #fff;
+  --frost-divider: rgb(255 255 255 / 20%);
+  --frost-shadow: 0 1px 3px 0 rgb(0 0 0 / 40%), 0 1px 2px -1px rgb(0 0 0 / 40%);
 }
