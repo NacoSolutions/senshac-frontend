@@ -7,9 +7,9 @@ const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = isHome ? 'home' : segments.at(-1);
 const headerPosition = route === 'home' ? chrome.header.position.home : chrome.header.position.default;
 const labels = {
-  es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma' },
-  ca: { consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma' },
-  en: { consultation: 'Consultation', contact: 'Contact', select: 'Select language' },
+  es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto', light: 'Claro', dark: 'Oscuro' },
+  ca: { consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto', light: 'Clar', dark: 'Fosc' },
+  en: { consultation: 'Consultation', contact: 'Contact', select: 'Select language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark' },
 };
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.pathname);
@@ -21,80 +21,24 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     <a id="nav-consultation" href={`/${lang}/consultation/`} data-i18n="navConsultation" aria-current={route === 'consultation' ? 'page' : undefined}><span>{copy.consultation}</span></a>
     <a id="nav-contact" href={`/${lang}/contact/`} data-i18n="navContact" aria-current={route === 'contact' ? 'page' : undefined}><span>{copy.contact}</span></a>
   </nav>
-  <div class="lang-dropdown">
-    <button type="button" class="lang-trigger" id="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label={`${copy.select}, current: ${lang.toUpperCase()}`}>
+  <div class="lang-dropdown" x-data="chromeMenu" @click.outside="close()" @keydown.escape.window="close(true)" @focusout="onFocusOut()">
+    <button type="button" class="lang-trigger" id="lang-trigger" x-ref="trigger" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" aria-controls="lang-menu" aria-label={`${copy.select}, current: ${lang.toUpperCase()}`} @click="toggle()" @keydown.arrow-down.prevent="openAt(0)" @keydown.arrow-up.prevent="openAt(-1)">
       <span id="lang-current">{lang.toUpperCase()}</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7" /></svg>
     </button>
-    <div class="lang-menu lang-menu--dark" id="lang-menu" role="menu" aria-label={copy.select} hidden>
+    <div class="lang-menu lang-menu--dark" id="lang-menu" role="menu" aria-label={copy.select} x-ref="menu" hidden :hidden="hidden" :inert="!open" :aria-hidden="open ? null : 'true'" :class="{ 'is-open': visible }" @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.home.prevent="items[0]?.focus()" @keydown.end.prevent="items.at(-1)?.focus()">
       {(['es', 'ca', 'en']).map((locale) => <a href={urlFor(locale)} role="menuitem" aria-current={lang === locale ? 'true' : undefined} class="lang-menu__item">{locale.toUpperCase()}</a>)}
+      <div class="lang-menu__group" role="group" aria-label={copy.theme}>
+        <button type="button" role="menuitemradio" class="lang-menu__item lang-menu__item--button" x-bind:aria-checked="$store.theme.pref === 'system' ? 'true' : 'false'" x-on:click="$store.theme.set('system')">{copy.auto}</button>
+        <button type="button" role="menuitemradio" class="lang-menu__item lang-menu__item--button" x-bind:aria-checked="$store.theme.pref === 'light' ? 'true' : 'false'" x-on:click="$store.theme.set('light')">{copy.light}</button>
+        <button type="button" role="menuitemradio" class="lang-menu__item lang-menu__item--button" x-bind:aria-checked="$store.theme.pref === 'dark' ? 'true' : 'false'" x-on:click="$store.theme.set('dark')">{copy.dark}</button>
+      </div>
     </div>
   </div>
 </header>
 </div>
 <script>
-  const dropdown = document.querySelector('.lang-dropdown');
-  const trigger = dropdown?.querySelector('.lang-trigger');
-  const menu = dropdown?.querySelector('.lang-menu');
-  const items = menu ? [...menu.querySelectorAll('.lang-menu__item')] : [];
-
-  if (dropdown && trigger && menu && trigger.dataset.bound !== 'true') {
-    trigger.dataset.bound = 'true';
-    let closeTimer;
-    let openFrame;
-    const setOpen = (open, restoreFocus = false) => {
-      clearTimeout(closeTimer);
-      cancelAnimationFrame(openFrame);
-      trigger.setAttribute('aria-expanded', String(open));
-      if (open) {
-        menu.hidden = false;
-        menu.inert = false;
-        menu.removeAttribute('aria-hidden');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reducedMotion) menu.classList.add('is-open');
-        else {
-          void menu.offsetHeight;
-          openFrame = requestAnimationFrame(() => menu.classList.add('is-open'));
-        }
-      } else {
-        menu.inert = true;
-        menu.setAttribute('aria-hidden', 'true');
-        menu.classList.remove('is-open');
-        const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200;
-        closeTimer = window.setTimeout(() => { menu.hidden = true; }, delay);
-      }
-      if (restoreFocus) trigger.focus();
-    };
-    const focusItem = (index) => {
-      setOpen(true);
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) items[index]?.focus();
-      else requestAnimationFrame(() => items[index]?.focus());
-    };
-
-    trigger.addEventListener('click', () => setOpen(menu.hidden));
-    trigger.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowDown') { event.preventDefault(); focusItem(0); }
-      if (event.key === 'ArrowUp') { event.preventDefault(); focusItem(items.length - 1); }
-    });
-    menu.addEventListener('keydown', (event) => {
-      const currentIndex = items.indexOf(document.activeElement);
-      if (event.key === 'ArrowDown') { event.preventDefault(); items[(currentIndex + 1) % items.length]?.focus(); }
-      if (event.key === 'ArrowUp') { event.preventDefault(); items[(currentIndex - 1 + items.length) % items.length]?.focus(); }
-      if (event.key === 'Home') { event.preventDefault(); items[0]?.focus(); }
-      if (event.key === 'End') { event.preventDefault(); items.at(-1)?.focus(); }
-    });
-    document.addEventListener('click', (event) => {
-      if (!dropdown.contains(event.target)) setOpen(false);
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !menu.hidden) setOpen(false, true);
-    });
-    dropdown.addEventListener('focusout', () => {
-      requestAnimationFrame(() => {
-        if (!dropdown.contains(document.activeElement)) setOpen(false);
-      });
-    });
-  }
+  import '../scripts/chrome-menu.js';
 </script>
 <style>
   .site-header-surface {
@@ -319,6 +263,35 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
 
   .site-header--light .lang-menu__item[aria-current="true"] { color: #111827; }
   .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
+
+  /* Theme options: buttons styled as menu items; group divider separates them from languages. */
+  .lang-menu__item {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lang-menu__item--button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .lang-menu__group {
+    margin-top: 0.2rem;
+    padding-top: 0.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .site-header--light .lang-menu__group { border-top-color: rgba(31, 41, 55, 0.16); }
+  .site-header.is-scrolled .lang-menu__group { border-top-color: var(--chrome-menu-border); }
+
+  .lang-menu__item--button[aria-checked="true"] { color: #fff; }
+  .site-header--light .lang-menu__item--button[aria-checked="true"] { color: #111827; }
+  .site-header.is-scrolled .lang-menu__item--button[aria-checked="true"] { color: var(--chrome-menu-foreground); }
 
   @media (max-width: 900px) {
     .site-header { width: var(--page-shell-width); }
