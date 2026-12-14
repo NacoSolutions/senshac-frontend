@@ -1,0 +1,74 @@
+---
+import R2Picture from './R2Picture.astro';
+
+interface Props {
+  image?: string;
+  width?: number;
+  height?: number;
+  scrim?: string;
+  position?: string;
+  mobilePosition?: string;
+}
+
+const {
+  image = 'reference-intake/contact/background',
+  width = 1280,
+  height = 960,
+  scrim = 'rgba(0, 0, 0, 0.49)',
+  position = 'center',
+  mobilePosition = position,
+} = Astro.props;
+---
+<div
+  class="photo-backdrop-layer"
+  style={`--photo-backdrop-scrim: ${scrim}; --photo-backdrop-position: ${position}; --photo-backdrop-position-mobile: ${mobilePosition};`}
+  aria-hidden="true"
+>
+  <R2Picture
+    id={image}
+    alt=""
+    mediaSlot="full"
+    width={width}
+    height={height}
+    eager
+  />
+  <div class="photo-backdrop-layer__scrim"></div>
+</div>
+
+<style is:global>
+  body:has(.photo-backdrop-layer) {
+    background-color: #0d0d0d;
+  }
+
+  .photo-backdrop-layer {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #0d0d0d;
+  }
+
+  .photo-backdrop-layer picture,
+  .photo-backdrop-layer img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--photo-backdrop-position, center);
+  }
+
+  @media (max-width: 640px) {
+    .photo-backdrop-layer img {
+      object-position: var(--photo-backdrop-position-mobile, center);
+    }
+  }
+
+  .photo-backdrop-layer__scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--photo-backdrop-scrim);
+  }
+</style>

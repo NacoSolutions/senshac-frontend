@@ -1,0 +1,130 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import NativeLegalPage from '../../../components/NativeLegalPage.astro';
+import pages from '../../../data/native-pages.json';
+const current = pages.find((entry) => entry.route === Astro.url.pathname);
+const page = current;
+---
+<PageLayout page={page}>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
+  Skip to content
+  </a>
+  <NativeLegalPage>
+    <h2 id="avís-legal">Avís Legal</h2>
+    <h3 id="titular-del-lloc-web">Titular del Lloc Web</h3>
+    <p><strong>Sens*Hac</strong>
+    Estudi de Disseny d’Interiors</p>
+    <p><strong>Contacte</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+    <strong>Ubicació</strong>: Barcelona, Espanya</p>
+    <h3 id="objecte">Objecte</h3>
+    <p>Aquest lloc web proporciona informació sobre els serveis de disseny d’interiors oferts per Sens*Hac, incloent projectes del portfolio, descripcions de serveis i informació de contacte.</p>
+    <h3 id="propietat-intellectual">Propietat Intel·lectual</h3>
+    <p>Tot el contingut d’aquest lloc web, incloent però no limitat a:</p>
+    <ul>
+      <li>Textos, gràfics, logotips i imatges</li>
+      <li>Elements de disseny i maquetació</li>
+      <li>Fotografies i renderitzats</li>
+      <li>Elements de marca i marques registrades</li>
+    </ul>
+    <p>és propietat de Sens*Hac o els seus llicenciadors i està protegit per les lleis de propietat intel·lectual. L’ús, reproducció o distribució no autoritzats estan prohibits.</p>
+    <h3 id="imatges-de-projectes">Imatges de Projectes</h3>
+    <p>Les fotografies i renderitzats de projectes mostrats en aquest lloc web poden incloure:</p>
+    <ul>
+      <li>Treball original de Sens*Hac</li>
+      <li>Treball col·laboratiu amb socis acreditats</li>
+      <li>Renders de tercers (acreditats quan correspongui)</li>
+    </ul>
+    <p>L’ús d’aquestes imatges sense permís escrit està prohibit.</p>
+    <h3 id="descàrrec-de-responsabilitat">Descàrrec de Responsabilitat</h3>
+    <p>La informació en aquest lloc web es proporciona únicament amb finalitats informatives generals. Encara que ens esforcem per mantenir el contingut precís i actualitzat:</p>
+    <ul>
+      <li>No garantim la integritat, fiabilitat o exactitud</li>
+      <li>Qualsevol confiança en aquesta informació és sota el teu propi risc</li>
+      <li>Els resultats dels projectes poden variar segons les circumstàncies específiques</li>
+    </ul>
+    <h3 id="enllaços-externs">Enllaços Externs</h3>
+    <p>Aquest lloc web pot contenir enllaços a llocs web de tercers. No som responsables de:</p>
+    <ul>
+      <li>El contingut de llocs web externs</li>
+      <li>Les pràctiques de privacitat de llocs externs</li>
+      <li>L’exactitud de la informació de tercers</li>
+    </ul>
+    <h3 id="limitació-de-responsabilitat">Limitació de Responsabilitat</h3>
+    <p>En la màxima mesura permesa per la llei, Sens*Hac no serà responsable de:</p>
+    <ul>
+      <li>Danys directes, indirectes o conseqüents</li>
+      <li>Pèrdua de dades o interrupció del negoci</li>
+      <li>Danys derivats de l’ús del lloc web o la impossibilitat d’usar-lo</li>
+    </ul>
+    <h3 id="llei-aplicable">Llei Aplicable</h3>
+    <p>Aquests termes es regeixen per les lleis d’Espanya. Qualsevol disputa estarà subjecta a la jurisdicció exclusiva dels tribunals de Barcelona.</p>
+    <h3 id="canvis-en-aquest-avís">Canvis en Aquest Avís</h3>
+    <p>Ens reservem el dret de modificar aquest avís legal en qualsevol moment. Els canvis entren en vigor després de la seva publicació en aquest lloc web.</p>
+    <h3 id="contacte">Contacte</h3>
+    <p>Per a consultes legals:</p>
+    <p><strong>Email</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+    <strong>Ubicació</strong>: Barcelona, Espanya</p>
+  </NativeLegalPage>
+  <div id="cursor-circle" aria-hidden="true"></div>
+  <script is:inline>
+    (() => {
+      const INTERACTIVE_SELECTOR =
+        'a, button, input, select, textarea, summary, [role="button"]';
+      const INACTIVITY_MS = 2200;
+
+      const cleanupKey = "__senshacCursorCleanup";
+
+      const initCursor = () => {
+        if (typeof window[cleanupKey] === "function") {
+          window[cleanupKey]();
+          window[cleanupKey] = undefined;
+        }
+
+        const cursor = document.getElementById("cursor-circle");
+        if (!cursor || !window.matchMedia("(hover: hover)").matches) return;
+
+        let isHovering = false;
+        let hideTimer;
+
+        const onMouseMove = (event) => {
+          cursor.style.left = `${event.clientX}px`;
+          cursor.style.top = `${event.clientY}px`;
+          cursor.style.opacity = "1";
+
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            cursor.style.opacity = "0";
+          }, INACTIVITY_MS);
+
+          const target = event.target instanceof Element ? event.target : null;
+          const interactive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+          if (interactive !== isHovering) {
+            isHovering = interactive;
+            cursor.style.transform = `translate(-50%, -50%) scale(${isHovering ? 1.5 : 1})`;
+          }
+        };
+
+        const onMouseLeave = () => {
+          clearTimeout(hideTimer);
+          cursor.style.opacity = "0";
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+
+        window[cleanupKey] = () => {
+          clearTimeout(hideTimer);
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+        };
+      };
+
+      initCursor();
+      if (!window.__senshacCursorPageLoadBound) {
+        window.__senshacCursorPageLoadBound = true;
+        document.addEventListener("astro:page-load", initCursor);
+      }
+    })();
+  </script>
+
+</PageLayout>

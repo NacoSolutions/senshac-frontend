@@ -1,0 +1,223 @@
+---
+import consultationPages from '../data/consultation-pages.json';
+
+interface Props {
+  lang: 'es' | 'ca' | 'en';
+}
+
+import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
+const { lang } = Astro.props;
+const inquiry = inquiryFormConfig(lang, import.meta.env);
+const text = consultationPages[lang] ?? consultationPages.es;
+---
+<main id="main" class="min-h-screen">
+  <section class="consultation-page relative w-full min-h-screen overflow-clip pt-28 pb-20 md:py-32">
+    <div class="relative z-10 editorial-shell-wide">
+      <div class="editorial-grid-12 items-start">
+        <aside class="editorial-rail-left text-white space-y-8 md:sticky md:top-28">
+          <div class="consultation-intro">
+            <h1 class="consultation-intro__title m-0 font-sans font-semibold uppercase text-white text-[length:var(--type-form-page-title)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
+            <div class="consultation-intro__offer">
+              <p class="m-0 text-base font-medium text-white/90">{text.descriptor}</p>
+              <p class="m-0 font-sans font-semibold text-white text-[clamp(1.5rem,2vw,2rem)] leading-tight">{text.price}</p>
+            </div>
+            <p class="consultation-intro__summary m-0 text-base leading-relaxed text-white/85">{text.summary}</p>
+          </div>
+          <section class="consultation-guarantee border-t border-white/25 pt-6">
+            <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-white/75">{text.guaranteeTitle}</h2>
+            <p class="consultation-guarantee__copy m-0 text-sm leading-relaxed text-white/85">{text.guarantee}</p>
+          </section>
+        </aside>
+
+        <div class="editorial-rail-main space-y-6">
+          <section class="rounded-[2rem] bg-white/90 backdrop-blur-md p-4 sm:p-6 text-black shadow-sm space-y-4" aria-labelledby="consultation-calendar-heading">
+            <h2 id="consultation-calendar-heading" class="m-0 px-2 pt-1 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-neutral-600">{text.calendarTitle}</h2>
+            <div class="overflow-hidden rounded-[1.25rem] border border-black/10 bg-white">
+              <iframe src={text.calendarUrl} title={text.calendarLabel} loading="lazy" class="min-h-[680px] w-full border-0"></iframe>
+            </div>
+          </section>
+
+          <section class="rounded-[2rem] bg-white/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 text-black shadow-sm space-y-8">
+            <div class="space-y-4">
+              <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-neutral-600">{text.includesTitle}</h2>
+              <ul class="m-0 list-none p-0 space-y-4">
+                {text.includes.map(([heading, description]) => (
+                  <li class="text-sm md:text-base leading-relaxed text-neutral-800">
+                    <strong class="block font-semibold text-black">{heading}</strong>
+                    <span>{description}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="border-t border-black/15 pt-6 space-y-4">
+              <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-neutral-600">{text.needsTitle}</h2>
+              <ul class="m-0 list-none p-0 space-y-4">
+                {text.needs.map(([heading, description]) => (
+                  <li class="text-sm md:text-base leading-relaxed text-neutral-800">
+                    <strong class="block font-semibold text-black">{heading}</strong>
+                    <span>{description}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section class="rounded-[2rem] bg-white/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 text-black shadow-sm space-y-6" aria-labelledby="consultation-form-heading">
+            <h2 id="consultation-form-heading" class="m-0 text-2xl font-semibold leading-tight">{text.formTitle}</h2>
+            <div id="consultation-success" class="border border-green-300 bg-green-50/80 p-6 text-green-900" role="status" hidden>
+              <p class="m-0 text-lg font-medium">{text.success}</p>
+            </div>
+            <p id="consultation-error" class="m-0 border border-red-300 bg-red-50/80 p-4 text-sm text-red-900" role="alert" hidden></p>
+            <form
+              id="consultation-form"
+              class="consultation-form space-y-5"
+              action={inquiry.action}
+              data-fallback-action={inquiry.fallbackAction}
+              data-fallback-sitekey={inquiry.fallbackSitekey}
+              data-override-host={inquiry.overrideHost}
+              method="POST"
+              enctype="multipart/form-data"
+              data-error-messages={JSON.stringify(text.errors)}
+            >
+              <input type="hidden" name="mode" value="consultation" />
+              <div class="cf-turnstile" data-sitekey={inquiry.sitekey} data-size="invisible"></div>
+              <input type="hidden" name="cf-turnstile-response" id="consultation-turnstile-response" />
+              <label class="consultation-form__field text-sm font-medium">
+                <span>{text.nameLabel}</span>
+                <input type="text" name="name" required maxlength="200" autocomplete="name" placeholder={text.namePlaceholder} class="consultation-form__control w-full" />
+              </label>
+              <label class="consultation-form__field text-sm font-medium">
+                <span>{text.companyLabel}</span>
+                <input type="text" name="company" maxlength="200" autocomplete="organization" placeholder={text.companyPlaceholder} class="consultation-form__control w-full" />
+              </label>
+              <label class="consultation-form__field text-sm font-medium">
+                <span>{text.emailLabel}</span>
+                <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder={text.emailPlaceholder} class="consultation-form__control w-full" />
+              </label>
+              <label class="consultation-form__field text-sm font-medium">
+                <span>{text.phoneLabel}</span>
+                <input type="tel" name="phone" maxlength="80" autocomplete="tel" placeholder={text.phonePlaceholder} class="consultation-form__control w-full" />
+              </label>
+              <label class="consultation-form__field consultation-form__field--top text-sm font-medium">
+                <span>{text.messageLabel}</span>
+                <textarea name="message" required maxlength="4000" rows="5" placeholder={text.messagePlaceholder} class="consultation-form__control w-full"></textarea>
+              </label>
+              <div class="space-y-2 pt-1">
+                <label for="consultation-files" class="flex cursor-pointer flex-col items-center justify-center rounded-[0.25rem] border border-[#777] px-6 py-4 text-center transition-colors hover:border-black hover:bg-white/40">
+                  <span class="text-xs font-semibold tracking-[0.1em] uppercase text-black">{text.attachTitle}</span>
+                  <span class="mt-1 text-xs text-gray-700">{text.attachDescription}</span>
+                  <input id="consultation-files" type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="sr-only" />
+                </label>
+                <p id="consultation-file-list" class="m-0 text-xs text-gray-700" aria-live="polite" hidden></p>
+              </div>
+              <label class="flex items-start gap-3 text-sm text-gray-700">
+                <input type="checkbox" name="privacy" value="accepted" required class="mt-1 h-4 w-4 shrink-0" />
+                <span>{text.privacyLead}{' '}<a href={text.privacyHref} class="no-underline hover:text-black">{text.privacy}</a></span>
+              </label>
+              <div class="pt-2">
+                <button type="submit" class="bg-black px-8 py-4 text-sm tracking-wider text-white hover:bg-gray-800 transition-colors cursor-pointer">{text.submit}</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  import { initTurnstileForm } from '../scripts/turnstile-form.js';
+
+  const form = document.getElementById('consultation-form');
+  const fileInput = document.getElementById('consultation-files');
+  const fileList = document.getElementById('consultation-file-list');
+
+  initTurnstileForm(form, {
+    success: document.getElementById('consultation-success'),
+    error: document.getElementById('consultation-error'),
+  });
+
+  if (fileInput && fileList && fileInput.dataset.fileListBound !== 'true') {
+    fileInput.dataset.fileListBound = 'true';
+    fileInput.addEventListener('change', () => {
+      const names = Array.from(fileInput.files || []).map((file) => file.name);
+      fileList.textContent = names.join(' · ');
+      fileList.hidden = names.length === 0;
+    });
+  }
+</script>
+
+<style>
+  /* Intro rhythm: title | offer (descriptor + price) | summary are separate groups.
+     Offer lines stay tight to each other; guarantee copy hugs its heading. */
+  .consultation-intro {
+    --intro-title-gap: 1rem;
+    --intro-offer-gap: 0.5rem;
+    --intro-summary-gap: 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .consultation-intro__offer {
+    display: grid;
+    row-gap: var(--intro-offer-gap);
+    margin-top: var(--intro-title-gap);
+  }
+
+  .consultation-intro > .consultation-intro__summary {
+    margin-top: var(--intro-summary-gap);
+  }
+
+  .consultation-guarantee > .consultation-guarantee__copy {
+    margin-top: 0.5rem;
+  }
+
+  .consultation-form .consultation-form__field {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.3fr);
+    align-items: center;
+    gap: var(--form-field-gap);
+  }
+
+  .consultation-form .consultation-form__field--top { align-items: start; }
+
+  .consultation-form .consultation-form__control {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0.5rem 0;
+    color: inherit;
+    font: inherit;
+    font-size: var(--type-form-control-size);
+    line-height: var(--type-leading-relaxed);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #555;
+    border-radius: 0;
+  }
+
+  .consultation-form textarea.consultation-form__control {
+    min-height: 8rem;
+    resize: vertical;
+  }
+
+  .consultation-form .consultation-form__control:focus {
+    border-bottom-color: #000;
+    outline: none;
+  }
+
+  .consultation-form .consultation-form__control:focus-visible {
+    border-bottom-color: #000;
+    outline: 2px solid;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 767px) {
+    .consultation-form .consultation-form__field {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.5rem;
+    }
+  }
+</style>

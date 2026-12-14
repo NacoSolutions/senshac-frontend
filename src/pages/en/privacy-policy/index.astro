@@ -1,0 +1,158 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import NativeLegalPage from '../../../components/NativeLegalPage.astro';
+import pages from '../../../data/native-pages.json';
+const current = pages.find((entry) => entry.route === Astro.url.pathname);
+const page = current;
+---
+<PageLayout page={page}>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
+  Skip to content
+  </a>
+  <NativeLegalPage>
+    <h2 id="privacy-policy">Privacy Policy</h2>
+    <h3 id="1-data-controller">1. Data Controller</h3>
+    <p><strong>Sens*Hac</strong>
+    Contact: <a href="mailto:ester@senshac.com">ester@senshac.com</a></p>
+    <h3 id="2-information-we-collect">2. Information We Collect</h3>
+    <p>We collect information you provide directly to us, such as:</p>
+    <ul>
+      <li><strong>Contact Information</strong>: Name, email address, phone number when you contact us through our forms.</li>
+      <li><strong>Project Information</strong>: Details about your project requirements and preferences.</li>
+      <li><strong>Communication Data</strong>: Records of correspondence when you contact us.</li>
+    </ul>
+    <h3 id="3-how-we-use-your-information">3. How We Use Your Information</h3>
+    <p>We use the information we collect to:</p>
+    <ul>
+      <li>Respond to your inquiries and provide customer service</li>
+      <li>Communicate with you about projects and services</li>
+      <li>Send you updates and marketing communications (with your consent)</li>
+      <li>Improve our website and services</li>
+    </ul>
+    <h3 id="4-legal-basis-for-processing">4. Legal Basis for Processing</h3>
+    <p>We process your personal data based on:</p>
+    <ul>
+      <li><strong>Consent</strong>: When you voluntarily provide your data through our contact forms</li>
+      <li><strong>Legitimate Interest</strong>: To respond to inquiries and improve our services</li>
+      <li><strong>Contractual Necessity</strong>: When processing is necessary for project execution</li>
+    </ul>
+    <h3 id="5-data-sharing">5. Data Sharing</h3>
+    <p>We do not sell your personal information. We may share your data with:</p>
+    <ul>
+      <li>Service providers who assist in our operations</li>
+      <li>Professional advisors (lawyers, accountants)</li>
+      <li>Authorities when required by law</li>
+    </ul>
+    <h3 id="6-data-retention">6. Data Retention</h3>
+    <p>We retain your personal data only for as long as necessary to fulfill the purposes for which it was collected, typically:</p>
+    <ul>
+      <li>Contact form data: 2 years from last contact</li>
+      <li>Project data: 7 years after project completion (legal requirements)</li>
+    </ul>
+    <h3 id="7-your-rights">7. Your Rights</h3>
+    <p>Under GDPR, you have the right to:</p>
+    <ul>
+      <li>Access your personal data</li>
+      <li>Rectify inaccurate data</li>
+      <li>Request erasure of your data</li>
+      <li>Restrict processing</li>
+      <li>Data portability</li>
+      <li>Object to processing</li>
+      <li>Withdraw consent</li>
+    </ul>
+    <p>To exercise these rights, contact us at <a href="mailto:ester@senshac.com">ester@senshac.com</a>.</p>
+    <h3 id="8-international-transfers">8. International Transfers</h3>
+    <p>Your data is primarily processed within the European Economic Area (EEA). If transferred outside the EEA, we ensure appropriate safeguards are in place.</p>
+    <h2 id="cookie-free-website">Cookie-Free Website</h2>
+    <p>This website <strong>does not use cookies</strong>. We respect your privacy and have designed our site to function without storing information on your device.</p>
+    <h3 id="cookie-free-analytics">Cookie-Free Analytics</h3>
+    <p>We use Cloudflare Web Analytics to understand how visitors interact with our website. This tool:</p>
+    <ul>
+      <li><strong>Does not use cookies</strong> or store any data on your device</li>
+      <li><strong>Does not track users</strong> individually across sessions</li>
+      <li><strong>Does not collect personally identifiable information</strong></li>
+      <li>Only records aggregated, anonymous data about page visits</li>
+    </ul>
+    <h3 id="no-third-party-tracking">No Third-Party Tracking</h3>
+    <p>We do not integrate third-party services that set tracking cookies. There are no:</p>
+    <ul>
+      <li>Google Analytics cookies</li>
+      <li>Social media cookies</li>
+      <li>Advertising or remarketing cookies</li>
+    </ul>
+    <h3 id="browser-storage">Browser Storage</h3>
+    <p>We use browser local storage only for:</p>
+    <ul>
+      <li>Remembering your language preferences</li>
+    </ul>
+    <p>This information stays only on your device and is never sent to our servers.</p>
+    <h2 id="updates-to-this-policy">Updates to This Policy</h2>
+    <p>We may update this policy periodically. The “Last Updated” date at the top indicates the most recent revision.</p>
+    <h2 id="contact-us">Contact Us</h2>
+    <p>For questions about this privacy policy, contact:</p>
+    <p><strong>Email</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
+    <strong>Address</strong>: Barcelona, Spain</p>
+  </NativeLegalPage>
+  <div id="cursor-circle" aria-hidden="true"></div>
+  <script is:inline>
+    (() => {
+      const INTERACTIVE_SELECTOR =
+        'a, button, input, select, textarea, summary, [role="button"]';
+      const INACTIVITY_MS = 2200;
+
+      const cleanupKey = "__senshacCursorCleanup";
+
+      const initCursor = () => {
+        if (typeof window[cleanupKey] === "function") {
+          window[cleanupKey]();
+          window[cleanupKey] = undefined;
+        }
+
+        const cursor = document.getElementById("cursor-circle");
+        if (!cursor || !window.matchMedia("(hover: hover)").matches) return;
+
+        let isHovering = false;
+        let hideTimer;
+
+        const onMouseMove = (event) => {
+          cursor.style.left = `${event.clientX}px`;
+          cursor.style.top = `${event.clientY}px`;
+          cursor.style.opacity = "1";
+
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            cursor.style.opacity = "0";
+          }, INACTIVITY_MS);
+
+          const target = event.target instanceof Element ? event.target : null;
+          const interactive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+          if (interactive !== isHovering) {
+            isHovering = interactive;
+            cursor.style.transform = `translate(-50%, -50%) scale(${isHovering ? 1.5 : 1})`;
+          }
+        };
+
+        const onMouseLeave = () => {
+          clearTimeout(hideTimer);
+          cursor.style.opacity = "0";
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+
+        window[cleanupKey] = () => {
+          clearTimeout(hideTimer);
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+        };
+      };
+
+      initCursor();
+      if (!window.__senshacCursorPageLoadBound) {
+        window.__senshacCursorPageLoadBound = true;
+        document.addEventListener("astro:page-load", initCursor);
+      }
+    })();
+  </script>
+
+</PageLayout>

@@ -1,0 +1,88 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import pages from '../data/native-pages.json';
+const { lang = 'es' } = Astro.props;
+const current = pages.find((entry) => entry.route === '/');
+const page = { ...current, lang };
+const copy = {
+  es: { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' },
+  ca: { eyebrow: 'Espai, Identitat de Marca & Estratègia.', headline: 'Dissenyem espais per a marques que tenen alguna cosa a dir.' },
+  en: { eyebrow: 'Space, Brand Identity & Strategy.', headline: 'We design spaces for brands with something to say.' },
+}[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
+---
+<PageLayout page={page}>
+  <main class="home-main">
+    <div class="home-content">
+      <p class="home-eyebrow">{copy.eyebrow}</p>
+      <h1 class="home-title">{copy.headline}</h1>
+    </div>
+  </main>
+  <style>
+    :global(html:has(body.homepage-backdrop)) { min-height: 100%; }
+
+    :global(body.homepage-backdrop) {
+      min-height: 100%;
+      background-color: #0d0d0d;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :global(body.homepage-backdrop .page) {
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header + hero fill the initial viewport; the footer follows in normal flow below it. */
+    :global(body.homepage-backdrop .page-hero) {
+      display: flex;
+      min-height: 100svh;
+      flex-direction: column;
+    }
+
+    .home-main {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 3rem, 88vw);
+      margin-inline: auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 1rem;
+      padding-top: clamp(10rem, 40vh, 26rem);
+      padding-bottom: clamp(2rem, 5vh, 4rem);
+    }
+
+    .home-eyebrow {
+      margin: 0 0 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+      font-weight: 400;
+      line-height: var(--type-leading-relaxed);
+    }
+
+    .home-title {
+      margin: 0;
+      font-family: var(--site-font-display, "Jozsika", Georgia, serif);
+      font-size: clamp(2.1rem, 3.7778vw, 3.4rem);
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+
+    /* Shared 12-column grid (matches editorial-grid-12); headline starts at column 5. */
+    @media (min-width: 768px) {
+      .home-main {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: calc(var(--spacing) * 6);
+      }
+
+      .home-content { grid-column: 5 / -1; }
+    }
+
+    @media (max-width: 767px) {
+      .home-main { width: var(--page-shell-width); }
+      .home-title { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+    }
+  </style>
+</PageLayout>

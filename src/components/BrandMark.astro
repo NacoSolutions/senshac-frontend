@@ -1,0 +1,9 @@
+---
+type Kind = 'wordmark' | 'symbol';
+import '../styles/brand-mark.css';
+interface Props { kind?: Kind; }
+const { kind = 'wordmark' } = Astro.props;
+---
+<Fragment>
+  {kind === 'wordmark' ? <><span>sens</span><span class="brand-mark__star">*</span><span>hac</span></> : <span class="footer-star" aria-hidden="true">*</span>}
+</Fragment>

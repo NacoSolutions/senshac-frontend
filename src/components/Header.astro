@@ -1,0 +1,176 @@
+---
+import { localeFromPath, localizedPath } from '../lib/locales.js';
+import chrome from '../data/chrome.json';
+import BrandMark from './BrandMark.astro';
+import LanguagePicker from './LanguagePicker.astro';
+import ThemePicker from './ThemePicker.astro';
+const { lang = 'es', notFound = false, isHome = false } = Astro.props;
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const route = isHome ? 'home' : segments.at(-1);
+const headerPosition = route === 'home' ? chrome.header.position.home : chrome.header.position.default;
+const labels = {
+  es: { consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto', light: 'Claro', dark: 'Oscuro' },
+  ca: { consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto', light: 'Clar', dark: 'Fosc' },
+  en: { consultation: 'Consultation', contact: 'Contact', select: 'Select language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark' },
+};
+const copy = labels[lang] || labels.es;
+const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.pathname);
+// Theme picker is prepared but unmounted; set PUBLIC_THEME_PICKER=1 at build time to render it for testing.
+const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
+---
+<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
+<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home']} data-site-chrome="header" data-header-style="transparent">
+  <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home"><BrandMark /></a>
+  <nav class="header-nav" aria-label="Menu">
+    <a id="nav-consultation" href={`/${lang}/consultation/`} data-i18n="navConsultation" aria-current={route === 'consultation' ? 'page' : undefined}><span>{copy.consultation}</span></a>
+    <a id="nav-contact" href={`/${lang}/contact/`} data-i18n="navContact" aria-current={route === 'contact' ? 'page' : undefined}><span>{copy.contact}</span></a>
+  </nav>
+  <LanguagePicker lang={lang} label={copy.select} links={['es', 'ca', 'en'].map((locale) => ({ locale, href: urlFor(locale) }))} />
+  {themePickerMounted && <ThemePicker labels={copy} />}
+</header>
+</div>
+<script>
+  import '../scripts/chrome-menu.js';
+</script>
+<style>
+  .site-header-surface {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 9998;
+    isolation: isolate;
+    min-height: 0;
+    color: #fff;
+    background: transparent;
+    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
+  }
+
+  .site-header-surface::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: var(--chrome-header-background);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity var(--chrome-transition-duration, 400ms) var(--site-ease);
+  }
+
+  .site-header-surface--home { position: relative; }
+  .site-header-surface[data-chrome-position="fixed"] { position: fixed; }
+  .site-header-surface[data-chrome-position="sticky"] { position: sticky; top: 0; }
+  .site-header-surface[data-chrome-position="in-flow"] { position: relative; }
+  .site-header-surface--default { color: rgb(31 41 55); }
+  .site-header-surface.is-scrolled { color: var(--chrome-opaque-foreground); }
+  .site-header-surface.is-scrolled::before { opacity: 1; }
+  .site-header.is-scrolled { color: var(--chrome-opaque-foreground); }
+
+  .site-header {
+    position: relative;
+    z-index: auto;
+    left: 0;
+    right: auto;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: center;
+    width: var(--page-shell-width);
+    margin-inline: auto;
+    padding-block: var(--chrome-vertical-space);
+    padding-top: var(--chrome-header-top-inset);
+    color: inherit;
+    font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
+    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
+  }
+
+  .site-header--light { color: rgb(31 41 55); }
+  .site-header-surface.is-scrolled .site-header { color: var(--chrome-opaque-foreground); }
+
+  .site-header .brand-mark {
+    grid-column: 1 / 4;
+    justify-self: start;
+    display: inline;
+    flex-shrink: 0;
+    font-family: "Sinteca", sans-serif;
+    font-size: var(--type-wordmark-size);
+    font-weight: 700;
+    letter-spacing: var(--type-wordmark-tracking);
+    line-height: 0.62;
+    color: inherit;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .site-header :global(.brand-mark > span:not(.brand-mark__star)) {
+    display: inline-block;
+    transform: translateY(-2.4px);
+  }
+
+  .site-header :global(.brand-mark__star) {
+    font-family: var(--font-mono);
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1;
+    vertical-align: super;
+    margin-inline: 0.03em;
+  }
+
+  .header-nav {
+    display: flex;
+    grid-column: 6 / 12;
+    justify-self: stretch;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(0.75rem, 2.2vw, 2.25rem);
+  }
+
+  .header-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    font-size: var(--type-label);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .header-nav a span { transform: translateY(9.25px); }
+
+
+
+  @media (max-width: 900px) {
+    .site-header { width: var(--page-shell-width); }
+    .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0; row-gap: 0; padding-bottom: 0; }
+    .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
+    .site-header > .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin-bottom: var(--chrome-vertical-space); }
+    .site-header .brand-mark { font-size: clamp(1.65rem, 8vw, 2rem); }
+    .header-nav { justify-content: space-evenly; gap: 0; }
+    .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
+    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.1px); }
+    .header-nav a span { transform: translateY(13px); }
+  }
+
+  /* Two-row wordmark baseline follows its clamped font size; tiers match measured
+     offsets to the language label baseline (320: 2.78px, 340: 2.41px, 360: 1.12px,
+     374: 1.29px, 375: 0.80px, 390: 0.48px, 414+: 0.09px). */
+  @media (max-width: 413px) {
+    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.6px); }
+  }
+
+  @media (max-width: 374px) {
+    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(1.2px); }
+    .header-nav a span { transform: translateY(14px); }
+  }
+
+  @media (max-width: 340px) {
+    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(2.6px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header, .site-header-surface { transition: none; }
+    .site-header-surface::before { transition: none; }
+  }
+</style>

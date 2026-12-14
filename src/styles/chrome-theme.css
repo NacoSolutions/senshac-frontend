@@ -1,0 +1,29 @@
+:root {
+  --chrome-gutter: clamp(0.75rem, 4vw, 1.5rem);
+  --chrome-vertical-space: calc(var(--chrome-gutter) / 2);
+  /* Top inset for header and footer: base spacing scaled by the golden ratio (~1.618). */
+  --chrome-golden-ratio: 1.618;
+  --chrome-golden-inset: calc(var(--chrome-vertical-space) * var(--chrome-golden-ratio));
+  --chrome-header-top-inset: var(--chrome-golden-inset);
+  --chrome-opaque-background: #fff;
+  --chrome-header-background: rgb(255 255 255 / 95%);
+  --chrome-opaque-foreground: rgb(31 41 55);
+  --chrome-opaque-divider: rgb(31 41 55 / 22%);
+  --chrome-menu-background: rgb(255 255 255 / 95%);
+  --chrome-menu-border: rgb(31 41 55 / 16%);
+  --chrome-menu-foreground: rgb(31 41 55);
+  --chrome-menu-muted-foreground: rgb(31 41 55 / 72%);
+  --chrome-menu-hover: rgb(31 41 55 / 8%);
+}
+
+:root[data-chrome-theme='dark'] {
+  --chrome-opaque-background: #0d0d0d;
+  --chrome-header-background: rgb(13 13 13 / 95%);
+  --chrome-opaque-foreground: #fff;
+  --chrome-opaque-divider: rgb(255 255 255 / 22%);
+  --chrome-menu-background: rgb(13 13 13 / 95%);
+  --chrome-menu-border: rgb(255 255 255 / 16%);
+  --chrome-menu-foreground: #fff;
+  --chrome-menu-muted-foreground: rgb(255 255 255 / 72%);
+  --chrome-menu-hover: rgb(255 255 255 / 12%);
+}

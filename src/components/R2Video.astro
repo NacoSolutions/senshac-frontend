@@ -1,0 +1,76 @@
+---
+interface Props {
+  id: string;
+  class?: string;
+  poster?: string;
+  autoplay?: boolean;
+  controls?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  preload?: 'none' | 'metadata' | 'auto';
+}
+
+const {
+  id,
+  class: className,
+  poster,
+  autoplay = false,
+  controls = false,
+  muted = false,
+  loop = false,
+  preload = 'none',
+} = Astro.props;
+const baseUrl = (import.meta.env.PUBLIC_MEDIA_BASE_URL || 'https://media.senshac.com').replace(/\/$/, '');
+const cleanId = id
+  .replace(new RegExp(`^${baseUrl}/videos/`), '')
+  .replace(/^\/+|\/+$/g, '')
+  .replace(/^videos\//, '')
+  .replace(/\/master\.m3u8$/, '')
+  .replace(/\.[^.]+$/, '');
+const manifest = `${baseUrl}/videos/${cleanId}/master.m3u8`;
+---
+<video
+  data-hls-manifest={manifest}
+  class={className}
+  poster={poster}
+  autoplay={autoplay}
+  controls={controls}
+  muted={muted}
+  loop={loop}
+  playsinline
+  preload={preload}
+></video>
+
+<script>
+  const initializeHlsVideos = () => {
+    document.querySelectorAll<HTMLVideoElement>('video[data-hls-manifest]:not([data-hls-initialized])').forEach((video) => {
+      video.dataset.hlsInitialized = 'true';
+      const manifest = video.dataset.hlsManifest;
+      if (!manifest) return;
+
+      let hls: { destroy: () => void } | undefined;
+      const cleanup = () => {
+        hls?.destroy();
+        video.removeEventListener('astro:before-swap', cleanup);
+      };
+      video.addEventListener('astro:before-swap', cleanup, { once: true });
+
+      if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = manifest;
+        return;
+      }
+
+      void import('hls.js').then(({ default: Hls }) => {
+        if (!video.isConnected || !Hls.isSupported()) return;
+        hls = new Hls({ enableWorker: true });
+        hls.loadSource(manifest);
+        hls.attachMedia(video);
+      }).catch((error: unknown) => {
+        console.error('Unable to initialize HLS video playback.', error);
+      });
+    });
+  };
+
+  initializeHlsVideos();
+  document.addEventListener('astro:page-load', initializeHlsVideos);
+</script>

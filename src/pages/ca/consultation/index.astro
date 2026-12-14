@@ -1,0 +1,11 @@
+---
+import pages from '../../../data/pages.json';
+import PageLayout from '../../../layouts/PageLayout.astro';
+import ConsultationPage from '../../../components/ConsultationPage.astro';
+
+const lang = 'ca';
+const page = pages.find((entry) => entry.route === Astro.url.pathname);
+---
+<PageLayout page={page}>
+  <ConsultationPage lang={lang} />
+</PageLayout>

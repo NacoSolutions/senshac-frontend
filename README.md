@@ -1,23 +1,56 @@
-# Sens*hac — Coming Soon Landing Page
+# Sens*hac frontend
 
-Lightweight static WIP / Coming Soon landing page for `senshac.com` while `senshac-web` is staged on `cutover.senshac.com`.
+Static Astro site for the Sens*hac landing page and its localized contact, consultation, and legal routes.
 
-## Deploy to Cloudflare Pages
+Status labels used across these docs:
 
-1. Authenticate Wrangler (if not already logged in):
-   ```bash
-   wrangler login
-   ```
-2. Create the Cloudflare Pages project (one-time):
-   ```bash
-   wrangler pages project create senshac-coming-soon --production-branch main
-   ```
-3. Deploy:
-   ```bash
-   wrangler pages deploy . --project-name senshac-coming-soon --branch main
-   ```
-4. Attach `senshac.com` (and `www.senshac.com`) as custom domains on `senshac-coming-soon` in the Cloudflare Dashboard.
+- **Live**: what `main` serves to `senshac.com` today.
+- **Dev**: what this branch builds and what is ready to promote.
+- **Planned**: not shipped. Do not treat as current behavior.
 
-## Cutover to `senshac-web`
+## Quick start
 
-When `senshac-web` is ready for production, move `senshac.com` (and `www.senshac.com`) from `senshac-coming-soon` to the `senshac-web` Cloudflare Pages project and delete `senshac-coming-soon`.
+Requires Bun `1.4.4` (pinned in `package.json` as `packageManager`).
+
+```bash
+bun install --frozen-lockfile   # install from bun.lock
+bun run dev                     # local dev server
+bun run build                   # OG card, Astro build, localized 404 step into dist/
+bun run preview                 # serve dist/ locally
+bun tests/build-artifacts.mjs   # OG PNG/SVG and localized 404 checks
+```
+
+`bash build.sh` is the Cloudflare Pages build command for dev. It runs `bun install --frozen-lockfile` and then `bun run build`. See [docs/deployment.md](docs/deployment.md).
+
+## Routes and locales
+
+- Homepages: `/es/`, `/en/`, `/ca/`. `/` redirects to `/es/`.
+- Interior routes keep the same slug under each locale (for example `/en/contact/`, `/ca/consultation/`).
+- Canonical, hreflang, and sitemap URLs use locale paths. Locale menus keep the current route.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/pages/` | Astro routes |
+| `src/components/` | Page and chrome components (`Header`, `Footer`, `LanguagePicker`, `ThemePicker`, forms) |
+| `src/layouts/PageLayout.astro` | Shared shell: head, photo backdrop, chrome, pre-paint theme script |
+| `src/styles/` | Tokens: chrome, typography, brand mark, mobile shells |
+| `src/scripts/` | Client behavior: `chrome-menu.js` (Alpine), turnstile form, reveal lifecycle |
+| `src/data/` | Locale copy and structured data (see [docs/content-boundary.md](docs/content-boundary.md)) |
+| `functions/_middleware.js` | Pages Functions: Markdown negotiation for `.md` and `Accept: text/markdown` |
+| `public/` | Static files copied into `dist/`, including Pages admin config and `_redirects` |
+| `scripts/` | Build helpers: `generate-og.mjs`, `flatten-localized-404.mjs`, and `og-assets/` |
+| `tests/` | Browser (CDP) and artifact checks |
+
+## Runtime notes
+
+- **Alpine.js** (`alpinejs` 3) is shipped and drives the language menu. Theme controls exist but are hidden by default (see [DESIGN.md](DESIGN.md)).
+- **Astro's CLI** has a Node shebang, so `build` runs `bun --bun astro build`.
+- Build helpers are Bun scripts. Node built-ins (`node:fs/promises`, `node:url`) run under Bun.
+
+## Docs
+
+- [DESIGN.md](DESIGN.md): grid, spacing, typography, backdrop and chrome states, accessibility, social card rules, planned scope.
+- [docs/deployment.md](docs/deployment.md): Pages build, preflight, smoke test, rollback, preview versus production.
+- [docs/content-boundary.md](docs/content-boundary.md): where editable content lives today, and the planned CMS separation (planned).

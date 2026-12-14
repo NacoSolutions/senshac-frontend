@@ -1,0 +1,20 @@
+# Sens*hac — LLM Reference
+
+Barcelona-based interior design studio founded by Ester Cobles Pérez.
+
+Contact: ester@senshac.com | +34 661 661 426 | https://wa.me/34661661426
+
+## Pages
+- https://senshac.com/
+- https://senshac.com/{lang}/consultation
+- https://senshac.com/{lang}/contact
+- https://senshac.com/{lang}/privacy-policy
+- https://senshac.com/{lang}/legal-notice
+
+## Submit an inquiry
+POST https://api.senshac.com/api/inquiry
+Content-Type: application/json
+
+{"name":"Your name","email":"you@example.com","message":"Your inquiry","lang":"es"}
+
+Optional `mode`: `"direct"` | `"consultation"`.

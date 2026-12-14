@@ -1,0 +1,185 @@
+---
+import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
+const { lang = 'es' } = Astro.props;
+const inquiry = inquiryFormConfig(lang, import.meta.env);
+const copy = {
+  es: {
+    title: 'CONTACTO',
+    headline: 'Un gran negocio empieza con un buen espacio.',
+    intro: 'Cuéntanos tu idea. Te escuchamos.',
+    name: 'Nombre completo:',
+    company: 'Empresa:',
+    email: 'Mail:',
+    phone: 'Telf.:',
+    message: 'Tu mensaje:',
+    placeholder: 'Háblanos de tu local, los metros aproximados, la ubicación o los objetivos que quieres lograr con la reforma y nos pondremos en contacto en menos de 48h.',
+    privacy: 'Acepto la política de privacidad',
+    submit: 'Haz clic y empezamos',
+    success: '¡Gracias por contarnos tu proyecto! Pronto nos pondremos en contacto contigo.',
+    errors: {
+      missingFields: 'Por favor, completa todos los campos obligatorios.',
+      invalidEmail: 'Email inválido.',
+      invalidFile: 'Archivo no válido. Usa PDF, JPG, PNG o WebP de hasta 5 MB por archivo (máximo 3).',
+      invalidSelection: 'Selecciona una situación y un servicio compatibles.',
+      turnstileFailed: 'Verificación de seguridad fallida. Por favor, inténtalo de nuevo.',
+      error: 'Ha ocurrido un error. Por favor, inténtalo de nuevo.',
+    },
+  },
+  ca: {
+    title: 'CONTACTE',
+    headline: 'Un bon negoci comença amb un bon espai.',
+    intro: "Explica'ns la teva idea. T'escoltem.",
+    name: 'Nom complet:',
+    company: 'Empresa:',
+    email: 'Mail:',
+    phone: 'Telf.:',
+    message: 'El teu missatge:',
+    placeholder: "Parla'ns del teu local, els metres aproximats, la ubicació o els objectius que vols aconseguir amb la reforma i ens posarem en contacte en menys de 48h.",
+    privacy: 'Accepto la política de privacitat',
+    submit: 'Fes clic i comencem',
+    success: 'Missatge enviat! Ens posarem en contacte amb tu aviat.',
+    errors: {
+      missingFields: 'Si us plau, completa tots els camps obligatoris.',
+      invalidEmail: 'Email invàlid.',
+      invalidFile: 'Fitxer no vàlid. Fes servir PDF, JPG, PNG o WebP de fins a 5 MB cadascun (màxim 3).',
+      invalidSelection: 'Selecciona una situació i un servei compatibles.',
+      turnstileFailed: 'Verificació de seguretat fallida. Si us plau, torna-ho a provar.',
+      error: 'Ha ocorregut un error. Si us plau, torna-ho a provar.',
+    },
+  },
+  en: {
+    title: 'CONTACT',
+    headline: 'A great business starts with a great space.',
+    intro: 'Tell us your idea. We are listening.',
+    name: 'Full name:',
+    company: 'Company:',
+    email: 'Email:',
+    phone: 'Phone:',
+    message: 'Your message:',
+    placeholder: 'Tell us about your premises, approximate square meters, location, or the goals you want to achieve with the renovation and we will get back to you in under 48h.',
+    privacy: 'I accept the privacy policy',
+    submit: "Click and let's start",
+    success: "Message sent! We'll get back to you soon.",
+    errors: {
+      missingFields: 'Please complete all required fields.',
+      invalidEmail: 'Invalid email.',
+      invalidFile: 'Invalid file. Use PDF, JPG, PNG, or WebP up to 5 MB each (maximum 3).',
+      invalidSelection: 'Choose a compatible business situation and service.',
+      turnstileFailed: 'Security verification failed. Please try again.',
+      error: 'An error occurred. Please try again.',
+    },
+  },
+};
+const text = copy[lang] ?? copy.es;
+---
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
+  Skip to content
+</a>
+<main id="main" class="contact-page min-h-screen">
+  <section class="contact-block relative w-full min-h-screen overflow-clip pt-28 pb-20 md:py-32" data-contact-mode="direct" data-form-expanded="false">
+    <div class="relative z-10 editorial-shell-wide">
+      <div class="contact-block__content grid grid-cols-1">
+        <div class="contact-block__grid editorial-grid-12 items-start">
+          <div class="contact-block__links editorial-rail-left text-white">
+            <h1 class="m-0 font-sans font-semibold uppercase text-white text-[length:var(--type-form-page-title)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
+          </div>
+          <div class="contact-block__form editorial-rail-main">
+            <div class="mb-8">
+              <p class="m-0 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]">{text.headline}</p>
+              <p class="m-0 mt-2 text-white/90 text-lg md:text-xl">{text.intro}</p>
+            </div>
+            <div class="contact-block__card rounded-[2rem] bg-white/90 backdrop-blur-[6px] p-6 sm:p-8 lg:p-10 text-black shadow-sm">
+              <div id="contact-form-container" class="contact-form contact-form--direct" data-contact-mode="direct">
+                <div id="contact-success" class="border border-green-300 p-6 text-green-900" role="status" hidden>
+                  <p class="m-0 text-lg font-medium">{text.success}</p>
+                </div>
+                <p id="contact-error" class="mb-6 border border-red-300 p-4 text-red-900" role="alert" hidden></p>
+                <form id="direct-contact-form" class="space-y-5" data-error-messages={JSON.stringify(text.errors)} action={inquiry.action} method="POST" data-fallback-action={inquiry.fallbackAction} data-fallback-sitekey={inquiry.fallbackSitekey} data-override-host={inquiry.overrideHost}>
+                  <input type="hidden" name="mode" value="direct" />
+                  <div class="cf-turnstile" data-sitekey={inquiry.sitekey} data-size="invisible"></div>
+                  <label class="contact-form__field text-sm font-medium">
+                    <span>{text.name}</span>
+                    <input name="name" required maxlength="200" autocomplete="name" class="contact-form__control w-full" />
+                  </label>
+                  <label class="contact-form__field text-sm font-medium">
+                    <span>{text.company}</span>
+                    <input name="company" maxlength="200" autocomplete="organization" class="contact-form__control w-full" />
+                  </label>
+                  <label class="contact-form__field text-sm font-medium">
+                    <span>{text.email}</span>
+                    <input type="email" name="email" required maxlength="254" autocomplete="email" class="contact-form__control w-full" />
+                  </label>
+                  <label class="contact-form__field text-sm font-medium">
+                    <span>{text.phone}</span>
+                    <input type="tel" name="phone" maxlength="80" autocomplete="tel" class="contact-form__control w-full" />
+                  </label>
+                  <label class="contact-form__field contact-form__field--top text-sm font-medium">
+                    <span>{text.message}</span>
+                    <textarea name="message" required maxlength="4000" rows="5" placeholder={text.placeholder} class="contact-form__control w-full"></textarea>
+                  </label>
+                  <label class="flex items-start gap-3 text-sm text-gray-700">
+                    <input type="checkbox" name="privacy" value="accepted" required class="mt-1 h-4 w-4 shrink-0" />
+                    <span>{text.privacy}</span>
+                  </label>
+                  <input type="hidden" name="cf-turnstile-response" id="cf-turnstile-response" />
+                  <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <button type="submit" class="bg-black px-8 py-4 text-sm tracking-wider text-white hover:bg-gray-800 transition-colors cursor-pointer">{text.submit}</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  import { initTurnstileForm } from '../scripts/turnstile-form.js';
+
+  initTurnstileForm(document.getElementById('direct-contact-form'), {
+    success: document.getElementById('contact-success'),
+    error: document.getElementById('contact-error'),
+  });
+</script>
+
+<style>
+  .contact-block__grid { min-width: 0; }
+  .contact-form .contact-form__field {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.3fr);
+    align-items: center;
+    gap: var(--form-field-gap);
+  }
+  .contact-form .contact-form__field--top { align-items: start; }
+  .contact-form input::placeholder,
+  .contact-form textarea::placeholder {
+    opacity: 1;
+    color: #9ca3af;
+  }
+  .contact-form .contact-form__control {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0.5rem 0;
+    color: inherit;
+    font: inherit;
+    font-size: var(--type-form-control-size);
+    line-height: var(--type-leading-relaxed);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #555;
+    border-radius: 0;
+  }
+  .contact-form textarea.contact-form__control { min-height: 6rem; resize: vertical; }
+  .contact-form .contact-form__control:focus { border-bottom-color: #000; outline: none; }
+  .contact-form .contact-form__control:focus-visible { border-bottom-color: #000; outline: 2px solid; outline-offset: 2px; }
+  @media (max-width: 767px) {
+    .contact-block__grid { display: flex; flex-direction: column; gap: 2rem; }
+    .contact-block__links, .contact-block__form { width: 100%; }
+    .contact-form .contact-form__field { grid-template-columns: minmax(0, 1fr); row-gap: 0.5rem; }
+  }
+</style>

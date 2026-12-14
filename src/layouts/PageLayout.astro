@@ -1,0 +1,155 @@
+---
+import '../styles/typography.css';
+import '../styles/chrome-theme.css';
+import '../styles/mobile-shells.css';
+import chrome from '../data/chrome.json';
+import { getFontAssets, getFontFaceCss } from '../utils/font-assets.mjs';
+import Cursor from '../components/Cursor.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PhotoBackdrop from '../components/PhotoBackdrop.astro';
+import RevealLifecycle from '../components/RevealLifecycle.astro';
+import { localeFromPath, localizedUrl, locales } from '../lib/locales.js';
+
+interface HeadTag {
+  tag: 'title' | 'meta' | 'link';
+  content?: string;
+  attributes?: Record<string, string>;
+}
+interface PageData {
+  route?: string;
+  lang: string;
+  metadata: HeadTag[];
+  structuredData?: Record<string, unknown>;
+  isNotFound?: boolean;
+}
+
+const { page } = Astro.props as { page: PageData };
+const lang = localeFromPath(Astro.url.pathname, page.lang);
+const pathname = Astro.url.pathname;
+const route = pathname.split('/').filter(Boolean).at(-1) ?? 'home';
+const isHomePage = pathname === '/' || /^\/(?:en|es|ca)\/?$/.test(pathname);
+const isNotFound = Boolean(page.isNotFound) || /(?:^|\/)404(?:\.html)?$/.test(pathname);
+const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(pathname);
+const hasRevealLifecycle = /\/(?:contact|consultation|privacy-policy|legal-notice)\/$/.test(pathname);
+const photoBackdrop = isHomePage || isNotFound || isLegalPage || route === 'contact' || route === 'consultation';
+const HOME_PHOTO = 'redesign/photos/img-9212';
+const photoLayer = isHomePage
+  ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%)' }
+  : isNotFound
+    ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%)', position: 'center 54%', mobilePosition: '58% center' }
+    : isLegalPage
+      ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgb(0 0 0 / 46%) 0%, rgb(0 0 0 / 56%) 52%, rgb(0 0 0 / 76%) 100%)', mobilePosition: '58% center' }
+      : route === 'contact' || route === 'consultation'
+        ? {}
+        : null;
+const bodyClasses = {
+  'homepage-backdrop': isHomePage,
+  'not-found-backdrop': isNotFound,
+  'photo-backdrop': photoBackdrop,
+};
+const canonical = localizedUrl(lang, Astro.url.pathname);
+const metadata = page.metadata
+  .filter((entry) => !(entry.tag === 'link' && ['canonical', 'alternate'].includes(entry.attributes?.rel ?? '')))
+  .filter((entry) => !(isNotFound && entry.tag === 'meta' && (entry.attributes?.name === 'robots' || entry.attributes?.property === 'og:url')))
+  .map((entry) => entry.tag === 'meta' && entry.attributes?.property === 'og:url'
+    ? { ...entry, attributes: { ...entry.attributes, content: canonical } }
+    : entry);
+const fonts = getFontAssets();
+const fontFaceCss = getFontFaceCss(fonts);
+const existingLinks = metadata
+  .filter((entry) => entry.tag === 'link')
+  .map((entry) => entry.attributes?.href);
+const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includes(href));
+---
+<!doctype html>
+<html lang={lang} data-typography-preset="senshac" data-chrome-theme={chrome.theme.default}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Applies the stored Auto/Light/Dark choice before first paint; keep in step with src/scripts/chrome-menu.js. -->
+  <script is:inline>
+    (() => {
+      try {
+        const stored = localStorage.getItem('senshac-theme');
+        const dark = stored === 'dark' || (stored === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-chrome-theme', dark ? 'dark' : 'light');
+      } catch {}
+    })();
+  </script>
+  {metadata.map((entry) => entry.tag === 'title'
+    ? <title>{entry.content}</title>
+    : entry.tag === 'meta'
+      ? <meta {...entry.attributes} />
+      : <link {...entry.attributes} />)}
+  {isNotFound && <meta name="robots" content="noindex" />}
+  {!isNotFound && <link rel="canonical" href={canonical} />}
+  {!isNotFound && locales.map((locale) => <link rel="alternate" hreflang={locale} href={localizedUrl(locale, Astro.url.pathname)} />)}
+  {!isNotFound && <link rel="alternate" hreflang="x-default" href={localizedUrl('es', Astro.url.pathname)} />}
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+  {!existingLinks.includes('https://media.senshac.com') && <link rel="preconnect" href="https://media.senshac.com" crossorigin="anonymous" />}
+  {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
+  <style set:html={fontFaceCss} />
+  <style is:global set:html={`:root { ${chrome.motion.cssVariable}: ${chrome.motion.durationMs}ms; }`} />
+  {page.structuredData && <script type="application/ld+json" set:html={JSON.stringify(page.structuredData)} />}
+</head>
+<body class:list={bodyClasses}>
+  <slot name="backdrop">{photoLayer && <PhotoBackdrop {...photoLayer} />}</slot>
+  {isHomePage ? (
+    <div class="page">
+      <div class="page-hero">
+        <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
+        <slot />
+      </div>
+      <slot name="footer"><Footer lang={lang} photoBackdrop={photoBackdrop} /></slot>
+    </div>
+  ) : (
+    <>
+      <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
+      <slot />
+      <slot name="footer"><Footer lang={lang} photoBackdrop={photoBackdrop} /></slot>
+    </>
+  )}
+  <Cursor />
+  {hasRevealLifecycle && <RevealLifecycle />}
+</body>
+</html>
+<script>
+  import chrome from '../data/chrome.json';
+
+  const updateChromeAppearance = () => {
+    const header = document.querySelector('.site-header');
+    const headerSurface = header?.closest('.site-header-surface');
+    const footerSurface = document.querySelector('.site-footer-surface');
+    const scrollY = Math.max(0, window.scrollY || 0);
+    const bottomDistance = Math.max(0, document.documentElement.scrollHeight - window.innerHeight - scrollY);
+
+    const setState = (surface, distance, component) => {
+      if (!surface) return;
+      const currentState = surface.dataset.chromeState;
+      const atBoundary = currentState === 'boundary'
+        ? distance <= chrome.thresholds.opaqueBeyondPx
+        : currentState === 'away'
+          ? distance <= chrome.thresholds.transparentWithinPx
+          : distance <= chrome.thresholds.opaqueBeyondPx;
+      const state = atBoundary ? 'boundary' : 'away';
+      const appearance = atBoundary ? component.appearance.atBoundary : component.appearance.away;
+      surface.dataset.chromeState = state;
+      surface.dataset.chromeAppearance = appearance;
+      surface.classList.toggle('is-scrolled', appearance === 'opaque');
+    };
+
+    setState(headerSurface, scrollY, chrome.header);
+    setState(footerSurface, bottomDistance, chrome.footer);
+    header?.classList.toggle('is-scrolled', headerSurface?.dataset.chromeAppearance === 'opaque');
+  };
+
+  updateChromeAppearance();
+  window.addEventListener('scroll', updateChromeAppearance, { passive: true });
+  window.addEventListener('resize', updateChromeAppearance, { passive: true });
+  window.addEventListener('load', updateChromeAppearance, { once: true });
+  window.addEventListener('pageshow', updateChromeAppearance);
+  document.addEventListener('astro:page-load', updateChromeAppearance);
+  if ('ResizeObserver' in window) new ResizeObserver(updateChromeAppearance).observe(document.documentElement);
+
+</script>

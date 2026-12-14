@@ -1,0 +1,60 @@
+/* Keep the chrome, wide page content, and legal card on one responsive grid.
+   Breakpoint scale: see src/lib/breakpoints.mjs (360, 374, 640, 768, 900, 1024, 1200). */
+:root {
+  --page-shell-width: min(
+    calc(100% - clamp(2rem, 6vw, 6rem)),
+    calc(94vw - clamp(0px, calc(36vw - 432px), 6vw))
+  );
+}
+
+.site-header-surface .site-header,
+.site-footer {
+  width: var(--page-shell-width);
+  max-width: none;
+  margin-inline: auto;
+}
+
+.contact-block .editorial-shell-wide,
+.consultation-page .editorial-shell-wide {
+  width: var(--page-shell-width);
+  max-width: none;
+  margin-inline: auto;
+}
+
+.legal-page__section {
+  padding-inline: 0;
+}
+
+.legal-page__shell {
+  width: var(--page-shell-width);
+  margin-inline: auto;
+}
+
+.editorial-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  row-gap: calc(var(--spacing) * 8);
+}
+
+.editorial-rail-left,
+.editorial-rail-main {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .editorial-grid-12 {
+    column-gap: calc(var(--spacing) * 6);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .editorial-rail-left { grid-column: 1 / 5; }
+  .editorial-rail-main { grid-column: 6 / 13; }
+}
+
+@media (max-width: 767px) {
+  .contact-block .editorial-shell-wide,
+  .consultation-page .editorial-shell-wide {
+    width: var(--page-shell-width);
+  }
+}
