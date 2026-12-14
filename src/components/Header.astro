@@ -2,6 +2,8 @@
 import { localeFromPath, localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
 import BrandMark from './BrandMark.astro';
+import LanguagePicker from './LanguagePicker.astro';
+import ThemePicker from './ThemePicker.astro';
 const { lang = 'es', notFound = false, isHome = false } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = isHome ? 'home' : segments.at(-1);
@@ -13,6 +15,8 @@ const labels = {
 };
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.pathname);
+// Theme picker is prepared but unmounted; set PUBLIC_THEME_PICKER=1 at build time to render it for testing.
+const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 ---
 <div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
 <header class:list={['shell', 'site-header', route === 'home' && 'site-header--home']} data-site-chrome="header" data-header-style="transparent">
@@ -21,20 +25,8 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     <a id="nav-consultation" href={`/${lang}/consultation/`} data-i18n="navConsultation" aria-current={route === 'consultation' ? 'page' : undefined}><span>{copy.consultation}</span></a>
     <a id="nav-contact" href={`/${lang}/contact/`} data-i18n="navContact" aria-current={route === 'contact' ? 'page' : undefined}><span>{copy.contact}</span></a>
   </nav>
-  <div class="lang-dropdown" x-data="chromeMenu" @click.outside="close()" @keydown.escape.window="close(true)" @focusout="onFocusOut()">
-    <button type="button" class="lang-trigger" id="lang-trigger" x-ref="trigger" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" aria-controls="lang-menu" aria-label={`${copy.select}, current: ${lang.toUpperCase()}`} @click="toggle()" @keydown.arrow-down.prevent="openAt(0)" @keydown.arrow-up.prevent="openAt(-1)">
-      <span id="lang-current">{lang.toUpperCase()}</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7" /></svg>
-    </button>
-    <div class="lang-menu lang-menu--dark" id="lang-menu" role="menu" aria-label={copy.select} x-ref="menu" hidden :hidden="hidden" :inert="!open" :aria-hidden="open ? null : 'true'" :class="{ 'is-open': visible }" @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.home.prevent="items[0]?.focus()" @keydown.end.prevent="items.at(-1)?.focus()">
-      {(['es', 'ca', 'en']).map((locale) => <a href={urlFor(locale)} role="menuitem" aria-current={lang === locale ? 'true' : undefined} class="lang-menu__item">{locale.toUpperCase()}</a>)}
-      <div class="lang-menu__group" role="group" aria-label={copy.theme}>
-        <button type="button" role="menuitemradio" class="lang-menu__item lang-menu__item--button" x-bind:aria-checked="$store.theme.pref === 'system' ? 'true' : 'false'" x-on:click="$store.theme.set('system')">{copy.auto}</button>
-        <button type="button" role="menuitemradio" class="lang-menu__item lang-menu__item--button" x-bind:aria-checked="$store.theme.pref === 'light' ? 'true' : 'false'" x-on:click="$store.theme.set('light')">{copy.light}</button>
-        <button type="button" role="menuitemradio" class="lang-menu__item lang-menu__item--button" x-bind:aria-checked="$store.theme.pref === 'dark' ? 'true' : 'false'" x-on:click="$store.theme.set('dark')">{copy.dark}</button>
-      </div>
-    </div>
-  </div>
+  <LanguagePicker lang={lang} label={copy.select} links={['es', 'ca', 'en'].map((locale) => ({ locale, href: urlFor(locale) }))} />
+  {themePickerMounted && <ThemePicker labels={copy} />}
 </header>
 </div>
 <script>
@@ -147,167 +139,18 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
 
   .header-nav a span { transform: translateY(9.25px); }
 
-  .lang-dropdown { position: relative; grid-column: 12; justify-self: end; margin-left: 0; }
-  .lang-trigger > span,
-  .lang-trigger svg { transform: translateY(9px); }
-  .lang-trigger[aria-expanded="true"] svg { transform: translateY(9px) rotate(180deg); }
 
-  .lang-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    min-height: 2.75rem;
-    padding: 0.25rem 0.25rem;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: var(--type-caption);
-    letter-spacing: var(--type-label-tracking);
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: opacity var(--chrome-transition-duration, 400ms) var(--site-ease), color var(--chrome-transition-duration, 400ms) var(--site-ease);
-  }
-
-  .lang-trigger svg {
-    width: 0.75rem;
-    height: 0.75rem;
-    transition: transform var(--chrome-transition-duration, 400ms) var(--site-ease);
-  }
-
-  .lang-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
-
-  .lang-menu {
-    position: absolute;
-    z-index: 20;
-    top: calc(100% + 0.45rem);
-    right: 0;
-    width: max-content;
-    padding: 0.2rem 0;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateY(-0.25rem);
-    transition: opacity 180ms var(--site-ease), transform 180ms var(--site-ease), visibility 0s linear 180ms;
-  }
-
-  .lang-menu.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateY(0);
-    transition: opacity 180ms var(--site-ease), transform 180ms var(--site-ease), visibility 0s;
-  }
-
-  .lang-menu[hidden] { display: none; }
-
-  .lang-menu--dark {
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(13, 13, 13, 0.45);
-    color: #fff;
-  }
-
-  .site-header--light .lang-menu--dark {
-    border-color: rgba(31, 41, 55, 0.16);
-    background: rgba(255, 255, 255, 0.95);
-    color: rgb(31 41 55);
-  }
-
-  .site-header.is-scrolled .lang-menu--dark {
-    border-color: var(--chrome-menu-border);
-    background: var(--chrome-menu-background);
-    color: var(--chrome-menu-foreground);
-  }
-
-  .lang-menu__item {
-    display: block;
-    width: 100%;
-    padding: 0.3rem 0.65rem;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: var(--type-label);
-    letter-spacing: var(--type-label-tracking);
-    text-align: center;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: background-color 280ms var(--site-ease), color 280ms var(--site-ease);
-  }
-
-  .site-header--light .lang-menu__item { color: rgba(31, 41, 55, 0.72); }
-  .site-header.is-scrolled .lang-menu__item { color: var(--chrome-menu-muted-foreground); }
-
-  .lang-menu__item:hover,
-  .lang-menu__item:focus-visible {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    outline: none;
-  }
-
-  .site-header--light .lang-menu__item:hover,
-  .site-header--light .lang-menu__item:focus-visible {
-    background: rgba(31, 41, 55, 0.08);
-    color: #111827;
-  }
-
-  .site-header.is-scrolled .lang-menu__item:hover,
-  .site-header.is-scrolled .lang-menu__item:focus-visible {
-    background: var(--chrome-menu-hover);
-    color: var(--chrome-menu-foreground);
-  }
-
-  .lang-menu__item[aria-current="true"] {
-    color: #fff;
-    font-weight: 600;
-  }
-
-  .site-header--light .lang-menu__item[aria-current="true"] { color: #111827; }
-  .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
-
-  /* Theme options: buttons styled as menu items; group divider separates them from languages. */
-  .lang-menu__item {
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lang-menu__item--button {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .lang-menu__group {
-    margin-top: 0.2rem;
-    padding-top: 0.2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
-  }
-
-  .site-header--light .lang-menu__group { border-top-color: rgba(31, 41, 55, 0.16); }
-  .site-header.is-scrolled .lang-menu__group { border-top-color: var(--chrome-menu-border); }
-
-  .lang-menu__item--button[aria-checked="true"] { color: #fff; }
-  .site-header--light .lang-menu__item--button[aria-checked="true"] { color: #111827; }
-  .site-header.is-scrolled .lang-menu__item--button[aria-checked="true"] { color: var(--chrome-menu-foreground); }
 
   @media (max-width: 900px) {
     .site-header { width: var(--page-shell-width); }
     .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0; row-gap: 0; padding-bottom: 0; }
     .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
-    .site-header > .lang-dropdown { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; }
     .site-header > .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin-bottom: var(--chrome-vertical-space); }
     .site-header .brand-mark { font-size: clamp(1.65rem, 8vw, 2rem); }
     .header-nav { justify-content: space-evenly; gap: 0; }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
-    .lang-trigger { font-size: 0.75rem; letter-spacing: 0.04em; }
     .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.1px); }
     .header-nav a span { transform: translateY(13px); }
-    .lang-trigger > span,
-    .lang-trigger svg { transform: translateY(12px); }
-    .lang-trigger[aria-expanded="true"] svg { transform: translateY(12px) rotate(180deg); }
   }
 
   /* Two-row wordmark baseline follows its clamped font size; tiers match measured
@@ -320,7 +163,6 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   @media (max-width: 374px) {
     .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(1.2px); }
     .header-nav a span { transform: translateY(14px); }
-    .lang-dropdown { margin-left: auto; }
   }
 
   @media (max-width: 340px) {
@@ -330,6 +172,5 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
   @media (prefers-reduced-motion: reduce) {
     .site-header, .site-header-surface { transition: none; }
     .site-header-surface::before { transition: none; }
-    .lang-trigger, .lang-trigger svg, .lang-menu, .lang-menu.is-open, .lang-menu__item { transition: none; }
   }
 </style>

@@ -1,0 +1,37 @@
+---
+// Auto/Light/Dark icon toggle. Not mounted in the header yet (see Header.astro); it uses the shared
+// theme store in src/scripts/chrome-menu.js and needs no separate runtime.
+interface Props {
+  labels: { theme: string; auto: string; light: string; dark: string };
+}
+
+const { labels } = Astro.props;
+---
+<button type="button" class="theme-toggle" x-data x-on:click="$store.theme.cycle()">
+  <span class="sr-only">{labels.theme}:</span>
+  <svg x-show="$store.theme.pref === 'light'" class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+  <svg x-show="$store.theme.pref === 'dark'" class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+  <svg x-show="$store.theme.pref === 'system'" class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+  <span class="sr-only" x-show="$store.theme.pref === 'light'">{labels.light}</span>
+  <span class="sr-only" x-show="$store.theme.pref === 'dark'">{labels.dark}</span>
+  <span class="sr-only" x-show="$store.theme.pref === 'system'">{labels.auto}</span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .theme-toggle__icon { width: 1.25rem; height: 1.25rem; }
+
+  .theme-toggle:focus-visible { outline: 2px solid; outline-offset: 2px; }
+</style>
