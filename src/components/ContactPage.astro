@@ -1,6 +1,7 @@
 ---
-import { inquiryFormAction } from '../utils/inquiry-endpoint.mjs';
+import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
 const { lang = 'es' } = Astro.props;
+const inquiry = inquiryFormConfig(lang, import.meta.env);
 const copy = {
   es: {
     title: 'CONTACTO',
@@ -93,9 +94,9 @@ const text = copy[lang] ?? copy.es;
                   <p class="m-0 text-lg font-medium">{text.success}</p>
                 </div>
                 <p id="contact-error" class="mb-6 border border-red-300 p-4 text-red-900" role="alert" hidden></p>
-                <form id="direct-contact-form" class="space-y-5" data-error-messages={JSON.stringify(text.errors)} action={inquiryFormAction(lang)} method="POST">
+                <form id="direct-contact-form" class="space-y-5" data-error-messages={JSON.stringify(text.errors)} action={inquiry.action} method="POST" data-fallback-action={inquiry.fallbackAction} data-fallback-sitekey={inquiry.fallbackSitekey} data-override-host={inquiry.overrideHost}>
                   <input type="hidden" name="mode" value="direct" />
-                  <div class="cf-turnstile" data-sitekey="0x4AAAAAACIMTVvMg1ICqqBc" data-size="invisible"></div>
+                  <div class="cf-turnstile" data-sitekey={inquiry.sitekey} data-size="invisible"></div>
                   <label class="contact-form__field text-sm font-medium">
                     <span>{text.name}</span>
                     <input name="name" required maxlength="200" autocomplete="name" class="contact-form__control w-full" />

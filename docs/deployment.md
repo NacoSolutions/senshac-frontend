@@ -47,4 +47,5 @@ Status labels: **Live** (what `senshac.com` serves today), **Dev** (what this br
 
 - Do not commit secrets, tokens, or account identifiers.
 - Build-time variables read by the site: `PUBLIC_MEDIA_BASE_URL` (default `https://media.senshac.com`), `PUBLIC_MEDIA_ASSET_VERSION`, and `PUBLIC_THEME_PICKER` (set to `1` to show the hidden theme picker; off by default).
+- Form configuration (optional; unset or blank keeps production): `PUBLIC_INQUIRY_BACKEND_ORIGIN` (default `https://senshac-backend.estercobles.workers.dev`), `PUBLIC_TURNSTILE_SITEKEY` (default `0x4AAAAAACIMTVvMg1ICqqBc`), and `PUBLIC_INQUIRY_OVERRIDE_HOST` (hostname where the two overrides apply). On any other host the runtime falls back to production action and sitekey, so a branch preview does not use preview credentials. Set all three only in the Pages preview environment, with `PUBLIC_INQUIRY_OVERRIDE_HOST=dev.senshac-frontend.pages.dev`. Caveat: the fallback runs in JavaScript, so a no-JS load on another host still posts to the override origin.
 - Editing the CMS admin target (`public/admin/config.yml`) is a content-system change, not a deploy change. See [content-boundary.md](content-boundary.md).
