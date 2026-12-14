@@ -24,8 +24,9 @@
 
 
   <text font-family="Jozsika Light" font-weight="400" font-size="64" fill="#ffffff" letter-spacing="0">
-    <tspan x="72" y="330">We design spaces for brands</tspan>
-    <tspan x="72" dy="80">with something to say.</tspan>
+    <tspan x="72" y="280">We design spaces</tspan>
+    <tspan x="72" y="350">for brands with</tspan>
+    <tspan x="72" y="420">something to say.</tspan>
   </text>
 
   <path d="M72 452h72" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2"/>
