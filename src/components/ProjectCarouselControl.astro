@@ -61,7 +61,7 @@ const labels = {
       const animation = track.getAnimations()[0];
       const duration = Number(animation?.effect?.getTiming().duration);
       if (!animation || !duration) return;
-      const travelPx = track.offsetWidth * (1 - 1 / track.children.length);
+      const travelPx = (track.offsetWidth / track.children.length) * Number(track.dataset.loopSlides);
       const next = Number(animation.currentTime) - (contentDx / travelPx) * duration;
       animation.currentTime = ((next % duration) + duration) % duration;
       interrupt();
