@@ -40,7 +40,7 @@ const columns = [
               <button type="button" class="project-index__sort" data-sort={key}>
                 <span>{label}</span>
                 <svg class="project-index__sort-icon" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path class="up" d="M2.5 6L6 2.5L9.5 6" /><path class="down" d="M2.5 10L6 13.5L9.5 10" />
+                  <path class="up" d="M6 13.5V3M2.5 6.5L6 3l3.5 3.5" /><path class="down" d="M6 2.5V13M2.5 9.5L6 13l3.5-3.5" />
                 </svg>
               </button>
             </th>
@@ -116,20 +116,20 @@ const columns = [
   }
 
   .project-index__table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-  .project-index__col-project { width: 36%; }
-  .project-index__col-location { width: 36%; }
-  .project-index__col-type { width: 28%; }
+  .project-index__col-project { width: 38%; }
+  .project-index__col-location { width: 31%; }
+  .project-index__col-type { width: 31%; }
 
   .project-index__table th,
   .project-index__table td { padding: 0; text-align: start; font-weight: 400; vertical-align: baseline; overflow-wrap: break-word; }
 
   /* Column headers: real buttons with a visible sort affordance; the active column is fully opaque and shows one arrow. */
-  .project-index__table thead th { padding-block: 0 0.75rem; border-bottom: 1px solid rgb(255 255 255 / 45%); }
+  .project-index__table thead th { padding-block: 0 0.25rem; border-bottom: 1px solid rgb(255 255 255 / 30%); }
   .project-index__sort {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     max-width: 100%;
     padding: 0 0.25rem;
     margin-inline-start: -0.25rem;
@@ -148,18 +148,20 @@ const columns = [
   }
   .project-index__sort:hover { opacity: 1; }
   .project-index__sort:focus-visible { outline: 2px solid #fff; outline-offset: 2px; opacity: 1; }
-  .project-index__sort-icon { flex: none; width: 0.6rem; height: 0.8rem; opacity: 0.55; }
+  .project-index__sort:hover span { text-decoration: underline; text-underline-offset: 0.25em; }
+  /* One directional arrow, only on the active column; the slot stays reserved so labels do not shift. */
+  .project-index__sort-icon { flex: none; width: 0.6rem; height: 0.8rem; }
+  .project-index__sort-icon path { display: none; }
   [aria-sort] .project-index__sort { opacity: 1; }
-  [aria-sort] .project-index__sort-icon { opacity: 1; }
-  [aria-sort="ascending"] .down, [aria-sort="descending"] .up { opacity: 0.25; }
+  [aria-sort="ascending"] .up, [aria-sort="descending"] .down { display: inline; }
 
-  .project-index__row { position: relative; cursor: pointer; border-bottom: 1px solid rgb(255 255 255 / 28%); transition: background-color 200ms var(--site-ease); }
+  .project-index__row { position: relative; cursor: pointer; border-bottom: 1px solid rgb(255 255 255 / 20%); transition: background-color 200ms var(--site-ease); }
   .project-index__row:hover,
   .project-index__row:focus-within { background: rgb(255 255 255 / 8%); }
   .project-index__table tbody th,
-  .project-index__table tbody td { padding-block: 1rem; padding-inline-end: 0.75rem; font-size: var(--type-caption); line-height: var(--type-leading-compact); }
+  .project-index__table tbody td { padding-block: 0.8125rem; padding-inline-end: 0.5rem; font-size: 0.875rem; line-height: var(--type-leading-compact); }
   .project-index__table tbody td { opacity: 0.85; }
-  .project-index__table tbody td[data-column="type"] { text-transform: uppercase; letter-spacing: var(--type-label-tracking); }
+  .project-index__table tbody td[data-column="type"] { text-transform: uppercase; letter-spacing: 0.02em; }
   .project-index__table tbody td[data-missing] { opacity: 0.55; }
 
   /* The project link covers its own cell; clicks on the other cells are forwarded to it by the script. */
@@ -171,21 +173,24 @@ const columns = [
   .project-index__name {
     font-family: var(--site-font-display, "Jozsika", Georgia, serif);
     text-transform: var(--site-display-transform, none);
-    font-size: clamp(1.1rem, 5.4vw, 3rem);
+    font-size: 1rem;
     font-weight: 300;
-    line-height: 1.1;
+    line-height: 1.2;
   }
 
   .project-index__arrow { display: none; }
 
   @media (min-width: 768px) {
+    .project-index__table tbody th, .project-index__table tbody td { padding-inline-end: 0.75rem; }
     .project-index__col-project { width: 40%; }
     .project-index__col-location { width: 32%; }
     .project-index__col-type { width: 28%; }
-    .project-index__arrow { display: block; position: absolute; inset-inline-end: 1rem; top: 50%; pointer-events: none; width: 1.25rem; height: 1.25rem; margin-top: -0.625rem; opacity: 0.6; transition: transform 200ms var(--site-ease), opacity 200ms var(--site-ease); }
+    .project-index__arrow { display: block; position: absolute; inset-inline-end: 1rem; top: 50%; pointer-events: none; width: 1rem; height: 1rem; margin-top: -0.5rem; opacity: 0.6; transition: transform 200ms var(--site-ease), opacity 200ms var(--site-ease); }
     .project-index__row:hover .project-index__arrow,
     .project-index__row:focus-within .project-index__arrow { opacity: 1; transform: translate(0.15rem, -0.15rem); }
-    .project-index__name { font-size: clamp(1.9rem, 3vw, 3rem); }
+    .project-index__table tbody th,
+    .project-index__table tbody td { padding-block: 0.9375rem; font-size: 1rem; }
+    .project-index__name { font-size: 1.25rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
