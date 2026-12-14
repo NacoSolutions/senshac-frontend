@@ -149,6 +149,14 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
     header?.classList.toggle('is-scrolled', headerSurface?.dataset.chromeAppearance === 'opaque');
   };
 
+  const syncFooterHeight = () => {
+    const footer = document.querySelector('.site-footer-surface');
+    if (footer) document.documentElement.style.setProperty('--chrome-footer-height', `${footer.getBoundingClientRect().height}px`);
+  };
+  syncFooterHeight();
+  const footerEl = document.querySelector('.site-footer-surface');
+  if (footerEl && 'ResizeObserver' in window) new ResizeObserver(syncFooterHeight).observe(footerEl);
+
   updateChromeAppearance();
   window.addEventListener('scroll', updateChromeAppearance, { passive: true });
   window.addEventListener('resize', updateChromeAppearance, { passive: true });

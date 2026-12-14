@@ -35,6 +35,13 @@ Brand faces, as the site uses them:
 - **Dev.** Language menu (`LanguagePicker.astro`) is the Alpine `chromeMenu` component.
 - **Dev, hidden.** Theme picker (`ThemePicker.astro`) is mounted only when the build sets `PUBLIC_THEME_PICKER=1`. Default builds omit it. Its cycle is light → dark → system.
 
+## Footer
+
+- **Dev.** The shared footer is two lines: a divider, then one compact row with the Privacy and Legal links and a small brand star to their right. Visuals are small; each link and the star keep a 44px tap area.
+- **Dev.** On the homepage and project pages the footer sits at the bottom of the first viewport (hero height is `100svh - --chrome-footer-height`, measured in `PageLayout.astro`; fallback `5rem`). Very short viewports keep a minimum hero height and scroll. The footer is transparent at rest.
+- **Dev.** Contact and social entries live in `ContactLinks.astro` and render in the Contact page left rail (two groups side by side on mobile).
+- **Dev.** Design/development attribution copy is kept in `src/data/attribution.json`, unused until the About page exists.
+
 ## Accessibility and motion
 
 - **Dev.** Menus support keyboard navigation: open, move between items, close with focus restore.

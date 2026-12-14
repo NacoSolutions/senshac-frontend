@@ -81,8 +81,8 @@ const copy = ui[lang];
     --story-peek: clamp(2.5rem, 7vw, 5.5rem); /* next panel shows past the photo: the only cue to scroll */
     --story-side: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
     position: relative;
-    z-index: 1; /* above the footer glyph, whose line box overhangs upward */
-    height: 100svh;
+    z-index: 1;
+    height: calc(100svh - var(--chrome-footer-height));
     min-height: 30rem;
     background: color-mix(in srgb, var(--chrome-opaque-background) 58%, transparent);
     color: var(--frost-fg);
