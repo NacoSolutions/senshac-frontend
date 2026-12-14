@@ -1,12 +1,11 @@
-import pages from '../data/pages.json';
-import nativePages from '../data/native-pages.json';
+import pages from '../data/page-metadata.json';
 import { projectList } from '../lib/project-pages.mjs';
 import { locales, localizedUrl } from '../lib/locales.js';
 
 export const prerender = true;
 
 const paths = new Set(['/']);
-for (const page of [...pages, ...nativePages]) {
+for (const page of pages) {
   if (page.route === '/') continue;
   const [, ...segments] = page.route.split('/').filter(Boolean);
   paths.add(`/${segments.join('/')}/`);

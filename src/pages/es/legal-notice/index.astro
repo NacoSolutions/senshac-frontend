@@ -1,7 +1,7 @@
 ---
 import PageLayout from '../../../layouts/PageLayout.astro';
-import NativeLegalPage from '../../../components/NativeLegalPage.astro';
-import pages from '../../../data/native-pages.json';
+import LegalPage from '../../../components/LegalPage.astro';
+import pages from '../../../data/page-metadata.json';
 const current = pages.find((entry) => entry.route === Astro.url.pathname);
 const page = current;
 ---
@@ -9,7 +9,7 @@ const page = current;
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">
   Skip to content
   </a>
-  <NativeLegalPage title="Aviso Legal" titleId="aviso-legal">
+  <LegalPage title="Aviso Legal" titleId="aviso-legal">
     <h3 id="titular-del-sitio-web">Titular del Sitio Web</h3>
     <p><strong>Sens*Hac</strong>
     Estudio de Diseño de Interiores</p>
@@ -63,7 +63,7 @@ const page = current;
     <p>Para consultas legales:</p>
     <p><strong>Email</strong>: <a href="mailto:ester@senshac.com">ester@senshac.com</a>
     <strong>Ubicación</strong>: Barcelona, España</p>
-  </NativeLegalPage>
+  </LegalPage>
   <div id="cursor-circle" aria-hidden="true"></div>
   <script is:inline>
     (() => {
