@@ -20,9 +20,10 @@ const travel = (projectList.length / slides.length) * 100;
 const ratioOf = (project) => project.width / project.height;
 const wideWidth = (project) => `max(100cqw, ${ratioOf(project).toFixed(4)} * 100cqh)`;
 const wideTravel = `calc(-1 * (${projectList.map(wideWidth).join(' + ')}))`;
-// Start frame shows this fraction of the first photo's overflow; start and end frames share the offset, so the loop still wraps seamlessly.
-const MOBILE_FOCAL_X = 0.5;
-const wideStart = `calc((${wideWidth(projectList[0])} - 100cqw) * ${MOBILE_FOCAL_X})`;
+// Start frame sits at the right end of the first photo plus the desktop peek (--carousel-peek), so a sliver of the
+// next photo and the divider hint at horizontal scrolling. Start and end frames share the offset (the trailing copies
+// cover it), so the loop still wraps seamlessly; image sizes are unchanged.
+const wideStart = `calc(${wideWidth(projectList[0])} - 100cqw + var(--carousel-peek))`;
 // Keep the same px/s as the desktop feel on a reference 390x844 phone (SECONDS_PER_SLIDE per 100vw of travel).
 const REF_W = 390;
 const REF_H = 844;
@@ -130,8 +131,8 @@ const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project)
     to { transform: translate3d(calc(var(--carousel-travel-wide) - var(--carousel-start-wide)), 0, 0); }
   }
 
-  /* Mobile: natural-width, full-height photos extend offscreen. The next-image peek is deliberately dropped here:
-     photos wider than the phone already run offscreen, and forcing a peek would squeeze or crop them again. */
+  /* Mobile: natural-width, full-height photos extend offscreen; the first frame is offset (--carousel-start-wide)
+     so the next photo peeks in at the right edge without changing any slide width. */
   @media (max-width: 767px) {
     .project-carousel__track {
       width: max-content;
