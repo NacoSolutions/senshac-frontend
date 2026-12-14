@@ -1,20 +1,56 @@
 # Sens*hac frontend
 
-Static Astro site for the Sens*hac landing page and localized contact, consultation, and legal routes.
+Static Astro site for the Sens*hac landing page and its localized contact, consultation, and legal routes.
 
-Localized homepages use `/es/`, `/en/`, and `/ca/`; interior routes keep the same slug under each locale. `/` redirects to the Spanish homepage. Locale menus preserve the current route, and canonical, hreflang, and sitemap URLs use the locale paths.
+Status labels used across these docs:
 
-## Build
+- **Live**: what `main` serves to `senshac.com` today.
+- **Dev**: what this branch builds and what is ready to promote.
+- **Planned**: not shipped. Do not treat as current behavior.
 
-Cloudflare Pages build command: `bash build.sh`
+## Quick start
 
-The script installs dependencies with Bun's frozen lockfile and builds Astro into `dist/`. Static files in `public/` (including Pages admin, redirects, metadata, icons, and legacy route assets) are copied by Astro. Astro generates the locale-aware sitemap. Pages Functions remain in `functions/` and are deployed by Cloudflare Pages.
+Requires Bun `1.4.4` (pinned in `package.json` as `packageManager`).
 
-### Runtimes
+```bash
+bun install --frozen-lockfile   # install from bun.lock
+bun run dev                     # local dev server
+bun run build                   # OG card, Astro build, localized 404 step into dist/
+bun run preview                 # serve dist/ locally
+bun tests/build-artifacts.mjs   # OG PNG/SVG and localized 404 checks
+```
 
-- Build scripts are Bun: `generate:og` runs `bun scripts/generate-og.mjs`, and the localized 404 step runs `bun scripts/flatten-localized-404.mjs`. Node built-in imports (`node:fs/promises`, `node:url`) run fine under Bun.
-- Astro's CLI bin is a Node shebang (`#!/usr/bin/env node`). A plain `astro build` under `bun run` would still start Node, so the build script uses `bun --bun astro build` to run it under Bun. This was verified with a `node` shim on `PATH` that fails on any call: the build still succeeds and `dist/` is byte-identical to the Node-built output.
-- `build.sh` stays a thin wrapper: `bun install --frozen-lockfile` then `bun run build`. The Cloudflare command is unchanged. The pinned Bun version is `packageManager` in `package.json` (`bun@1.4.4`).
-- `scripts/sync-pages.mjs` was removed: it pointed to the retired `cutover.senshac.com` and no file in the repo referenced it.
+`bash build.sh` is the Cloudflare Pages build command for dev. It runs `bun install --frozen-lockfile` and then `bun run build`. See [docs/deployment.md](docs/deployment.md).
 
-Checks: `bun tests/build-artifacts.mjs` verifies the OG PNG (1200x630) and SVG viewBox, and that each localized `404.html` is a regular HTML file.
+## Routes and locales
+
+- Homepages: `/es/`, `/en/`, `/ca/`. `/` redirects to `/es/`.
+- Interior routes keep the same slug under each locale (for example `/en/contact/`, `/ca/consultation/`).
+- Canonical, hreflang, and sitemap URLs use locale paths. Locale menus keep the current route.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/pages/` | Astro routes |
+| `src/components/` | Page and chrome components (`Header`, `Footer`, `LanguagePicker`, `ThemePicker`, forms) |
+| `src/layouts/PageLayout.astro` | Shared shell: head, photo backdrop, chrome, pre-paint theme script |
+| `src/styles/` | Tokens: chrome, typography, brand mark, mobile shells |
+| `src/scripts/` | Client behavior: `chrome-menu.js` (Alpine), turnstile form, reveal lifecycle |
+| `src/data/` | Locale copy and structured data (see [docs/content-boundary.md](docs/content-boundary.md)) |
+| `functions/_middleware.js` | Pages Functions: Markdown negotiation for `.md` and `Accept: text/markdown` |
+| `public/` | Static files copied into `dist/`, including Pages admin config and `_redirects` |
+| `scripts/` | Build helpers: `generate-og.mjs`, `flatten-localized-404.mjs`, and `og-assets/` |
+| `tests/` | Browser (CDP) and artifact checks |
+
+## Runtime notes
+
+- **Alpine.js** (`alpinejs` 3) is shipped and drives the language menu. Theme controls exist but are hidden by default (see [DESIGN.md](DESIGN.md)).
+- **Astro's CLI** has a Node shebang, so `build` runs `bun --bun astro build`.
+- Build helpers are Bun scripts. Node built-ins (`node:fs/promises`, `node:url`) run under Bun.
+
+## Docs
+
+- [DESIGN.md](DESIGN.md): grid, spacing, typography, backdrop and chrome states, accessibility, social card rules, planned scope.
+- [docs/deployment.md](docs/deployment.md): Pages build, preflight, smoke test, rollback, preview versus production.
+- [docs/content-boundary.md](docs/content-boundary.md): where editable content lives today, and the planned CMS separation (planned).
