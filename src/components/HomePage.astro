@@ -33,10 +33,18 @@ const copy = homeCopy[lang] ?? homeCopy.es;
       overflow: hidden;
     }
 
-    /* Header + hero fill the initial viewport; the footer follows in normal flow below it. */
-    :global(body.homepage-backdrop .page-hero) {
+    /* Header + hero + compact footer fill the initial viewport; the footer reserves its own height at the bottom.
+       Very short or zoomed viewports keep a minimum hero height and scroll instead of clipping. */
+    :global(body.homepage-backdrop .page) {
       display: flex;
       min-height: 100svh;
+      flex-direction: column;
+    }
+
+    :global(body.homepage-backdrop .page-hero) {
+      display: flex;
+      flex: 1 0 auto;
+      min-height: max(calc(100svh - var(--chrome-footer-height)), 24rem);
       flex-direction: column;
     }
 

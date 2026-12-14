@@ -51,15 +51,21 @@ const labels = {
     sync();
     reduced.addEventListener('change', sync);
     // Footer in view: hold the current offset and cancel any pending autoplay; when the hero is back, wait again.
+    // The compact footer is inside the first viewport at rest, so only a footer the visitor scrolled to counts.
     const footer = document.querySelector('.site-footer-surface');
     if (footer && 'IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        // The footer sits exactly at the viewport bottom on load; edge contact (ratio 0) is not "in view".
-        footerVisible = entry.isIntersecting && entry.intersectionRatio > 0;
+      let intersecting = false;
+      const update = () => {
+        footerVisible = intersecting && window.scrollY > 1;
         const state = track.dataset.state;
         if (footerVisible && (state === 'waiting' || state === 'playing' || state === 'tap-paused')) setState('footer');
         else if (!footerVisible && state === 'footer') setState('waiting');
+      };
+      new IntersectionObserver(([entry]) => {
+        intersecting = entry.isIntersecting && entry.intersectionRatio > 0;
+        update();
       }, { threshold: [0, 0.001, 0.01] }).observe(footer);
+      window.addEventListener('scroll', update, { passive: true });
     }
     button.hidden = false;
     button.addEventListener('click', (event) => {

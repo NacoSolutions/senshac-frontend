@@ -4,6 +4,8 @@
   /* Top inset for header and footer: base spacing scaled by the golden ratio (~1.618). */
   --chrome-golden-ratio: 1.618;
   --chrome-golden-inset: calc(var(--chrome-vertical-space) * var(--chrome-golden-ratio));
+  /* Compact footer height reserved at the bottom of the first viewport (home, projects); PageLayout replaces it with the measured value. */
+  --chrome-footer-height: 5rem;
   --chrome-header-top-inset: var(--chrome-golden-inset);
   --chrome-opaque-background: #fff;
   --chrome-header-background: rgb(255 255 255 / 95%);
@@ -126,7 +128,6 @@
 :where(body.body--long-form) .site-header .lang-menu a:hover,
 :where(body.body--long-form) .site-header .lang-menu a:focus-visible { background: rgb(255 255 255 / 12%); color: #fff; }
 :where(body.body--long-form) .site-footer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; }
-:where(body.body--long-form) .site-footer .footer-credit { display: flex; gap: 0.3rem; }
 @media (max-width: 640px) {
 	:where(body.body--long-form) .site-header { flex-wrap: wrap; gap: 0.75rem 1rem; }
 	:where(body.body--long-form) .site-header .header-nav { order: 3; }
