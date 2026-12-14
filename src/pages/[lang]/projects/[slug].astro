@@ -23,12 +23,25 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
       eager
     />
     <div class="project-hero__scrim" aria-hidden="true"></div>
-    <div class="project-hero__content">
+    <div class="project-hero__bar" data-hero-bar>
       <h1 class="project-hero__title">{project.title}</h1>
       <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
     </div>
   </main>
 </PageLayout>
+<script>
+  // The shared header is out of flow (fixed) on project pages: reserve its height so the row sits directly beneath it.
+  const bar = document.querySelector<HTMLElement>('[data-hero-bar]');
+  const surface = document.querySelector<HTMLElement>('.site-header-surface');
+  if (bar && surface) {
+    const sync = () => {
+      const offset = getComputedStyle(surface).position === 'fixed' ? surface.offsetHeight : 0;
+      bar.style.setProperty('--hero-header-offset', `${offset}px`);
+    };
+    sync();
+    new ResizeObserver(sync).observe(surface);
+  }
+</script>
 <style>
   :global(body:has(.project-hero)) { background-color: #0d0d0d; }
 
@@ -60,20 +73,25 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
       linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%);
   }
 
-  /* Same shell and 12-column grid as the homepage hero: text starts at column 5 on tablet and up. */
-  .project-hero__content {
-    position: absolute;
+  /* In normal flow under the shared header: title and trigger scroll away together, whatever the header does.
+     Same shell width as the header so both edges line up with the brand mark and the language picker. */
+  .project-hero__bar {
+    position: relative;
     z-index: 1;
-    inset-inline: 0;
-    bottom: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-    gap: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    box-sizing: border-box;
     width: var(--page-shell-width);
     margin-inline: auto;
-    padding-bottom: clamp(2rem, 5vh, 4rem);
+    /* Fallback until the script measures the header; close to its real height (desktop / mobile). */
+    padding-top: calc(var(--hero-header-offset, 4.75rem) + clamp(1rem, 3vh, 2rem));
     color: #fff;
+  }
+
+  @media (max-width: 767px) {
+    .project-hero__bar { --hero-header-offset: 6.75rem; }
   }
 
   .project-hero__title {
@@ -84,15 +102,9 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     line-height: 1.08;
     letter-spacing: -0.01em;
     text-wrap: balance;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
-  @media (min-width: 768px) {
-    .project-hero__content {
-      width: min(100% - 3rem, 88vw);
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: calc(var(--spacing, 0.25rem) * 6);
-    }
-
-    .project-hero__content > :global(*) { grid-column: 5 / -1; }
-  }
+  .project-hero__bar > :global(.info-modal-root) { flex: none; }
 </style>
