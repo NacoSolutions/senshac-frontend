@@ -21,7 +21,7 @@ Status labels: **Live** (what `senshac.com` serves today), **Dev** (what this br
 1. `bun install --frozen-lockfile` clean.
 2. `bun run build` passes.
 3. `bun tests/build-artifacts.mjs` passes: OG PNG is 1200×630, SVG viewBox correct, each localized `404.html` is a regular file.
-4. Browser checks for the changed area (for example `tests/verify-site.mjs`, `tests/chrome-footer-states.mjs`, `tests/photo-backdrop-parity.mjs`).
+4. Browser checks for the changed area (for example `tests/verify-site.mjs`, `tests/chrome-footer-states.mjs`, `tests/photo-backdrop-parity.mjs`, `tests/story-gestures.mjs`).
 5. Check which forms the change touches. The contact and consultation forms post to `https://senshac-backend.estercobles.workers.dev` (native POST with a Turnstile token). Their endpoint is an external dependency.
 
 ## Smoke test (after a deploy)
