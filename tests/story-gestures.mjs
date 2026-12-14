@@ -38,7 +38,7 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['mobile', 39
     check(Math.abs(g.storyTop) < 1 && Math.abs(g.storyBottom - g.vh) < 1, `${label}: story fills viewport`);
     check(g.footerBottom <= g.vh + 1 && g.footerTop >= g.vh * 0.5, `${label}: footer inside viewport at bottom`);
     check(g.progBottom > g.footerTop && g.progBottom < g.footerTop + 40, `${label}: progress sits at the footer top`);
-    check(/0, 0, 0, 0\)|transparent/.test(g.rules), `${label}: no duplicate footer rule`);
+    check(!/0, 0, 0, 0\)|transparent/.test(g.rules), `${label}: shared 1px footer divider is kept (${g.rules})`);
     check(g.sw <= g.cw && g.sh <= g.vh + 1, `${label}: no overflow / no page scroll`);
     const y = Math.round(h * 0.4);
     if (!mobile) {
@@ -76,7 +76,7 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['mobile', 39
       await sleep(900);
       check(await ev(`document.querySelector('[data-story-track]').scrollLeft > 100`), `${label}: ArrowRight steps to next panel`);
       const bar = await ev(`document.querySelector('[data-story-progress]').style.transform`);
-      check(/scaleX\((0\.\d+|1)\)/.test(bar) && bar !== 'scaleX(0)', `${label}: progress follows scroll (${bar})`);
+      check(/translateX\([1-9][\d.]*px\)/.test(bar), `${label}: progress thumb follows scroll (${bar})`);
     } else {
       await ev(`document.querySelector('[data-story-track]').scrollLeft = 0`);
       await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 320, y }] });
