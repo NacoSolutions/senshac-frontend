@@ -29,14 +29,14 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
   <main id="main">
     {story ? (
       <HorizontalStory lang={lang} panels={story.panels} ui={story.ui} hero={project} version={mediaVersion}>
-        <h1 class="project-hero__title project-hero__title--story">{project.title}</h1>
-        <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
+        <h1 class="project-hero__title" id="project-title">{project.title}</h1>
+        <ProjectInfoModal lang={lang} titleId="project-title" subtitle={details.subtitle} facts={details.facts} />
       </HorizontalStory>
     ) : (
       <div class="project-hero">
         <div class="project-hero__bar" data-hero-bar>
-          <h1 class="project-hero__title">{project.title}</h1>
-          <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
+          <h1 class="project-hero__title" id="project-title">{project.title}</h1>
+          <ProjectInfoModal lang={lang} titleId="project-title" subtitle={details.subtitle} facts={details.facts} />
         </div>
       </div>
     )}
@@ -70,9 +70,9 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     position: relative;
     z-index: 1;
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem 1.5rem;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0 1rem;
     box-sizing: border-box;
     width: var(--page-shell-width);
     margin-inline: auto;
@@ -85,25 +85,22 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     .project-hero__bar { --hero-header-offset: 6.75rem; }
   }
 
+  /* Desktop: title and info group sit right-aligned in the right two-thirds of the shell. */
+  @media (min-width: 768px) {
+    .project-hero__bar { padding-inline-start: calc(var(--page-shell-width) / 3); }
+  }
+
   .project-hero__title {
     margin: 0;
     font-family: var(--site-font-display, "Jozsika", Georgia, serif);
-    font-size: var(--type-h1);
+    font-size: var(--type-h3);
     font-weight: 300;
-    line-height: 1.08;
+    line-height: 1.15;
     letter-spacing: -0.01em;
+    text-align: end;
     text-wrap: balance;
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  /* Story pilot: smaller Sinteca Regular title, top left. */
-  .project-hero__title--story {
-    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-    font-size: var(--type-h3);
-    font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: 0;
   }
 
   .project-hero__bar > :global(.info-modal-root),
