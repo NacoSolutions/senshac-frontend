@@ -77,9 +77,20 @@ const bindSubmit = (form) => {
   });
 };
 
+// Preview overrides (preview Worker + sitekey) apply only on the override host.
+// Any other host, such as a branch preview, gets the production action and sitekey.
+const applyHostGuard = (form) => {
+  const { overrideHost, fallbackAction, fallbackSitekey } = form.dataset;
+  if (!overrideHost || window.location.hostname === overrideHost) return;
+  if (fallbackAction) form.action = fallbackAction;
+  const widget = form.querySelector(WIDGET_SELECTOR);
+  if (widget && fallbackSitekey) widget.dataset.sitekey = fallbackSitekey;
+};
+
 export const initTurnstileForm = (form, { success = null, error = null } = {}) => {
   if (!form || form.dataset.turnstileFormBound === 'true') return;
   form.dataset.turnstileFormBound = 'true';
+  applyHostGuard(form);
   applyUrlStatus(form, success, error);
   const preload = () => { void loadTurnstile(); };
   form.addEventListener('focusin', preload, { once: true });

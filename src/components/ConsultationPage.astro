@@ -5,8 +5,9 @@ interface Props {
   lang: 'es' | 'ca' | 'en';
 }
 
-import { inquiryFormAction } from '../utils/inquiry-endpoint.mjs';
+import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
 const { lang } = Astro.props;
+const inquiry = inquiryFormConfig(lang, import.meta.env);
 const text = consultationPages[lang] ?? consultationPages.es;
 ---
 <main id="main" class="min-h-screen">
@@ -70,13 +71,16 @@ const text = consultationPages[lang] ?? consultationPages.es;
             <form
               id="consultation-form"
               class="consultation-form space-y-5"
-              action={inquiryFormAction(lang)}
+              action={inquiry.action}
+              data-fallback-action={inquiry.fallbackAction}
+              data-fallback-sitekey={inquiry.fallbackSitekey}
+              data-override-host={inquiry.overrideHost}
               method="POST"
               enctype="multipart/form-data"
               data-error-messages={JSON.stringify(text.errors)}
             >
               <input type="hidden" name="mode" value="consultation" />
-              <div class="cf-turnstile" data-sitekey="0x4AAAAAACIMTVvMg1ICqqBc" data-size="invisible"></div>
+              <div class="cf-turnstile" data-sitekey={inquiry.sitekey} data-size="invisible"></div>
               <input type="hidden" name="cf-turnstile-response" id="consultation-turnstile-response" />
               <label class="consultation-form__field text-sm font-medium">
                 <span>{text.nameLabel}</span>
