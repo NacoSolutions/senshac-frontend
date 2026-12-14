@@ -101,14 +101,14 @@ const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project)
     overflow: hidden;
   }
 
-  /* 2 CSS px divider between neighbouring photos: an overlay on each slide's right edge, so widths, drag math and
+  /* 3 CSS px divider between neighbouring photos: an overlay on each slide's right edge, so widths, drag math and
      the seam are untouched. Every slide (including the trailing copies) carries it, so the loop seam matches. */
   .project-carousel__slide::after {
     content: "";
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
-    width: 2px;
+    width: 3px;
     background: rgba(255, 255, 255, 0.6);
     pointer-events: none;
   }
