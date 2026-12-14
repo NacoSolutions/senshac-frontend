@@ -4,16 +4,24 @@ import { mediaVersion, projectList } from '../lib/project-pages.mjs';
 
 const { lang = 'es' } = Astro.props;
 const SECONDS_PER_SLIDE = 30;
-const slides = [...projectList.map((project) => ({ project, duplicate: false })), { project: projectList[0], duplicate: true }];
+// Two trailing copies (first and second project): the loop end frame must show a duplicate of slide 0 plus a duplicate
+// of slide 1 peeking in at the right, matching the start frame.
+const PEEK_COPIES = 2;
+const slides = [
+  ...projectList.map((project) => ({ project, duplicate: false })),
+  ...projectList.slice(0, PEEK_COPIES).map((project) => ({ project, duplicate: true })),
+];
 const trackWidth = slides.length * 100;
 const travel = (projectList.length / slides.length) * 100;
 ---
 <div class="project-carousel" aria-hidden="true">
-  <!-- Linear river: the track translates left at constant speed. The trailing copy of the first slide
-       makes the end frame identical to the start frame, so the loop wraps without a jump. -->
+  <!-- Linear river: the track translates left at constant speed. The whole loop is offset left by the peek width so the
+       next image shows at the right edge on the first frame; start and end share that offset, and the trailing copies
+       make the end frame identical to the start frame, so the loop wraps without a jump. -->
   <div
     class="project-carousel__track"
     data-carousel-track
+    data-loop-slides={projectList.length}
     style={`--carousel-width: ${trackWidth}%; --carousel-travel: -${travel}%; --carousel-duration: ${SECONDS_PER_SLIDE * projectList.length}s;`}
   >
     {slides.map(({ project, duplicate }, index) => (
@@ -25,7 +33,7 @@ const travel = (projectList.length / slides.length) * 100;
           mediaSlot="full"
           width={project.width}
           height={project.height}
-          eager={index < 2}
+          eager={index < 2 || duplicate}
         />
       </div>
     ))}
@@ -38,6 +46,8 @@ const travel = (projectList.length / slides.length) * 100;
   body:has(.project-carousel) { background-color: #0d0d0d; }
 
   .project-carousel {
+    /* Reversible hint: set to 0px to restore the unshifted first frame. */
+    --carousel-peek: min(6vw, 64px);
     position: fixed;
     z-index: -1;
     inset: 0;
@@ -82,8 +92,8 @@ const travel = (projectList.length / slides.length) * 100;
   }
 
   @keyframes project-carousel-flow {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(var(--carousel-travel), 0, 0); }
+    from { transform: translate3d(calc(-1 * var(--carousel-peek)), 0, 0); }
+    to { transform: translate3d(calc(var(--carousel-travel) - var(--carousel-peek)), 0, 0); }
   }
 
   .project-carousel__scrim {
