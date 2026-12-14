@@ -1,4 +1,4 @@
-import nativePages from '../data/native-pages.json';
+import pageMetadata from '../data/page-metadata.json';
 import projects from '../data/projects.json';
 import { locales } from './locales.js';
 
@@ -12,9 +12,9 @@ export function projectPaths() {
   return locales.flatMap((lang) => projectList.map((project) => ({ params: { lang, slug: project.slug } })));
 }
 
-// Reuses the shared native page head (icons, fonts, social image) and swaps the localized text.
+// Reuses the shared home page head (icons, fonts, social image) and swaps the localized text.
 export function pageFor({ lang, route, title, description }) {
-  const base = nativePages.find((entry) => entry.route === '/');
+  const base = pageMetadata.find((entry) => entry.route === '/');
   const fullTitle = `${title} - Sens*Hac`;
   const textFor = (entry) => {
     const { name, property } = entry.attributes ?? {};

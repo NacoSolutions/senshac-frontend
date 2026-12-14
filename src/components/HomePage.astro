@@ -2,7 +2,7 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import ProjectCarousel from './ProjectCarousel.astro';
 import ProjectCarouselControl from './ProjectCarouselControl.astro';
-import pages from '../data/native-pages.json';
+import pages from '../data/page-metadata.json';
 const { lang = 'es' } = Astro.props;
 const current = pages.find((entry) => entry.route === '/');
 const page = { ...current, lang };

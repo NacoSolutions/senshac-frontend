@@ -25,7 +25,7 @@ Brand faces, as the site uses them:
 | Star (`*`) and mono labels | Space Mono Bold | `.brand-mark__star` |
 
 - **Dev.** Type scale tokens live in `src/styles/typography.css`: `--type-h1`, `--type-hero-title`, `--type-body`, `--type-label`, `--type-legal-*`.
-- **Dev.** Legal pages: body `1.125rem`, title `1.125rem × 1.618`, measure `68ch` (`NativeLegalPage.astro`).
+- **Dev.** Legal pages: body `1.125rem`, title `1.125rem × 1.618`, measure `68ch` (`LegalPage.astro`).
 - **Licence.** Sinteca is proprietary. The site serves it from the media host. The repository commits only SIL OFL 1.1 faces (Jozsika Light, Space Mono Bold) for the social card.
 
 ## Backdrop and chrome states
