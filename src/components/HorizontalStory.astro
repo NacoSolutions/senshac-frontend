@@ -1,50 +1,44 @@
 ---
-// Continuous horizontal story: a native scroll-snap track (swipe, trackpad, keyboard) between the hero and the shared footer.
-// Vertical wheel/touch is never captured, so the page keeps scrolling normally. No auto motion.
+// Continuous horizontal story as one full-viewport strip: the project photo is panel 1, followed by the story panels.
+// A native scroll-snap track (swipe, trackpad, keyboard) sits behind the shared header; the default slot holds the
+// title and info control. Vertical wheel/touch is never captured, so the page keeps scrolling to the footer. No auto motion.
 import StoryPanel from './story/StoryPanel.astro';
+import R2Picture from './R2Picture.astro';
 
 interface Props {
   lang: string;
   panels: any[];
-  ui: Record<string, { region: string; next: string; prev: string; hint: string }>;
+  ui: Record<string, { region: string }>;
+  hero: { mediaId: string; width: number; height: number; alt: Record<string, string> };
   version?: string;
 }
 
-const { lang, panels, ui, version } = Astro.props;
+const { lang, panels, ui, hero, version } = Astro.props;
 const copy = ui[lang];
 ---
 <section class="story" data-story aria-label={copy.region}>
+  <div class="story__bar" data-hero-bar><slot /></div>
   <div class="story__track" data-story-track tabindex="0" role="group" aria-roledescription="carousel" aria-label={copy.region}>
+    <figure class="story-panel story-panel--hero" data-story-panel>
+      <R2Picture id={hero.mediaId} alt={hero.alt[lang]} mediaSlot="full" width={hero.width} height={hero.height} version={version} eager class="story-hero-picture" />
+    </figure>
     {panels.map((panel) => <StoryPanel panel={panel} lang={lang} version={version} />)}
   </div>
-  <div class="story__controls" data-story-controls hidden>
-    <span class="story__progress" aria-hidden="true"><span data-story-progress></span></span>
-    <button type="button" class="story__button" data-story-prev aria-label={copy.prev}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-    </button>
-    <button type="button" class="story__button" data-story-next aria-label={copy.next}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-    </button>
-  </div>
+  <div class="story__progress" aria-hidden="true"><span data-story-progress></span></div>
 </section>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((root) => {
     const track = root.querySelector<HTMLElement>('[data-story-track]')!;
-    const controls = root.querySelector<HTMLElement>('[data-story-controls]')!;
-    const prev = root.querySelector<HTMLButtonElement>('[data-story-prev]')!;
-    const next = root.querySelector<HTMLButtonElement>('[data-story-next]')!;
     const bar = root.querySelector<HTMLElement>('[data-story-progress]')!;
     const panels = [...track.querySelectorAll<HTMLElement>('[data-story-panel]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-    const left = (panel: HTMLElement) => panel.offsetLeft - (parseFloat(getComputedStyle(track).paddingLeft) || 0);
+    const left = (panel: HTMLElement) => panel.offsetLeft - (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
     const max = () => track.scrollWidth - track.clientWidth;
 
     const sync = () => {
       const x = track.scrollLeft;
-      prev.disabled = x <= 2;
-      next.disabled = x >= max() - 2;
       bar.style.transform = `scaleX(${max() > 0 ? Math.min(1, x / max()) : 1})`;
     };
 
@@ -59,9 +53,6 @@ const copy = ui[lang];
       track.scrollTo({ left: to, behavior: reduced.matches ? 'auto' : 'smooth' });
     };
 
-    controls.hidden = false;
-    prev.addEventListener('click', () => step(-1));
-    next.addEventListener('click', () => step(1));
     track.addEventListener('keydown', (event) => {
       if (event.target !== track || event.altKey || event.ctrlKey || event.metaKey) return;
       const key = event.key;
@@ -85,8 +76,9 @@ const copy = ui[lang];
 <style is:global>
   .story {
     --story-gap: clamp(0.75rem, 2vw, 1.5rem);
-    --story-top: calc(var(--header-offset, 5rem) + 0.75rem);
-    --story-bottom: 4.25rem;
+    --story-top: calc(var(--header-offset, 5rem) + 4.5rem); /* header + title row */
+    --story-bottom: 3.5rem;
+    --story-peek: clamp(2.5rem, 7vw, 5.5rem); /* next panel shows past the photo: the only cue to scroll */
     --story-side: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
     position: relative;
     z-index: 1; /* above the footer glyph, whose line box overhangs upward */
@@ -96,13 +88,43 @@ const copy = ui[lang];
     color: var(--frost-fg);
   }
 
+  /* Dark top veil keeps the white header, title and info control legible over every panel and theme. */
+  .story::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: calc(var(--story-top) + 1rem);
+    pointer-events: none;
+    background: linear-gradient(180deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%));
+  }
+
+  .story__bar {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--header-offset, 5rem) + clamp(0.5rem, 1.5vh, 1rem));
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    box-sizing: border-box;
+    width: var(--page-shell-width);
+    margin-inline: auto;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .story__bar > * { pointer-events: auto; }
+
   .story__track {
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: var(--story-gap);
     height: 100%;
-    padding: var(--story-top) var(--story-side) var(--story-bottom);
+    padding: var(--story-top) 0 var(--story-bottom);
     overflow: auto hidden;
     container-type: size;
     scroll-snap-type: x proximity;
@@ -112,9 +134,33 @@ const copy = ui[lang];
   }
 
   .story__track::-webkit-scrollbar { display: none; }
+
+  /* End inset after the last panel (the photo panel is full-bleed, so the track itself has no side padding). */
+  .story__track::after { content: ""; flex: none; width: calc(var(--story-side) - var(--story-gap)); }
   .story__track:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: -4px; }
 
   .story-panel { flex: none; margin: 0; scroll-snap-align: start; }
+
+  /* Panel 1: the project photo, full-bleed and full height (cancels the track's vertical padding), short of the right edge by the peek. */
+  .story-panel--hero {
+    position: relative;
+    box-sizing: border-box;
+    width: calc(100cqw - var(--story-peek));
+    height: calc(100cqh + var(--story-top) + var(--story-bottom));
+    margin-block: calc(-1 * var(--story-top)) calc(-1 * var(--story-bottom));
+    overflow: hidden;
+    background: #0d0d0d;
+  }
+
+  .story-panel--hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%);
+  }
+
+  .story-hero-picture, .story-hero-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   /* Text panels: readable frosted column; scrolls inside only when a long block cannot fit the track height. */
   .story-panel--text {
@@ -210,39 +256,20 @@ const copy = ui[lang];
     text-transform: uppercase;
   }
 
-  .story__controls {
-    position: absolute;
-    inset: auto var(--story-side) 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
+  /* Thin progress line: filled share = scroll position. Decorative, fixed safe inset, no controls. */
   .story__progress {
-    flex: 1;
-    height: 2px;
-    margin-right: 0.5rem;
-    background: var(--frost-divider);
+    position: absolute;
+    z-index: 2;
+    left: var(--story-side);
+    right: var(--story-side);
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    height: 3px;
     overflow: hidden;
+    border-radius: 2px;
+    background: rgb(0 0 0 / 40%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 25%);
+    pointer-events: none;
   }
 
-  .story__progress span { display: block; height: 100%; background: currentcolor; transform: scaleX(0); transform-origin: left; }
-
-  .story__button {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--frost-bg);
-    color: var(--frost-fg);
-    box-shadow: var(--frost-shadow);
-    cursor: pointer;
-  }
-
-  .story__button svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .story__button:disabled { opacity: 0.35; cursor: default; }
-  .story__button:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: 3px; }
+  .story__progress span { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
 </style>
