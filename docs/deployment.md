@@ -1,0 +1,50 @@
+# Deployment
+
+Status labels: **Live** (what `senshac.com` serves today), **Dev** (what this branch builds), **Planned**.
+
+## What is live today
+
+- **Live.** `main` is a static "Coming Soon" page (`index.html`, `<title>Sens*hac</title>`). It has no `package.json`, no Astro build, and no build step.
+- **Live.** Its README deploys it from the repo root with `wrangler pages deploy . --project-name senshac-coming-soon --branch main`. Custom domains are attached in the Cloudflare dashboard.
+- **Live.** `main` is not the site described in the rest of this document. Do not run the dev build steps against production.
+
+## Dev build (Pages command)
+
+- **Dev.** Cloudflare Pages build command: `bash build.sh`.
+- **Dev.** `build.sh` is a thin wrapper: `bun install --frozen-lockfile`, then `bun run build`. The command is a wrapper today and is not yet the native Bun command, which is the intended end state.
+- **Dev.** `bun run build` runs, in order: `generate:og` (`bun scripts/generate-og.mjs`), `bun --bun astro build` (output `dist/`), and `bun scripts/flatten-localized-404.mjs`.
+- **Dev.** Pinned Bun: `bun@1.4.4` (`packageManager`). `bun.lock` must be committed and current; `--frozen-lockfile` fails when it is not.
+- **Dev.** Pages Functions in `functions/` deploy with the site. The middleware only negotiates Markdown for `.md` paths and `Accept: text/markdown`.
+
+## Preflight (before merge or promotion)
+
+1. `bun install --frozen-lockfile` clean.
+2. `bun run build` passes.
+3. `bun tests/build-artifacts.mjs` passes: OG PNG is 1200×630, SVG viewBox correct, each localized `404.html` is a regular file.
+4. Browser checks for the changed area (for example `tests/verify-site.mjs`, `tests/chrome-footer-states.mjs`, `tests/photo-backdrop-parity.mjs`).
+5. Check which forms the change touches. The contact and consultation forms post to `https://senshac-backend.estercobles.workers.dev` (native POST with a Turnstile token). Their endpoint is an external dependency.
+
+## Smoke test (after a deploy)
+
+- Homepages: `/es/`, `/en/`, `/ca/` return 200 HTML with the expected `<title>`.
+- `/` redirects to `/es/`.
+- `/images/senshac-social.png` is 1200×630.
+- `/en/contact/`, `/en/consultation/`: form renders, Turnstile widget loads.
+- Language menu switches locale and keeps the route.
+
+## Rollback
+
+- **Dev.** Pages keeps prior deployments. Roll back by promoting the previous successful deployment in the Cloudflare dashboard.
+- **Live.** Do not change production settings from a feature branch. Promotion and rollback decisions belong to the coordinator.
+
+## Preview versus production
+
+- **Dev.** Non-production branch deployments are previews. Verify the preview URL before promoting `dev`.
+- **Dev.** Production is the `production` branch of the Pages project (confirm in the dashboard; the repo does not record it).
+- **Planned.** A documented production branch and cutover from the Coming Soon page. Not decided in this repo.
+
+## Secrets and settings
+
+- Do not commit secrets, tokens, or account identifiers.
+- Build-time variables read by the site: `PUBLIC_MEDIA_BASE_URL` (default `https://media.senshac.com`), `PUBLIC_MEDIA_ASSET_VERSION`, and `PUBLIC_THEME_PICKER` (set to `1` to show the hidden theme picker; off by default).
+- Editing the CMS admin target (`public/admin/config.yml`) is a content-system change, not a deploy change. See [content-boundary.md](content-boundary.md).
