@@ -1,4 +1,5 @@
 ---
+import { inquiryFormAction } from '../utils/inquiry-endpoint.mjs';
 const { lang = 'es' } = Astro.props;
 const copy = {
   es: {
@@ -92,7 +93,7 @@ const text = copy[lang] ?? copy.es;
                   <p class="m-0 text-lg font-medium">{text.success}</p>
                 </div>
                 <p id="contact-error" class="mb-6 border border-red-300 p-4 text-red-900" role="alert" hidden></p>
-                <form id="direct-contact-form" class="space-y-5" data-error-messages={JSON.stringify(text.errors)} action="https://senshac-backend.estercobles.workers.dev" method="POST">
+                <form id="direct-contact-form" class="space-y-5" data-error-messages={JSON.stringify(text.errors)} action={inquiryFormAction(lang)} method="POST">
                   <input type="hidden" name="mode" value="direct" />
                   <div class="cf-turnstile" data-sitekey="0x4AAAAAACIMTVvMg1ICqqBc" data-size="invisible"></div>
                   <label class="contact-form__field text-sm font-medium">
