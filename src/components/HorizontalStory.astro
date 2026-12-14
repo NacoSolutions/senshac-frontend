@@ -143,6 +143,17 @@ const copy = ui[lang];
     background: linear-gradient(180deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%));
   }
 
+  /* Bottom veil keeps the white footer links legible over light text panels and bright photos. */
+  .story::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: calc(var(--chrome-footer-height) + 1rem);
+    pointer-events: none;
+    background: linear-gradient(0deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%));
+  }
+
   .story__bar {
     position: absolute;
     z-index: 2;
@@ -170,7 +181,7 @@ const copy = ui[lang];
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: var(--story-gap);
+    gap: 0; /* full-bleed canvases sit edge to edge */
     height: 100%;
     padding: var(--story-top) 0 var(--story-bottom);
     overflow: auto hidden;
@@ -191,7 +202,7 @@ const copy = ui[lang];
   body:has(.story) .site-footer .footer-bar { border-top-color: transparent !important; }
 
   /* End inset after the last panel (the photo panel is full-bleed, so the track itself has no side padding). */
-  .story__track::after { content: ""; flex: none; width: calc(var(--story-side) - var(--story-gap)); }
+  .story__track::after { content: ""; flex: none; width: var(--story-side); }
   .story__track:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: -4px; }
 
   .story-panel { flex: none; margin: 0; }
@@ -217,18 +228,33 @@ const copy = ui[lang];
 
   .story-hero-picture, .story-hero-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-  /* Text panels: readable frosted column; scrolls inside only when a long block cannot fit the track height. */
-  .story-panel--text {
+  /* Every panel is a full-height canvas that reaches the viewport top and bottom behind the transparent header and
+     footer (the track's own padding is cancelled), like the photo panel. Photos use intrinsic width at that height
+     (cover); text and contained artwork keep safe padding inside their full-height background. */
+  .story__track { --story-full: calc(100cqh + var(--story-top) + var(--story-bottom)); }
+
+  .story-panel--text,
+  .story-panel--image,
+  .story-panel--group {
     box-sizing: border-box;
+    height: var(--story-full);
+    margin-block: calc(-1 * var(--story-top)) calc(-1 * var(--story-bottom));
+  }
+
+  /* Text panels: frosted full-height column; content centered between the safe insets and scrolls inside when long. */
+  .story-panel--text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     width: min(88cqw, 31rem);
-    max-height: 100cqh;
-    padding: clamp(1.25rem, 3cqh, 2rem);
+    padding: var(--story-top) clamp(1.25rem, 3cqw, 2rem) var(--story-bottom);
     overflow-y: auto;
-    border-radius: 1.5rem;
+    border-radius: 0;
     font-size: var(--type-body-compact);
     line-height: var(--type-leading-relaxed);
   }
 
+  .story-panel--text > * { flex: none; }
   .story-panel--text p { margin: 0; text-wrap: pretty; }
   .story-panel--text p + p { margin-top: 0.9em; }
 
@@ -245,62 +271,77 @@ const copy = ui[lang];
   .story-panel--credits dt { font-weight: 500; }
   .story-panel--credits dd { margin: 0; opacity: 0.75; }
 
+  /* Photo frame: full panel height, intrinsic width from its ratio, cover. */
   .story-frame {
     box-sizing: border-box;
     flex: none;
     overflow: hidden;
-    border-radius: 1rem;
-    aspect-ratio: var(--ratio);
-    height: 100cqh;
-    max-width: 88cqw;
-    background: var(--frost-bg-soft);
+    height: 100%;
+    width: calc(var(--story-full) * var(--rn));
+    background: #0d0d0d;
   }
-
-  /* Contained boards and plans shrink their frame to the picture instead of leaving empty bands. */
-  .story-frame--contain { height: auto; width: min(calc(100cqh * var(--rn)), 88cqw); }
-  .story-panel--image .story-frame--contain { height: auto; }
 
   .story-frame picture, .story-image { display: block; width: 100%; height: 100%; }
   .story-image { object-fit: cover; }
+
+  .story-panel--image { display: flex; flex-direction: column; }
+  .story-panel--group { display: flex; }
+
+  /* Plans, boards and other graphic artwork: full-height dark canvas (white chrome stays legible in both themes),
+     artwork contained inside the safe insets so its labels stay readable and clear of the header and footer. The
+     canvas width follows the contained artwork. */
+  .story-frame--contain {
+    display: flex;
+    flex-direction: column;
+    padding: var(--story-top) var(--story-gap) var(--story-bottom);
+    width: calc(100cqh * var(--rn) + 2 * var(--story-gap));
+    max-width: 100cqw;
+    background: #161616;
+  }
+
+  .story-frame--contain picture { flex: 1; min-height: 0; }
   .story-frame--contain .story-image { object-fit: contain; }
-  .story-frame--contain picture, .story-frame--contain .story-image { height: auto; }
 
-  .story-panel--image .story-frame:not(.story-frame--contain) { height: 100cqh; }
+  /* Contained artwork with a caption: one canvas holds the artwork and, beneath it, the caption. */
+  .story-panel--image:has(.story-panel__caption) {
+    padding: var(--story-top) var(--story-gap) var(--story-bottom);
+    background: #161616;
+    color: #fff;
+  }
+  .story-panel--image:has(.story-panel__caption) .story-frame--contain { flex: 1; min-height: 0; width: calc((100cqh - 4.5rem) * var(--rn)); max-width: calc(100cqw - 2 * var(--story-gap)); padding: 0; background: transparent; }
 
-  .story-panel--image { display: flex; flex-direction: column; gap: 0.5rem; }
-
-  /* Caption sits under the picture and never widens the panel. */
   .story-panel__caption {
     box-sizing: border-box;
     width: 0;
     min-width: 100%;
-    padding: 0.6rem 0.8rem;
-    border-radius: 0.75rem;
+    padding: 0.75rem 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: #fff;
     font-size: var(--type-caption);
     line-height: var(--type-leading-compact);
   }
 
-  .story-panel--group { display: flex; gap: var(--story-gap); height: 100cqh; }
-  .story-panel--group .story-frame:not(.story-frame--contain) { height: 100%; }
-  .story-panel--group .story-frame--contain { align-self: center; }
-
-  .story-panel--stack { flex-direction: column; justify-content: center; width: min(88cqw, calc((100cqh - var(--story-gap)) / 2 * 1.414)); }
-  .story-panel--stack .story-frame { height: auto; width: 100%; max-width: none; }
-
+  /* Before/after grid: three columns by two rows that together fill the full height, no vertical gutters. */
   .story-panel--grid {
-    --cell: calc((100cqh - var(--story-gap)) / 2);
+    --cell-h: calc(var(--story-full) / 2);
     display: grid;
-    grid-template-columns: repeat(3, var(--cell));
-    grid-template-rows: repeat(2, var(--cell));
+    grid-template-columns: repeat(3, calc(var(--cell-h) * 0.9));
+    grid-template-rows: repeat(2, var(--cell-h));
+    gap: 0;
     position: relative;
   }
 
-  .story-panel--grid .story-frame { width: var(--cell); height: var(--cell); aspect-ratio: auto; max-width: none; }
+  .story-panel--grid .story-frame { width: 100%; height: 100%; }
 
   .story-panel__heading {
     position: absolute;
     z-index: 1;
-    top: 0.75rem;
+    top: calc(var(--story-top) + 0.75rem);
     left: 0.75rem;
     margin: 0;
     padding: 0.4rem 0.8rem;
