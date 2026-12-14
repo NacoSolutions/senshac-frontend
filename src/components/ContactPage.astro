@@ -88,12 +88,12 @@ const text = copy[lang] ?? copy.es;
               <p class="m-0 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]">{text.headline}</p>
               <p class="m-0 mt-2 text-white/90 text-lg md:text-xl">{text.intro}</p>
             </div>
-            <div class="contact-block__card rounded-[2rem] bg-white/90 backdrop-blur-[6px] p-6 sm:p-8 lg:p-10 text-black shadow-sm">
+            <div class="contact-block__card frost-card rounded-[2rem] p-6 sm:p-8 lg:p-10">
               <div id="contact-form-container" class="contact-form contact-form--direct" data-contact-mode="direct">
-                <div id="contact-success" class="border border-green-300 p-6 text-green-900" role="status" hidden>
+                <div id="contact-success" class="frost-status--success frost-status--plain border p-6" role="status" hidden>
                   <p class="m-0 text-lg font-medium">{text.success}</p>
                 </div>
-                <p id="contact-error" class="mb-6 border border-red-300 p-4 text-red-900" role="alert" hidden></p>
+                <p id="contact-error" class="frost-status--error frost-status--plain mb-6 border p-4" role="alert" hidden></p>
                 <form id="direct-contact-form" class="space-y-5" data-error-messages={JSON.stringify(text.errors)} action={inquiry.action} method="POST" data-fallback-action={inquiry.fallbackAction} data-fallback-sitekey={inquiry.fallbackSitekey} data-override-host={inquiry.overrideHost}>
                   <input type="hidden" name="mode" value="direct" />
                   <div class="cf-turnstile" data-sitekey={inquiry.sitekey} data-size="invisible"></div>
@@ -117,13 +117,13 @@ const text = copy[lang] ?? copy.es;
                     <span>{text.message}</span>
                     <textarea name="message" required maxlength="4000" rows="5" placeholder={text.placeholder} class="contact-form__control w-full"></textarea>
                   </label>
-                  <label class="flex items-start gap-3 text-sm text-gray-700">
+                  <label class="flex items-start gap-3 text-sm frost-muted">
                     <input type="checkbox" name="privacy" value="accepted" required class="mt-1 h-4 w-4 shrink-0" />
                     <span>{text.privacy}</span>
                   </label>
                   <input type="hidden" name="cf-turnstile-response" id="cf-turnstile-response" />
                   <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                    <button type="submit" class="bg-black px-8 py-4 text-sm tracking-wider text-white hover:bg-gray-800 transition-colors cursor-pointer">{text.submit}</button>
+                    <button type="submit" class="frost-action px-8 py-4 text-sm tracking-wider transition-colors cursor-pointer">{text.submit}</button>
                   </div>
                 </form>
               </div>
@@ -156,7 +156,7 @@ const text = copy[lang] ?? copy.es;
   .contact-form input::placeholder,
   .contact-form textarea::placeholder {
     opacity: 1;
-    color: #9ca3af;
+    color: var(--frost-placeholder);
   }
   .contact-form .contact-form__control {
     box-sizing: border-box;
@@ -171,12 +171,12 @@ const text = copy[lang] ?? copy.es;
     line-height: var(--type-leading-relaxed);
     background: transparent;
     border: 0;
-    border-bottom: 1px solid #555;
+    border-bottom: 1px solid var(--frost-control-border);
     border-radius: 0;
   }
   .contact-form textarea.contact-form__control { min-height: 6rem; resize: vertical; }
-  .contact-form .contact-form__control:focus { border-bottom-color: #000; outline: none; }
-  .contact-form .contact-form__control:focus-visible { border-bottom-color: #000; outline: 2px solid; outline-offset: 2px; }
+  .contact-form .contact-form__control:focus { border-bottom-color: var(--frost-control-border-focus); outline: none; }
+  .contact-form .contact-form__control:focus-visible { border-bottom-color: var(--frost-control-border-focus); outline: 2px solid; outline-offset: 2px; }
   @media (max-width: 767px) {
     .contact-block__grid { display: flex; flex-direction: column; gap: 2rem; }
     .contact-block__links, .contact-block__form { width: 100%; }
