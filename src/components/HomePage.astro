@@ -3,14 +3,11 @@ import PageLayout from '../layouts/PageLayout.astro';
 import ProjectCarousel from './ProjectCarousel.astro';
 import ProjectCarouselControl from './ProjectCarouselControl.astro';
 import pages from '../data/page-metadata.json';
+import homeCopy from '../data/home-copy.json';
 const { lang = 'es' } = Astro.props;
 const current = pages.find((entry) => entry.route === '/');
 const page = { ...current, lang };
-const copy = {
-  es: { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' },
-  ca: { eyebrow: 'Espai, Identitat de Marca & Estratègia.', headline: 'Dissenyem espais per a marques que tenen alguna cosa a dir.' },
-  en: { eyebrow: 'Space, Brand Identity & Strategy.', headline: 'We design spaces for brands with something to say.' },
-}[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
+const copy = homeCopy[lang] ?? homeCopy.es;
 ---
 <PageLayout page={page}>
   <ProjectCarousel slot="backdrop" lang={lang} />
