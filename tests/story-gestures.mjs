@@ -62,6 +62,13 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['mobile', 39
       await sleep(300);
       const track = await ev(`document.querySelector('[data-story-track]').scrollLeft`);
       check(track > shifted + 80, `${label}: trackpad horizontal wheel (${shifted} -> ${track})`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 600, y, deltaX: 0, deltaY: 150 });
+      await sleep(300);
+      const plain = await ev(`document.querySelector('[data-story-track]').scrollLeft`);
+      check(plain > track + 100 && await ev(`scrollY === 0`), `${label}: plain vertical wheel scrolls horizontally (${track} -> ${plain})`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 600, y, deltaX: 0, deltaY: 150, modifiers: 2 });
+      await sleep(200);
+      check(await ev(`document.querySelector('[data-story-track]').scrollLeft`) === plain, `${label}: ctrl+wheel is left to the browser`);
       await ev(`document.querySelector('[data-story-track]').focus()`);
       await ev(`document.querySelector('[data-story-track]').scrollLeft = 0`);
       await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
