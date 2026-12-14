@@ -4,6 +4,7 @@
 // title and info control. Mouse drag, trackpad, Shift+wheel and the plain vertical wheel (only when the page itself does not scroll) move it; touch is never captured. No auto motion.
 import StoryPanel from './story/StoryPanel.astro';
 import R2Picture from './R2Picture.astro';
+import PositionThumb from './PositionThumb.astro';
 
 interface Props {
   lang: string;
@@ -24,32 +25,29 @@ const copy = ui[lang];
     </figure>
     {panels.map((panel) => <StoryPanel panel={panel} lang={lang} version={version} />)}
   </div>
-  <div class="story__progress" aria-hidden="true"><span data-story-progress></span></div>
+  <PositionThumb lang={lang} kind="story" class="story__progress" />
 </section>
 
 <script>
   import { verticalWheelToHorizontal } from '../scripts/wheel-horizontal.js';
+  import { bindPositionThumb } from '../scripts/position-thumb.js';
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((root) => {
     const track = root.querySelector<HTMLElement>('[data-story-track]')!;
-    const bar = root.querySelector<HTMLElement>('[data-story-progress]')!;
+    const thumbEl = root.querySelector<HTMLElement>('[data-position-thumb]')!;
     const panels = [...track.querySelectorAll<HTMLElement>('[data-story-panel]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
     const left = (panel: HTMLElement) => panel.offsetLeft - (parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0);
     const max = () => track.scrollWidth - track.clientWidth;
 
-    // The shared footer divider stays as the rail; this 3px thumb rides on it like a scrollbar thumb:
-    // width = visible share of the track (with a minimum), position = scroll fraction, flush at both ends.
-    const THUMB_MIN = 32;
-    const sync = () => {
-      const trackW = bar.parentElement!.clientWidth;
-      if (max() <= 0 || !trackW) { bar.style.visibility = "hidden"; return; }
-      bar.style.visibility = "";
-      const width = Math.min(trackW, Math.max(THUMB_MIN, (track.clientWidth / track.scrollWidth) * trackW));
-      const fraction = Math.min(1, Math.max(0, track.scrollLeft / max()));
-      bar.style.width = `${width}px`;
-      bar.style.transform = `translateX(${fraction * (trackW - width)}px)`;
-    };
+    // The shared footer divider stays as the rail; this 3px thumb rides on it like a scrollbar thumb (draggable, keyboard
+    // steppable): width = visible share of the track, position = scroll fraction, flush at both ends. Finite and manual.
+    const thumb = bindPositionThumb(thumbEl, {
+      read: () => (max() > 0 ? track.scrollLeft / max() : 0),
+      write: (fraction: number) => { track.scrollLeft = fraction * max(); },
+      share: () => (max() > 0 ? track.clientWidth / track.scrollWidth : 0),
+    });
+    const sync = () => { if (!thumb.isDragging()) thumb.render(); };
 
     // Steps to the nearest panel edge beyond the current position; falls back to the track ends.
     const step = (direction: 1 | -1) => {
@@ -381,14 +379,8 @@ const copy = ui[lang];
   /* Position thumb: 3px tall, centered on the footer's 1px divider (1px above and below), same horizontal extent as the divider.
      The footer's divider is the top edge of the footer surface, (footer height) above the viewport bottom, 1px thick: its center is half a pixel lower. */
   .story__progress {
-    position: absolute;
-    z-index: 4; /* above the footer surface (z-index 3) so the thumb is not covered */
     left: var(--story-side);
     right: var(--story-side);
     bottom: calc(var(--chrome-footer-height) - 2px);
-    height: 3px;
-    pointer-events: none;
   }
-
-  .story__progress span { display: block; height: 100%; border-radius: 2px; background: #fff; }
 </style>

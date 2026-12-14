@@ -75,7 +75,7 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['mobile', 39
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
       await sleep(900);
       check(await ev(`document.querySelector('[data-story-track]').scrollLeft > 100`), `${label}: ArrowRight steps to next panel`);
-      const bar = await ev(`document.querySelector('[data-story-progress]').style.transform`);
+      const bar = await ev(`document.querySelector('.story__progress .position-thumb__bar').style.transform`);
       check(/translateX\([1-9][\d.]*px\)/.test(bar), `${label}: progress thumb follows scroll (${bar})`);
     } else {
       await ev(`document.querySelector('[data-story-track]').scrollLeft = 0`);
