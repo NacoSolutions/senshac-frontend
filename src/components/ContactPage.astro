@@ -151,6 +151,10 @@ const text = copy[lang] ?? copy.es;
   .contact-block__grid { min-width: 0; }
   /* One copy of the links per layout: the unused copy is display:none, so it leaves the tab order and the accessibility tree. */
   .contact-block__channels--below { display: none; }
+  /* Same sticky rail as Consultation (top-28 = 7rem). It stays inside the grid, so it never reaches the footer; on viewports too short to show the whole rail it scrolls normally instead of being clipped. */
+  @media (min-width: 768px) and (min-height: 26rem) {
+    .contact-block__links { position: sticky; top: 7rem; }
+  }
   .contact-form .contact-form__field {
     display: grid;
     grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.3fr);
