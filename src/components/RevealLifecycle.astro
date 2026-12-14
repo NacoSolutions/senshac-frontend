@@ -1,1 +1,11 @@
 <script src="../scripts/reveal-lifecycle.js"></script>
+<style is:global>
+  html.has-reveal main section,
+  html.has-reveal .contact-block__card { opacity: 0; transform: translateY(28px); }
+  html.has-reveal main section.is-revealed,
+  html.has-reveal .contact-block__card.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: opacity .95s var(--site-ease), transform .95s var(--site-ease);
+  }
+</style>
