@@ -57,7 +57,7 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
 <style>
   .project-hero {
     position: relative;
-    height: 100svh;
+    height: calc(100svh - var(--chrome-footer-height));
     min-height: 24rem;
     overflow: hidden;
   }

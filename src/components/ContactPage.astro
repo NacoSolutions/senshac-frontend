@@ -1,4 +1,5 @@
 ---
+import ContactLinks from './ContactLinks.astro';
 import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
 const { lang = 'es' } = Astro.props;
 const inquiry = inquiryFormConfig(lang, import.meta.env);
@@ -82,6 +83,7 @@ const text = copy[lang] ?? copy.es;
         <div class="contact-block__grid editorial-grid-12 items-start">
           <div class="contact-block__links editorial-rail-left text-white">
             <h1 class="m-0 font-sans font-semibold uppercase text-white text-[length:var(--type-form-page-title)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
+            <div class="contact-block__channels mt-8"><ContactLinks lang={lang} /></div>
           </div>
           <div class="contact-block__form editorial-rail-main">
             <div class="mb-8">
