@@ -26,6 +26,10 @@
 	--type-wordmark-tracking: -0.05em;
 	--font-mono: "Space Mono", monospace;
 	--form-field-gap: 0.5rem clamp(1rem, 3vw, 2rem);
+	/* Legal/privacy: body 18px; page title is body x 1.618 (~29px); text column capped for reading. */
+	--type-legal-body: 1.125rem;
+	--type-legal-title: calc(var(--type-legal-body) * 1.618);
+	--type-legal-measure: 68ch;
 }
 
 .editorial-heading--compact { line-height: 1.15; text-transform: uppercase; }
