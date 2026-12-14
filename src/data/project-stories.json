@@ -3,22 +3,13 @@
   "slug": "la-trobada",
   "ui": {
    "es": {
-    "region": "Historia del proyecto",
-    "next": "Siguiente",
-    "prev": "Anterior",
-    "hint": "Desliza"
+    "region": "Historia del proyecto"
    },
    "ca": {
-    "region": "Història del projecte",
-    "next": "Següent",
-    "prev": "Anterior",
-    "hint": "Llisca"
+    "region": "Història del projecte"
    },
    "en": {
-    "region": "Project story",
-    "next": "Next",
-    "prev": "Previous",
-    "hint": "Swipe"
+    "region": "Project story"
    }
   },
   "panels": [

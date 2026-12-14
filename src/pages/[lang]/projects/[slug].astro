@@ -15,8 +15,7 @@ const story = stories.find((entry) => entry.slug === slug);
 const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project.title, description: project.description[lang] });
 ---
 <PageLayout page={page}>
-  <!-- The project photo is the shared fixed page backdrop, so it also sits under the transparent footer at rest.
-       Scrim is the former hero scrim, so the hero reads exactly as before. -->
+  <!-- The project photo is the shared fixed page backdrop, so it also sits under the transparent footer at rest. -->
   <PhotoBackdrop
     slot="backdrop"
     image={project.mediaId}
@@ -26,13 +25,19 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     scrim="linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%), linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%)"
   />
   <main id="main">
-    <div class="project-hero">
-      <div class="project-hero__bar" data-hero-bar>
-        <h1 class:list={['project-hero__title', { 'project-hero__title--story': story }]}>{project.title}</h1>
+    {story ? (
+      <HorizontalStory lang={lang} panels={story.panels} ui={story.ui} hero={project} version={mediaVersion}>
+        <h1 class="project-hero__title project-hero__title--story">{project.title}</h1>
         <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
+      </HorizontalStory>
+    ) : (
+      <div class="project-hero">
+        <div class="project-hero__bar" data-hero-bar>
+          <h1 class="project-hero__title">{project.title}</h1>
+          <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
+        </div>
       </div>
-    </div>
-    {story && <HorizontalStory lang={lang} panels={story.panels} ui={story.ui} version={mediaVersion} />}
+    )}
   </main>
 </PageLayout>
 <script>
@@ -99,5 +104,6 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     letter-spacing: 0;
   }
 
-  .project-hero__bar > :global(.info-modal-root) { flex: none; }
+  .project-hero__bar > :global(.info-modal-root),
+  :global(.story__bar > .info-modal-root) { flex: none; }
 </style>
