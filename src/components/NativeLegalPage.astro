@@ -1,13 +1,22 @@
 ---
+interface Props { title: string; titleId?: string }
+const { title, titleId } = Astro.props;
 ---
 <main id="main" class="legal-page">
   <section class="legal-page__section">
     <div class="legal-page__shell">
-      <article class="legal-page__card [&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
-        <div class="legal-page__text">
-          <slot />
+      <div class="editorial-grid-12 items-start">
+        <div class="editorial-rail-left md:sticky md:top-28">
+          <h1 id={titleId} class="legal-page__title">{title}</h1>
         </div>
-      </article>
+        <div class="editorial-rail-main editorial-rail-main--legal">
+          <article class="legal-page__card [&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
+            <div class="legal-page__text">
+              <slot />
+            </div>
+          </article>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -40,10 +49,24 @@
     backdrop-filter: blur(16px);
   }
 
+  /* Title in the left rail (columns 1-4), over the photo backdrop like the Contact and Consultation titles. */
+  .legal-page__title {
+    margin: 0;
+    color: #fff;
+    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+    font-size: clamp(1.75rem, 3vw, 3rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-wrap: balance;
+  }
+
   /* Reading column: text stops at the measure while the card keeps full width. */
   .legal-page__text { max-width: var(--type-legal-measure); }
-  .legal-page__text > :global(h1:first-child),
-  .legal-page__text > :global(h2:first-child) { font-size: var(--type-legal-title); line-height: 1.2; }
+  .legal-page__text > :global(:first-child) { margin-top: 0; }
 
   .legal-page__card :global(h1) { margin-bottom: 2rem; font-size: 2.25rem; line-height: 2.5rem; }
   .legal-page__card :global(h2) { margin-top: 3rem; margin-bottom: 1rem; font-size: 1.5rem; line-height: 2rem; }
