@@ -58,8 +58,8 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     display: flex;
     flex-direction: column;
     gap: var(--chrome-vertical-space);
-    padding-block: 0 max(var(--chrome-vertical-space), env(safe-area-inset-bottom));
-    padding-top: var(--chrome-golden-inset);
+    padding-block: 0 env(safe-area-inset-bottom, 0px); /* nothing below the links except a real device inset */
+    padding-top: 0; /* the divider (top of .footer-bar) is the top edge of the footer surface: its background starts there */
     font-size: var(--type-caption);
     line-height: var(--type-leading-compact);
   }
@@ -69,7 +69,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer-surface > .site-footer { background-color: transparent; }
   .site-footer .footer-bar {
     display: flex;
-    align-items: center;
+    align-items: flex-end; /* visible text sits at the bottom; the hit area extends upward */
     justify-content: flex-end;
     gap: .25rem 1rem;
     width: 100%;
@@ -79,19 +79,22 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer-surface--photo .site-footer .footer-bar { border-top-color: rgba(255,255,255,.22); }
   .site-footer-surface.is-scrolled .site-footer .footer-bar { border-top-color: var(--chrome-opaque-divider); }
 
-  .site-footer .footer-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 1rem; min-width: 0; font-size: .75rem; line-height: 1.25; }
+  .site-footer .footer-legal { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; column-gap: 1rem; min-width: 0; font-size: .75rem; line-height: 1.25; }
   .site-footer .footer-legal a,
   .site-footer .footer-brand {
     display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem; /* comfortable tap area despite the small visual */
+    align-items: flex-end;
+    box-sizing: border-box;
+    min-height: 2.75rem; /* comfortable tap area, allocated above the text */
+    padding-bottom: .25rem; /* clears descenders and the focus outline */
     color: var(--footer-muted-fg);
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: .2em;
     transition: color 150ms var(--site-ease);
   }
-  .site-footer .footer-brand { justify-content: center; min-width: 2.75rem; flex: none; text-decoration: none; }
+  /* The star's font box is taller than its line; clip it so it cannot add scroll overflow below the viewport. Its centre sits on the text centre. */
+  .site-footer .footer-brand { justify-content: center; min-width: 2.75rem; flex: none; padding-bottom: 0; overflow: clip; text-decoration: none; }
   .site-footer-surface--photo:not(.is-scrolled) .footer-legal a,
   .site-footer-surface--photo:not(.is-scrolled) .footer-brand { color: var(--footer-muted-fg-photo); }
   .site-footer .footer-legal a:hover,
@@ -104,7 +107,8 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer-surface--photo:not(.is-scrolled) .footer-brand:hover,
   .site-footer-surface--photo:not(.is-scrolled) .footer-brand:focus-visible { color: #fff; }
   .site-footer .footer-legal a:focus-visible,
-  .site-footer .footer-brand:focus-visible { outline: 2px solid currentcolor; outline-offset: 3px; }
+  .site-footer .footer-brand:focus-visible { outline: 2px solid currentcolor; outline-offset: 1px; }
+  .site-footer .footer-brand:focus-visible { outline-offset: -2px; }
 
   @media (prefers-reduced-motion: reduce) {
     .site-footer-surface { transition: none; }
