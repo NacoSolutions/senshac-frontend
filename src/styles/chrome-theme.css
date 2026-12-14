@@ -14,6 +14,10 @@
   --chrome-menu-foreground: rgb(31 41 55);
   --chrome-menu-muted-foreground: rgb(31 41 55 / 72%);
   --chrome-menu-hover: rgb(31 41 55 / 8%);
+  /* Footer attribution and legal links: muted gray on opaque light; the photo variant is used while the footer is transparent. */
+  --footer-muted-fg: rgb(75 85 99);
+  --footer-muted-fg-hover: var(--chrome-opaque-foreground);
+  --footer-muted-fg-photo: rgb(255 255 255 / 74%);
   /* Frosted cards (project info panel and toggle): near-white with dark text; dark theme flips both. */
   --frost-bg: rgb(255 255 255 / 90%);
   --frost-bg-hover: rgb(255 255 255 / 100%);
@@ -56,6 +60,7 @@
   --chrome-menu-foreground: #fff;
   --chrome-menu-muted-foreground: rgb(255 255 255 / 72%);
   --chrome-menu-hover: rgb(255 255 255 / 12%);
+  --footer-muted-fg: rgb(255 255 255 / 66%);
   --frost-bg: rgb(13 13 13 / 85%);
   --frost-bg-hover: rgb(13 13 13 / 100%);
   --frost-fg: #fff;
