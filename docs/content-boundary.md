@@ -7,7 +7,7 @@ Status labels: **Live** (current, in use), **Dev** (current on this branch), **P
 - **Live/Dev.** Locale copy lives in `src/data/*.json` and in Astro components (`src/components/*.astro`). Headlines and legal text are partly inline in markup.
 - **Dev.** `public/admin/config.yml` points the CMS at `NacoSolutions/senshac-content`, branch `main`, with two collections: `config` and `translations`. Its backend `base_url` is the backend Worker.
 - **Dev.** The content repo `senshac-content` is not archived. A snapshot branch `pre-frontend-content-migration` (created at `main` `ddbbdce`) preserves the state before any migration. Leave `main` and existing consumers intact.
-- **Dev.** Structured data: `src/data/contact-structured-data.json`. Navigation and chrome: `src/data/chrome.json`. Page metadata: `src/data/pages.json`. Localized native pages: `src/data/native-pages.json`. Consultation pages: `src/data/consultation-pages.json`.
+- **Dev.** Structured data: `src/data/contact-structured-data.json`. Navigation and chrome: `src/data/chrome.json`. Page metadata for the home, contact, consultation and legal pages: `src/data/page-metadata.json`. Consultation pages: `src/data/consultation-pages.json`.
 
 ## Principles (Planned)
 
