@@ -5,10 +5,10 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "build": "bun run generate:og && astro build && node scripts/flatten-localized-404.mjs",
+    "build": "bun run generate:og && bun --bun astro build && bun scripts/flatten-localized-404.mjs",
     "dev": "astro dev",
     "preview": "astro preview",
-    "generate:og": "node scripts/generate-og.mjs"
+    "generate:og": "bun scripts/generate-og.mjs"
   },
   "dependencies": {
     "@unocss/astro": "^66.5.10",
