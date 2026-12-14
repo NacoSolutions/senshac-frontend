@@ -2,6 +2,8 @@
 import PageLayout from '../../../layouts/PageLayout.astro';
 import PhotoBackdrop from '../../../components/PhotoBackdrop.astro';
 import ProjectInfoModal from '../../../components/ProjectInfoModal.astro';
+import HorizontalStory from '../../../components/HorizontalStory.astro';
+import stories from '../../../data/project-stories.json';
 import { mediaVersion, pageFor, projectList, projectPaths } from '../../../lib/project-pages.mjs';
 
 export const getStaticPaths = projectPaths;
@@ -9,6 +11,7 @@ export const getStaticPaths = projectPaths;
 const { lang, slug } = Astro.params;
 const project = projectList.find((entry) => entry.slug === slug);
 const details = project.details[lang];
+const story = stories.find((entry) => entry.slug === slug);
 const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project.title, description: project.description[lang] });
 ---
 <PageLayout page={page}>
@@ -22,11 +25,14 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     version={mediaVersion}
     scrim="linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%), linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%)"
   />
-  <main id="main" class="project-hero">
-    <div class="project-hero__bar" data-hero-bar>
-      <h1 class="project-hero__title">{project.title}</h1>
-      <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
+  <main id="main">
+    <div class="project-hero">
+      <div class="project-hero__bar" data-hero-bar>
+        <h1 class:list={['project-hero__title', { 'project-hero__title--story': story }]}>{project.title}</h1>
+        <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
+      </div>
     </div>
+    {story && <HorizontalStory lang={lang} panels={story.panels} ui={story.ui} version={mediaVersion} />}
   </main>
 </PageLayout>
 <script>
@@ -37,6 +43,7 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     const sync = () => {
       const offset = getComputedStyle(surface).position === 'fixed' ? surface.offsetHeight : 0;
       bar.style.setProperty('--hero-header-offset', `${offset}px`);
+      document.documentElement.style.setProperty('--header-offset', `${offset}px`);
     };
     sync();
     new ResizeObserver(sync).observe(surface);
@@ -81,6 +88,15 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     text-wrap: balance;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  /* Story pilot: smaller Sinteca Regular title, top left. */
+  .project-hero__title--story {
+    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+    font-size: var(--type-h3);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0;
   }
 
   .project-hero__bar > :global(.info-modal-root) { flex: none; }

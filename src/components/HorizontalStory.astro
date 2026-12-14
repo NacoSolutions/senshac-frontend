@@ -1,0 +1,248 @@
+---
+// Continuous horizontal story: a native scroll-snap track (swipe, trackpad, keyboard) between the hero and the shared footer.
+// Vertical wheel/touch is never captured, so the page keeps scrolling normally. No auto motion.
+import StoryPanel from './story/StoryPanel.astro';
+
+interface Props {
+  lang: string;
+  panels: any[];
+  ui: Record<string, { region: string; next: string; prev: string; hint: string }>;
+  version?: string;
+}
+
+const { lang, panels, ui, version } = Astro.props;
+const copy = ui[lang];
+---
+<section class="story" data-story aria-label={copy.region}>
+  <div class="story__track" data-story-track tabindex="0" role="group" aria-roledescription="carousel" aria-label={copy.region}>
+    {panels.map((panel) => <StoryPanel panel={panel} lang={lang} version={version} />)}
+  </div>
+  <div class="story__controls" data-story-controls hidden>
+    <span class="story__progress" aria-hidden="true"><span data-story-progress></span></span>
+    <button type="button" class="story__button" data-story-prev aria-label={copy.prev}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button type="button" class="story__button" data-story-next aria-label={copy.next}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-story-track]')!;
+    const controls = root.querySelector<HTMLElement>('[data-story-controls]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-story-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-story-next]')!;
+    const bar = root.querySelector<HTMLElement>('[data-story-progress]')!;
+    const panels = [...track.querySelectorAll<HTMLElement>('[data-story-panel]')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const left = (panel: HTMLElement) => panel.offsetLeft - (parseFloat(getComputedStyle(track).paddingLeft) || 0);
+    const max = () => track.scrollWidth - track.clientWidth;
+
+    const sync = () => {
+      const x = track.scrollLeft;
+      prev.disabled = x <= 2;
+      next.disabled = x >= max() - 2;
+      bar.style.transform = `scaleX(${max() > 0 ? Math.min(1, x / max()) : 1})`;
+    };
+
+    // Steps to the nearest panel edge beyond the current position; falls back to the track ends.
+    const step = (direction: 1 | -1) => {
+      const x = track.scrollLeft;
+      const edges = panels.map(left);
+      const target = direction > 0
+        ? edges.find((edge) => edge > x + 8)
+        : [...edges].reverse().find((edge) => edge < x - 8);
+      const to = Math.max(0, Math.min(max(), target ?? (direction > 0 ? max() : 0)));
+      track.scrollTo({ left: to, behavior: reduced.matches ? 'auto' : 'smooth' });
+    };
+
+    controls.hidden = false;
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    track.addEventListener('keydown', (event) => {
+      if (event.target !== track || event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key;
+      if (key === 'ArrowRight' || key === 'ArrowLeft') {
+        const direction = key === 'ArrowRight' ? 1 : -1;
+        const atEnd = direction > 0 ? track.scrollLeft >= max() - 2 : track.scrollLeft <= 2;
+        if (atEnd) return;
+        event.preventDefault();
+        step(direction);
+      } else if (key === 'Home' || key === 'End') {
+        event.preventDefault();
+        track.scrollTo({ left: key === 'Home' ? 0 : max(), behavior: reduced.matches ? 'auto' : 'smooth' });
+      }
+    });
+    track.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(track);
+    sync();
+  });
+</script>
+
+<style is:global>
+  .story {
+    --story-gap: clamp(0.75rem, 2vw, 1.5rem);
+    --story-top: calc(var(--header-offset, 5rem) + 0.75rem);
+    --story-bottom: 4.25rem;
+    --story-side: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
+    position: relative;
+    z-index: 1; /* above the footer glyph, whose line box overhangs upward */
+    height: 100svh;
+    min-height: 30rem;
+    background: color-mix(in srgb, var(--chrome-opaque-background) 58%, transparent);
+    color: var(--frost-fg);
+  }
+
+  .story__track {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--story-gap);
+    height: 100%;
+    padding: var(--story-top) var(--story-side) var(--story-bottom);
+    overflow: auto hidden;
+    container-type: size;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--story-side);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .story__track::-webkit-scrollbar { display: none; }
+  .story__track:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: -4px; }
+
+  .story-panel { flex: none; margin: 0; scroll-snap-align: start; }
+
+  /* Text panels: readable frosted column; scrolls inside only when a long block cannot fit the track height. */
+  .story-panel--text {
+    box-sizing: border-box;
+    width: min(88cqw, 31rem);
+    max-height: 100cqh;
+    padding: clamp(1.25rem, 3cqh, 2rem);
+    overflow-y: auto;
+    border-radius: 1.5rem;
+    font-size: var(--type-body-compact);
+    line-height: var(--type-leading-relaxed);
+  }
+
+  .story-panel--text p { margin: 0; text-wrap: pretty; }
+  .story-panel--text p + p { margin-top: 0.9em; }
+
+  .story-panel__title {
+    margin: 0 0 0.9rem;
+    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+    font-size: var(--type-label);
+    font-weight: 500;
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .story-panel--credits dl { display: grid; gap: 0.9rem; margin: 0; }
+  .story-panel--credits dt { font-weight: 500; }
+  .story-panel--credits dd { margin: 0; opacity: 0.75; }
+
+  .story-frame {
+    box-sizing: border-box;
+    flex: none;
+    overflow: hidden;
+    border-radius: 1rem;
+    aspect-ratio: var(--ratio);
+    height: 100cqh;
+    max-width: 88cqw;
+    background: var(--frost-bg-soft);
+  }
+
+  /* Contained boards and plans shrink their frame to the picture instead of leaving empty bands. */
+  .story-frame--contain { height: auto; width: min(calc(100cqh * var(--rn)), 88cqw); }
+  .story-panel--image .story-frame--contain { height: auto; }
+
+  .story-frame picture, .story-image { display: block; width: 100%; height: 100%; }
+  .story-image { object-fit: cover; }
+  .story-frame--contain .story-image { object-fit: contain; }
+  .story-frame--contain picture, .story-frame--contain .story-image { height: auto; }
+
+  .story-panel--image .story-frame:not(.story-frame--contain) { height: 100cqh; }
+
+  .story-panel--image { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  /* Caption sits under the picture and never widens the panel. */
+  .story-panel__caption {
+    box-sizing: border-box;
+    width: 0;
+    min-width: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.75rem;
+    font-size: var(--type-caption);
+    line-height: var(--type-leading-compact);
+  }
+
+  .story-panel--group { display: flex; gap: var(--story-gap); height: 100cqh; }
+  .story-panel--group .story-frame:not(.story-frame--contain) { height: 100%; }
+  .story-panel--group .story-frame--contain { align-self: center; }
+
+  .story-panel--stack { flex-direction: column; justify-content: center; width: min(88cqw, calc((100cqh - var(--story-gap)) / 2 * 1.414)); }
+  .story-panel--stack .story-frame { height: auto; width: 100%; max-width: none; }
+
+  .story-panel--grid {
+    --cell: calc((100cqh - var(--story-gap)) / 2);
+    display: grid;
+    grid-template-columns: repeat(3, var(--cell));
+    grid-template-rows: repeat(2, var(--cell));
+    position: relative;
+  }
+
+  .story-panel--grid .story-frame { width: var(--cell); height: var(--cell); aspect-ratio: auto; max-width: none; }
+
+  .story-panel__heading {
+    position: absolute;
+    z-index: 1;
+    top: 0.75rem;
+    left: 0.75rem;
+    margin: 0;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.75rem;
+    font-size: var(--type-label);
+    font-weight: 500;
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .story__controls {
+    position: absolute;
+    inset: auto var(--story-side) 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .story__progress {
+    flex: 1;
+    height: 2px;
+    margin-right: 0.5rem;
+    background: var(--frost-divider);
+    overflow: hidden;
+  }
+
+  .story__progress span { display: block; height: 100%; background: currentcolor; transform: scaleX(0); transform-origin: left; }
+
+  .story__button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--frost-bg);
+    color: var(--frost-fg);
+    box-shadow: var(--frost-shadow);
+    cursor: pointer;
+  }
+
+  .story__button svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .story__button:disabled { opacity: 0.35; cursor: default; }
+  .story__button:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: 3px; }
+</style>

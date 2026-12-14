@@ -1,0 +1,479 @@
+[
+ {
+  "slug": "la-trobada",
+  "ui": {
+   "es": {
+    "region": "Historia del proyecto",
+    "next": "Siguiente",
+    "prev": "Anterior",
+    "hint": "Desliza"
+   },
+   "ca": {
+    "region": "Història del projecte",
+    "next": "Següent",
+    "prev": "Anterior",
+    "hint": "Llisca"
+   },
+   "en": {
+    "region": "Project story",
+    "next": "Next",
+    "prev": "Previous",
+    "hint": "Swipe"
+   }
+  },
+  "panels": [
+   {
+    "id": "context",
+    "kind": "text",
+    "text": {
+     "es": {
+      "paragraphs": [
+       "La Trobada es un bar de barrio liderado por una pareja catalano-valenciana, con la esencia y tradición mediterránea por bandera en su trato y su gastronomía.",
+       "Abordamos un cambio de imagen integral —incluida la identidad gráfica diseñada por sens*hac— para alinear la identidad del negocio con una atmósfera cálida y una operativa ágil entre barra y sala."
+      ]
+     },
+     "ca": {
+      "paragraphs": [
+       "La Trobada és un bar de barri liderat per una parella catalano-valenciana, amb l'essència i la tradició mediterrània per bandera en el tracte i la gastronomia.",
+       "Vam abordar un canvi d'imatge integral —inclosa la identitat gràfica dissenyada per sens*hac— per alinear la identitat del negoci amb una atmosfera càlida i una operativa àgil entre barra i sala."
+      ]
+     },
+     "en": {
+      "paragraphs": [
+       "La Trobada is a neighborhood bar run by a Catalan-Valencian couple, proudly embracing Mediterranean essence and tradition in both hospitality and gastronomy.",
+       "We undertook a comprehensive redesign—including the graphic identity designed by sens*hac—to align the business identity with a warm atmosphere and agile operations between the bar and dining room."
+      ]
+     }
+    }
+   },
+   {
+    "id": "intro-identity",
+    "kind": "group",
+    "layout": "pair",
+    "images": [
+     {
+      "mediaId": "projects/la-trobada/intro-menu",
+      "width": 1280,
+      "height": 956,
+      "alt": {
+       "es": "Carta de platos e identidad gráfica de La Trobada",
+       "ca": "Carta de plats i identitat gràfica de La Trobada",
+       "en": "La Trobada menu and graphic identity"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/intro-ceramic",
+      "width": 1280,
+      "height": 945,
+      "alt": {
+       "es": "Celosía cerámica mediterránea de Ceràmica Ferrés",
+       "ca": "Gelosia ceràmica mediterrània de Ceràmica Ferrés",
+       "en": "Mediterranean ceramic latticework by Ceràmica Ferrés"
+      }
+     }
+    ]
+   },
+   {
+    "id": "brief",
+    "kind": "text",
+    "text": {
+     "es": {
+      "paragraphs": [
+       "La apertura del Hospital Quirón a pocos metros del restaurante fue el detonante del proyecto, con el objetivo de captar nuevos clientes de paso, mejorar la operativa y aumentar el ticket medio."
+      ],
+      "title": "Necesidades de negocio"
+     },
+     "ca": {
+      "paragraphs": [
+       "L'obertura de l'Hospital Quirón a pocs metres del restaurant va ser el detonant del projecte, amb l'objectiu de captar nous clients de pas, millorar l'operativa i augmentar el tiquet mitjà."
+      ],
+      "title": "Necessitats de negoci"
+     },
+     "en": {
+      "paragraphs": [
+       "The opening of Hospital Quirón just a few meters from the restaurant triggered the project, aiming to attract new walk-in customers, streamline operations, and increase the average check."
+      ],
+      "title": "Business needs"
+     }
+    }
+   },
+   {
+    "id": "brief-images",
+    "kind": "group",
+    "layout": "pair",
+    "images": [
+     {
+      "mediaId": "projects/la-trobada/business-01",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+       "es": "Vista general de la sala y barra de La Trobada",
+       "ca": "Vista general de la sala i barra de La Trobada",
+       "en": "Overview of the dining room and bar at La Trobada"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/business-02",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+       "es": "Perspectiva interior del acceso y mesas altas de La Trobada",
+       "ca": "Perspectiva interior de l'accés i taules altes de La Trobada",
+       "en": "Interior view of the entrance and high tables at La Trobada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "concept",
+    "kind": "text",
+    "text": {
+     "es": {
+      "paragraphs": [
+       "En cuanto a la identidad visual, los valores de partida estaban profundamente vinculados a la cultura mediterránea. El espacio debía transmitir el carácter de la costa y su calidez a través de una paleta cromática natural y materiales propios de la tradición local, como la cerámica, el estuco a la cal y las baldosas catalanas. El mobiliario, de diseño honesto, formas sencillas y materiales confortables, completa esta identidad."
+      ],
+      "title": "CONCEPTO E IDENTIDAD"
+     },
+     "ca": {
+      "paragraphs": [
+       "Pel que fa a la identitat visual, els valors de partida estaven profundament vinculats a la cultura mediterrània. L'espai havia de transmetre el caràcter de la costa i la seva calidesa a través d'una paleta cromàtica natural i materials propis de la tradició local, com la ceràmica, l'estuc a la calç i les rajoles catalanes. El mobiliari, de disseny honest, formes senzilles i materials confortables, completa aquesta identitat."
+      ],
+      "title": "CONCEPTE I IDENTITAT"
+     },
+     "en": {
+      "paragraphs": [
+       "In terms of visual identity, the starting values were deeply rooted in Mediterranean culture. The space needed to convey the character and warmth of the coast through a natural color palette and materials drawn from local tradition, such as ceramics, lime plaster, and Catalan terracotta tiles. Honest, simple, and comfortable furniture completes this identity."
+      ],
+      "title": "CONCEPT AND IDENTITY"
+     }
+    }
+   },
+   {
+    "id": "materials",
+    "kind": "image",
+    "fit": "contain",
+    "image": {
+     "mediaId": "projects/la-trobada/concept-materials",
+     "width": 1280,
+     "height": 720,
+     "alt": {
+      "es": "Carta de materiales y mobiliario mediterráneo de La Trobada",
+      "ca": "Carta de materials i mobiliari mediterrani de La Trobada",
+      "en": "Mediterranean material palette and furniture board for La Trobada"
+     }
+    },
+    "caption": {
+     "es": "1. Taburetes altos Bogart de Vergès / 2. Acabado de mortero de arcilla en paredes / 3. Baldosa tradicional de terracota de Ferres / 4. Aplique de pared de Marset / 5. Vajilla de Aguadé Cerámica / 6. Elemento de celosía de Ferres.",
+     "ca": "1. Tamborets alts Bogart de Vergès / 2. Acabat de morter d'argila a les parets / 3. Rajola tradicional de terracota de Ferres / 4. Aplic de paret de Marset / 5. Vaixella d'Aguadé Cerámica / 6. Element de gelosia de Ferres.",
+     "en": "1. Bogart high stools by Vergès / 2. Clay mortar wall finish / 3. Traditional terracotta tile by Ferres / 4. Wall sconce by Marset / 5. Tableware by Aguadé Cerámica / 6. Ceramic latticework element by Ferres."
+    }
+   },
+   {
+    "id": "strategy",
+    "kind": "text",
+    "text": {
+     "es": {
+      "paragraphs": [
+       "El objetivo principal era resolver la circulación entre cocina, sala y la terraza, que cuadruplica la capacidad interior. Era fundamental evitar cruces entre los distintos flujos de trabajo —servicio de platos, cafés, cobros y limpieza— y mejorar la operativa del equipo.",
+       "Para ello, modificamos el cerramiento a calle y creamos una estación de servicio independiente que concentra la preparación de cafés, la limpieza y la nevera de bebidas, estratégicamente situada junto al acceso a sala para agilizar el servicio."
+      ],
+      "title": "ESTRATEGIA ESPACIAL"
+     },
+     "ca": {
+      "paragraphs": [
+       "L'objectiu principal era resoldre la circulació entre la cuina, la sala i la terrassa, que quadruplica la capacitat interior. Era fonamental evitar creuaments entre els diferents fluxos de treball —servei de plats, cafès, cobraments i neteja— i millorar l'operativa de l'equip.",
+       "Per aconseguir-ho, vam modificar el tancament a carrer i vam crear una estació de servei independent que concentra la preparació de cafès, la neteja i la nevera de begudes, situada estratègicament al costat de l'accés a sala per agilitzar el servei."
+      ],
+      "title": "ESTRATÈGIA ESPACIAL"
+     },
+     "en": {
+      "paragraphs": [
+       "The main goal was to resolve circulation between the kitchen, the dining room, and the terrace, which quadruples the indoor capacity. Avoiding cross-traffic between workflows—food service, coffee preparation, payments, and clearing—was essential to improving team operations.",
+       "To achieve this, we modified the street-facing enclosure and created an independent service station combining coffee preparation, clearing, and the beverage fridge, strategically positioned next to the dining-room entrance to speed up service."
+      ],
+      "title": "SPATIAL STRATEGY"
+     }
+    }
+   },
+   {
+    "id": "strategy-images",
+    "kind": "group",
+    "layout": "pair",
+    "images": [
+     {
+      "mediaId": "projects/la-trobada/strategy-01",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+       "es": "Estación de servicio y acceso entre terraza y sala",
+       "ca": "Estació de servei i accés entre terrassa i sala",
+       "en": "Independent service station between terrace and dining room"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/strategy-02",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+       "es": "Celosía cerámica ondulante sobre la barra de La Trobada",
+       "ca": "Gelosia ceràmica ondulant sobre la barra de La Trobada",
+       "en": "Undulating ceramic latticework above the bar at La Trobada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "latticework",
+    "kind": "text",
+    "text": {
+     "es": {
+      "paragraphs": [
+       "Sin embargo, el elemento más distintivo y evocador del proyecto es, sin duda, la gran celosía sobre la barra. Su trazado sinuoso evoca el movimiento del mar y se convierte en el gesto más reconocible del espacio. Una forma que trasciende el interiorismo y se traslada también al diseño de la carta, que adopta su geometría ondulante como hilo conductor."
+      ]
+     },
+     "ca": {
+      "paragraphs": [
+       "Tanmateix, l'element més distintiu i evocador del projecte és, sens dubte, la gran gelosia sobre la barra. El seu traçat sinuós evoca el moviment del mar i es converteix en el gest més recognoscible de l'espai. Una forma que transcendeix l'interiorisme i es trasllada també al disseny de la carta, que adopta la seva geometria ondulant com a fil conductor."
+      ]
+     },
+     "en": {
+      "paragraphs": [
+       "Yet the most distinctive and evocative element of the project is undoubtedly the large ceramic latticework above the bar. Its sinuous curve evokes the movement of the sea and becomes the space's most recognizable gesture—a form that transcends interior design and carries over into the menu design, adopting its undulating geometry as a visual thread."
+      ]
+     }
+    }
+   },
+   {
+    "id": "latticework-image",
+    "kind": "image",
+    "fit": "contain",
+    "image": {
+     "mediaId": "projects/la-trobada/celosia-materials",
+     "width": 1280,
+     "height": 720,
+     "alt": {
+      "es": "Detalle de materiales, celosía ondulante y aplicación en la carta",
+      "ca": "Detall de materials, gelosia ondulant i aplicació a la carta",
+      "en": "Material details, undulating latticework, and menu application"
+     }
+    }
+   },
+   {
+    "id": "plans",
+    "kind": "group",
+    "layout": "pair",
+    "fit": "contain",
+    "images": [
+     {
+      "mediaId": "projects/la-trobada/plan-initial",
+      "width": 1280,
+      "height": 905,
+      "alt": {
+       "es": "Planta del estado inicial de La Trobada",
+       "ca": "Planta de l'estat inicial de La Trobada",
+       "en": "Initial floor plan of La Trobada"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/plan-project",
+      "width": 1280,
+      "height": 905,
+      "alt": {
+       "es": "Planta de proyecto y nueva distribución de La Trobada",
+       "ca": "Planta de projecte i nova distribució de La Trobada",
+       "en": "Redesigned floor plan of La Trobada"
+      }
+     }
+    ]
+   },
+   {
+    "id": "bar",
+    "kind": "image",
+    "fit": "cover",
+    "image": {
+     "mediaId": "projects/la-trobada/strategy-bar",
+     "width": 1280,
+     "height": 720,
+     "alt": {
+      "es": "Reorganización de barra, cocina y zona de mesas altas",
+      "ca": "Reorganització de barra, cuina i zona de taules altes",
+      "en": "Reorganized bar, kitchen, and high-table seating area"
+     }
+    }
+   },
+   {
+    "id": "organization",
+    "kind": "text",
+    "text": {
+     "es": {
+      "paragraphs": [
+       "Reorganizamos la cocina, trasladando la preparación en caliente a la pared opuesta a la barra y ubicamos la preparación en frío detrás de ésta, habilitando espacio para los puestos de barra. Además, reorientamos el mobiliario y sustituimos las mesas bajas por mesas altas para favorecer la rotación y recuperar una sala interior infrautilizada.",
+       "Para completar la intervención, incorporamos un gran armario a medida en el pasillo entre la sala y los aseos, destinado al almacenamiento de material de sala y terraza, como cubertería, cestas de salsas, conservas y stock de bebidas."
+      ]
+     },
+     "ca": {
+      "paragraphs": [
+       "Vam reorganitzar la cuina, traslladant la preparació en calent a la paret oposada a la barra i situant la preparació en fred al darrere, habilitant espai per als llocs de barra. A més, vam reorientar el mobiliari i vam substituir les taules baixes per taules altes per afavorir la rotació i recuperar una sala interior infrautilitzada.",
+       "Per completar la intervenció, vam incorporar un gran armari a mida al passadís entre la sala i els lavabos, destinat a l'emmagatzematge de material de sala i terrassa, com coberteria, cistelles de salses, conserves i estoc de begudes."
+      ]
+     },
+     "en": {
+      "paragraphs": [
+       "We reorganized the kitchen, moving hot food prep to the wall opposite the bar and placing cold prep behind the bar, opening up space for bar seating. We also reoriented the furniture and replaced low tables with high tables to encourage turnover and reactivate an underused interior dining room.",
+       "To complete the intervention, we built a large custom storage cabinet in the corridor between the dining room and restrooms to house dining and terrace supplies, including cutlery, condiment baskets, preserves, and beverage stock."
+      ]
+     }
+    }
+   },
+   {
+    "id": "before-after-images",
+    "kind": "group",
+    "layout": "grid",
+    "images": [
+     {
+      "mediaId": "projects/la-trobada/before-after-01",
+      "width": 1280,
+      "height": 1711,
+      "alt": {
+       "es": "Estado inicial de la sala de La Trobada antes de la reforma",
+       "ca": "Estat inicial de la sala de La Trobada abans de la reforma",
+       "en": "Initial state of the La Trobada dining room before renovation"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/before-after-02",
+      "width": 1280,
+      "height": 1711,
+      "alt": {
+       "es": "Estado inicial de la barra de La Trobada antes de la reforma",
+       "ca": "Estat inicial de la barra de La Trobada abans de la reforma",
+       "en": "Initial state of the La Trobada bar before renovation"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/before-after-03",
+      "width": 1280,
+      "height": 1711,
+      "alt": {
+       "es": "Vista previa del espacio interior antes de la intervención",
+       "ca": "Vista prèvia de l'espai interior abans de la intervenció",
+       "en": "Pre-renovation interior view of La Trobada"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/before-after-04",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+       "es": "Resultado del proyecto: nueva sala con mesas altas y calidez mediterránea",
+       "ca": "Resultat del projecte: nova sala amb taules altes i calidesa mediterrània",
+       "en": "Completed design: new dining room with high tables and Mediterranean warmth"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/before-after-05",
+      "width": 1280,
+      "height": 835,
+      "alt": {
+       "es": "Resultado del proyecto: barra renovada con celosía cerámica ondulante",
+       "ca": "Resultat del projecte: barra renovada amb gelosia ceràmica ondulant",
+       "en": "Completed design: renewed bar with undulating ceramic latticework"
+      }
+     },
+     {
+      "mediaId": "projects/la-trobada/before-after-06",
+      "width": 1280,
+      "height": 1711,
+      "alt": {
+       "es": "Estado inicial del acceso y zona de servicio antes de la reforma",
+       "ca": "Estat inicial de l'accés i zona de servei abans de la reforma",
+       "en": "Initial state of the entrance and service area before renovation"
+      }
+     }
+    ],
+    "title": {
+     "es": "Antes y después",
+     "ca": "Abans i després",
+     "en": "Before and after"
+    }
+   },
+   {
+    "id": "credits",
+    "kind": "credits",
+    "title": {
+     "es": "COLABORADORES",
+     "ca": "COL·LABORADORS",
+     "en": "COLLABORATORS"
+    },
+    "list": {
+     "es": [
+      {
+       "name": "I3dea",
+       "role": "Renderizado"
+      },
+      {
+       "name": "Ceràmica Ferrés",
+       "role": "Proveedor"
+      },
+      {
+       "name": "Aguadé Cerámica",
+       "role": "Proveedor"
+      },
+      {
+       "name": "Vergès Design",
+       "role": "Proveedor"
+      },
+      {
+       "name": "Marset Iluminación",
+       "role": "Proveedor"
+      }
+     ],
+     "ca": [
+      {
+       "name": "I3dea",
+       "role": "Renderitzat"
+      },
+      {
+       "name": "Ceràmica Ferrés",
+       "role": "Proveïdor"
+      },
+      {
+       "name": "Aguadé Cerámica",
+       "role": "Proveïdor"
+      },
+      {
+       "name": "Vergès Design",
+       "role": "Proveïdor"
+      },
+      {
+       "name": "Marset Iluminación",
+       "role": "Proveïdor"
+      }
+     ],
+     "en": [
+      {
+       "name": "I3dea",
+       "role": "Rendering"
+      },
+      {
+       "name": "Ceràmica Ferrés",
+       "role": "Provider"
+      },
+      {
+       "name": "Aguadé Cerámica",
+       "role": "Provider"
+      },
+      {
+       "name": "Vergès Design",
+       "role": "Provider"
+      },
+      {
+       "name": "Marset Iluminación",
+       "role": "Provider"
+      }
+     ]
+    }
+   }
+  ]
+ }
+]
