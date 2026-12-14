@@ -1,0 +1,38 @@
+---
+// One panel of the horizontal story. Kinds: text, image, group (pair | stack | grid), credits.
+import StoryImage from './StoryImage.astro';
+
+interface Props { panel: any; lang: string; version?: string }
+const { panel, lang, version } = Astro.props;
+const text = panel.text?.[lang];
+---
+{panel.kind === 'text' && (
+  <article class="story-panel story-panel--text frost-card" data-story-panel>
+    {text.title && <h2 class="story-panel__title">{text.title}</h2>}
+    {text.paragraphs.map((paragraph: string) => <p>{paragraph}</p>)}
+  </article>
+)}
+{panel.kind === 'image' && (
+  <figure class="story-panel story-panel--image" data-story-panel >
+    <StoryImage image={panel.image} lang={lang} version={version} fit={panel.fit} />
+    {panel.caption && <figcaption class="story-panel__caption frost-card">{panel.caption[lang]}</figcaption>}
+  </figure>
+)}
+{panel.kind === 'group' && (
+  <section class={`story-panel story-panel--group story-panel--${panel.layout}`} data-story-panel aria-label={panel.title?.[lang]}>
+    {panel.title && <h2 class="story-panel__heading frost-card">{panel.title[lang]}</h2>}
+    {panel.images.map((image: any) => (
+      <StoryImage image={image} lang={lang} version={version} fit={panel.fit} />
+    ))}
+  </section>
+)}
+{panel.kind === 'credits' && (
+  <article class="story-panel story-panel--text story-panel--credits frost-card" data-story-panel>
+    <h2 class="story-panel__title">{panel.title[lang]}</h2>
+    <dl>
+      {panel.list[lang].map((entry: { name: string; role: string }) => (
+        <div><dt>{entry.name}</dt><dd>{entry.role}</dd></div>
+      ))}
+    </dl>
+  </article>
+)}
