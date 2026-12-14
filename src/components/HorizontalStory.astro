@@ -1,7 +1,7 @@
 ---
 // Continuous horizontal story as one full-viewport strip: the project photo is panel 1, followed by the story panels.
-// A native scroll-snap track (swipe, trackpad, keyboard) sits behind the shared header; the default slot holds the
-// title and info control. Vertical wheel/touch is never captured, so the page keeps scrolling to the footer. No auto motion.
+// A native free-scrolling track (swipe, trackpad, keyboard) sits behind the shared header; the default slot holds the
+// title and info control. Mouse drag, trackpad and Shift+wheel move it 1:1; vertical wheel/touch is never captured. No auto motion.
 import StoryPanel from './story/StoryPanel.astro';
 import R2Picture from './R2Picture.astro';
 
@@ -67,6 +67,47 @@ const copy = ui[lang];
         track.scrollTo({ left: key === 'Home' ? 0 : max(), behavior: reduced.matches ? 'auto' : 'smooth' });
       }
     });
+    // Mouse/pen drag is 1:1 with the pointer (touch already pans the track natively). Scrolling is free (no snap), like the homepage carousel; text, links and controls are left alone so selection and clicks keep working.
+    const NO_DRAG = 'a, button, input, select, textarea, label, summary, [role="menu"], [role="menuitem"], [x-data], .story-panel--text, .story-panel__caption, .story-panel__heading';
+    const THRESHOLD = 6;
+    let drag: { id: number; x: number; start: number; moved: boolean } | null = null;
+    let suppressClick = false;
+    track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0 || (event.target as Element).closest(NO_DRAG)) return;
+      drag = { id: event.pointerId, x: event.clientX, start: track.scrollLeft, moved: false };
+    });
+    track.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < THRESHOLD) return;
+        drag.moved = true;
+        track.setPointerCapture(event.pointerId);
+        track.dataset.dragging = '';
+      }
+      track.scrollLeft = drag.start - dx;
+    });
+    const endDrag = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moved) {
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 0);
+        delete track.dataset.dragging;
+      }
+      drag = null;
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('click', (event) => { if (suppressClick) { event.preventDefault(); event.stopPropagation(); } }, true);
+    track.addEventListener('dragstart', (event) => event.preventDefault());
+
+    // Explicit Shift+wheel maps vertical delta to horizontal scroll; plain vertical wheel is never intercepted.
+    track.addEventListener('wheel', (event) => {
+      if (!event.shiftKey || event.deltaX || !event.deltaY || event.ctrlKey) return;
+      if (track.scrollWidth <= track.clientWidth) return;
+      event.preventDefault();
+      track.scrollLeft += event.deltaY;
+    }, { passive: false });
     track.addEventListener('scroll', sync, { passive: true });
     new ResizeObserver(sync).observe(track);
     sync();
@@ -77,14 +118,17 @@ const copy = ui[lang];
   .story {
     --story-gap: clamp(0.75rem, 2vw, 1.5rem);
     --story-top: calc(var(--header-offset, 5rem) + 4.5rem); /* header + title row */
-    --story-bottom: 3.5rem;
+    --story-h: max(100svh, calc(30rem + var(--chrome-footer-height)));
+    --story-bottom: calc(var(--chrome-footer-height) + 0.75rem); /* footer zone + progress line */
     --story-peek: clamp(2.5rem, 7vw, 5.5rem); /* next panel shows past the photo: the only cue to scroll */
     --story-side: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
     position: relative;
     z-index: 1;
-    height: calc(100svh - var(--chrome-footer-height));
-    min-height: 30rem;
-    background: color-mix(in srgb, var(--chrome-opaque-background) 58%, transparent);
+    /* Full viewport behind the transparent header and footer; the footer is pulled over the bottom of the story. */
+    height: var(--story-h);
+    margin-bottom: calc(-1 * var(--chrome-footer-height));
+    /* One dark ground edge to edge (header and footer zones included) in both themes, so the white chrome stays readable; the photo and frosted panels sit on it. */
+    background: #0d0d0d;
     color: var(--frost-fg);
   }
 
@@ -127,19 +171,26 @@ const copy = ui[lang];
     padding: var(--story-top) 0 var(--story-bottom);
     overflow: auto hidden;
     container-type: size;
-    scroll-snap-type: x proximity;
     scroll-padding-inline: var(--story-side);
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
 
   .story__track::-webkit-scrollbar { display: none; }
+  .story__track[data-dragging] { cursor: grabbing; user-select: none; }
+  @media (hover: hover) and (pointer: fine) { .story__track { cursor: grab; } }
+  .story-panel--text, .story__track a, .story__track button { cursor: auto; }
+
+  /* Footer paints above the story; the progress line replaces its divider here. */
+  body:has(.story) .site-footer-surface { z-index: 3; }
+  /* !important: the footer's scoped state rules (photo, is-scrolled) out-rank any outside selector. */
+  body:has(.story) .site-footer .footer-bar { border-top-color: transparent !important; }
 
   /* End inset after the last panel (the photo panel is full-bleed, so the track itself has no side padding). */
   .story__track::after { content: ""; flex: none; width: calc(var(--story-side) - var(--story-gap)); }
   .story__track:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: -4px; }
 
-  .story-panel { flex: none; margin: 0; scroll-snap-align: start; }
+  .story-panel { flex: none; margin: 0; }
 
   /* Panel 1: the project photo, full-bleed and full height (cancels the track's vertical padding), short of the right edge by the peek. */
   .story-panel--hero {
@@ -262,7 +313,8 @@ const copy = ui[lang];
     z-index: 2;
     left: var(--story-side);
     right: var(--story-side);
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    /* Sits where the footer divider would be: this is the only rule above the footer on story pages. */
+    bottom: calc(var(--chrome-footer-height) - var(--chrome-golden-inset) - 3px);
     height: 3px;
     overflow: hidden;
     border-radius: 2px;
