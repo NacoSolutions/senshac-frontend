@@ -103,12 +103,10 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     text-wrap: balance;
     min-width: 0;
     overflow-wrap: anywhere;
-    transition: opacity 200ms var(--site-ease);
   }
 
-  /* The dialog is named by this title but does not repeat it, so the page title gives way (still in the DOM for the dialog's name) while the info card is open. */
-  :global(body:has(.info-modal[open])) .project-hero__title { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .project-hero__title { transition: none; } }
+  /* While the info card is open a crisp copy of the title is shown above the blurred backdrop (see ProjectInfoModal); the original stays in the DOM to name the dialog. */
+  :global(body:has(.info-modal[open])) .project-hero__title:not([data-title-copy]) { opacity: 0; }
 
   .project-hero__bar > :global(.info-modal-root),
   :global(.story__bar > .info-modal-root) { flex: none; }
