@@ -15,15 +15,17 @@ const story = stories.find((entry) => entry.slug === slug);
 const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project.title, description: project.description[lang] });
 ---
 <PageLayout page={page}>
-  <!-- The project photo is the shared fixed page backdrop, so it also sits under the transparent footer at rest. -->
-  <PhotoBackdrop
-    slot="backdrop"
-    image={project.mediaId}
-    width={project.width}
-    height={project.height}
-    version={mediaVersion}
-    scrim="linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%), linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%)"
-  />
+  <!-- Stories supply their own imagery (the track), so no shared backdrop layer is mounted; single-photo projects keep the fixed backdrop under the transparent chrome. -->
+  {story ? <Fragment slot="backdrop" /> : (
+    <PhotoBackdrop
+      slot="backdrop"
+      image={project.mediaId}
+      width={project.width}
+      height={project.height}
+      version={mediaVersion}
+      scrim="linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%), linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%)"
+    />
+  )}
   <main id="main">
     {story ? (
       <HorizontalStory lang={lang} panels={story.panels} ui={story.ui} hero={project} version={mediaVersion}>
