@@ -1,69 +1,92 @@
-// Generates the 1200x630 social card: homepage photo, dark scrim, canonical wordmark, headline.
-// Offline and deterministic: inputs are committed under scripts/og-assets/, and only those fonts
-// are loaded (system fonts are disabled), so the output does not depend on the build machine.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+// EXPLICIT, MANUAL regeneration of the social card. Not part of `bun run build`, and not run in CI.
+//
+//   OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf bun run og:regenerate
+//
+// Requires a locally installed, licensed Sinteca Regular OTF/TTF. There is no auto-fetch, no network
+// and no committed font binary. The text is rendered straight to PNG; no outlines or font data are
+// written. Output: scripts/og-assets/senshac-social.png + senshac-social.meta.json. Review the PNG,
+// then commit both. The wordmark is composited from the existing scripts/og-assets/brand-artwork.inc.svg.
+import { readFile, writeFile } from 'node:fs/promises';
 import { Resvg } from '@resvg/resvg-js';
+import { create } from 'fontkitten';
+import { WIDTH, HEIGHT, copyHash, currentCopy, pngProblems, sha256Hex } from './og-card.mjs';
+
+const fontPath = process.env.OG_SINTECA_FILE;
+if (!fontPath) throw new Error('OG card: set OG_SINTECA_FILE to a local licensed Sinteca Regular .otf/.ttf. Nothing is fetched.');
+if (!/\.(otf|ttf)$/i.test(fontPath)) throw new Error('OG card: OG_SINTECA_FILE must be an .otf or .ttf file.');
 
 const assets = new URL('./og-assets/', import.meta.url);
-const outputSvg = new URL('../public/images/senshac-social.svg', import.meta.url);
-const outputPng = new URL('../public/images/senshac-social.png', import.meta.url);
+const fontBytes = await readFile(fontPath);
+const font = create(fontBytes);
+const family = font.familyName;
+if (!family) throw new Error('OG card: font has no family name.');
 
-const WIDTH = 1200;
-const HEIGHT = 630;
-// Photo is 1200px wide (see og-assets/homepage-photo.jpg); this offset centres the band that holds the tiles and the cup.
-const PHOTO_Y = -492;
+const PHOTO_Y = -492; // 1200px-wide photo; centres the band with the tiles and the cup
+const MARGIN = WIDTH * 0.06; // shared 88% shell
+const GUTTER = 24;
+const COLUMN = (WIDTH - 2 * MARGIN - 11 * GUTTER) / 12;
+const COPY_X = MARGIN + 4 * (COLUMN + GUTTER); // column 5
+const COPY_WIDTH = WIDTH - MARGIN - COPY_X;
+const COPY_CENTER_Y = 420; // two-thirds down
+// Homepage ratios (headline 54.4 : tagline 17.3 : wordmark 32), scaled for thumbnails.
+const HEADLINE_SIZE = 66, HEADLINE_LEADING = 1.08, HEADLINE_TRACKING = -0.01;
+const TAGLINE_SIZE = 22, TAGLINE_GAP = 22;
+
+const round = (v) => Math.round(v * 100) / 100;
+const measure = (text, size, tracking) => {
+  let width = 0;
+  for (const char of text) width += (font.glyphForCodePoint(char.codePointAt(0)).advanceWidth / font.unitsPerEm) * size + tracking * size;
+  return width;
+};
+function wrap(text, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && measure(next, HEADLINE_SIZE, HEADLINE_TRACKING) > maxWidth) { lines.push(line); line = word; } else line = next;
+  }
+  lines.push(line);
+  return lines;
+}
+const escape = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+const copy = currentCopy();
+const lines = wrap(copy.headline, COPY_WIDTH);
+const leading = HEADLINE_SIZE * HEADLINE_LEADING;
+const cap = font.capHeight / font.unitsPerEm;
+const groupHeight = TAGLINE_SIZE * cap + TAGLINE_GAP + cap * HEADLINE_SIZE + (lines.length - 1) * leading;
+const taglineY = COPY_CENTER_Y - groupHeight / 2 + TAGLINE_SIZE * cap;
+const headlineY = taglineY + TAGLINE_GAP + HEADLINE_SIZE * cap;
 
 const photo = (await readFile(new URL('homepage-photo.jpg', assets))).toString('base64');
-// Wordmark and tagline are outlined vector artwork (no font binary). Generated once from the owner's licensed Sinteca.
 const brandArtwork = await readFile(new URL('brand-artwork.inc.svg', assets), 'utf8');
-
-const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="title description">
-  <title id="title">sens*hac — We design spaces for brands with something to say.</title>
-  <desc id="description">Space, Brand Identity &amp; Strategy. sens*hac homepage social card.</desc>
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <defs>
-    <linearGradient id="scrim-x" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#0a0a0a" stop-opacity="0.84"/>
-      <stop offset="0.55" stop-color="#0a0a0a" stop-opacity="0.66"/>
-      <stop offset="1" stop-color="#0a0a0a" stop-opacity="0.38"/>
-    </linearGradient>
-    <linearGradient id="scrim-y" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0a0a0a" stop-opacity="0.12"/>
-      <stop offset="0.6" stop-color="#0a0a0a" stop-opacity="0.2"/>
-      <stop offset="1" stop-color="#0a0a0a" stop-opacity="0.6"/>
-    </linearGradient>
+    <linearGradient id="scrim-x" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a0a0a" stop-opacity="0.5"/><stop offset="0.3" stop-color="#0a0a0a" stop-opacity="0.62"/><stop offset="1" stop-color="#0a0a0a" stop-opacity="0.8"/></linearGradient>
+    <linearGradient id="scrim-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0a0a" stop-opacity="0.2"/><stop offset="0.6" stop-color="#0a0a0a" stop-opacity="0.12"/><stop offset="1" stop-color="#0a0a0a" stop-opacity="0.4"/></linearGradient>
   </defs>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="#0d0d0d"/>
-  <image x="0" y="${PHOTO_Y}" width="${WIDTH}" height="1801" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}" href="data:image/jpeg;base64,${photo}"/>
+  <image x="0" y="${PHOTO_Y}" width="${WIDTH}" height="1801" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}"/>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-x)"/>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-y)"/>
+  ${brandArtwork.trim()}
+  <text x="${round(COPY_X)}" y="${round(taglineY)}" font-family="${escape(family)}" font-size="${TAGLINE_SIZE}" fill="#ffffff" fill-opacity="0.9">${escape(copy.eyebrow)}</text>
+  ${lines.map((line, i) => `<text x="${round(COPY_X)}" y="${round(headlineY + i * leading)}" font-family="${escape(family)}" font-size="${HEADLINE_SIZE}" letter-spacing="${round(HEADLINE_TRACKING * HEADLINE_SIZE)}" fill="#ffffff">${escape(line)}</text>`).join('\n  ')}
+</svg>`;
 
-  ${brandArtwork}
-
-  <text font-family="Jozsika Light" font-weight="400" font-size="64" fill="#ffffff" letter-spacing="0">
-    <tspan x="72" y="280">We design spaces</tspan>
-    <tspan x="72" y="350">for brands with</tspan>
-    <tspan x="72" y="420">something to say.</tspan>
-  </text>
-
-  <path d="M72 452h72" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2"/>
-  <text x="72" y="578" fill="#ffffff" fill-opacity="0.6" font-family="Space Mono" font-weight="700" font-size="16" letter-spacing="3">SENSHAC.COM</text>
-</svg>
-`;
-
-await mkdir(new URL('../public/images/', import.meta.url), { recursive: true });
-await writeFile(outputSvg, svg);
-
-// Only SIL OFL 1.1 faces are bundled; Sinteca is not bundled (its text is outlined in brand-artwork.inc.svg).
-const fontFiles = ['jozsika-light.ttf', 'space-mono-bold.ttf'].map((name) => new URL(name, new URL('fonts/', assets)).pathname);
-const renderer = new Resvg(svg, {
+const png = new Resvg(svg, {
   background: '#0d0d0d',
   fitTo: { mode: 'width', value: WIDTH },
-  font: {
-    loadSystemFonts: false,
-    fontFiles,
-    defaultFontFamily: 'Jozsika Light',
-  },
-});
-await writeFile(outputPng, renderer.render().asPng());
-console.log(`Generated ${outputSvg.pathname} and ${outputPng.pathname}`);
+  font: { loadSystemFonts: false, fontFiles: [fontPath], defaultFontFamily: family },
+}).render().asPng();
+const problems = pngProblems(png);
+if (problems.length) throw new Error(`OG card: ${problems.join('; ')}`);
+
+await writeFile(new URL('senshac-social.png', assets), png);
+await writeFile(new URL('senshac-social.meta.json', assets), `${JSON.stringify({
+  note: 'Rendered by scripts/generate-og.mjs from a locally licensed Sinteca file. Static raster; no font data or outlines are published.',
+  copy,
+  copySha256: copyHash(copy),
+  pngSha256: sha256Hex(png),
+}, null, 2)}\n`);
+console.log(`Wrote scripts/og-assets/senshac-social.png (${png.length} bytes). Review it, then commit the PNG and meta.`);
