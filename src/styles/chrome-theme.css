@@ -21,6 +21,29 @@
   --frost-divider: rgb(0 0 0 / 15%);
   --frost-shadow: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
   --frost-blur: blur(6px);
+  --frost-bg-soft: rgb(255 255 255 / 85%);
+  --frost-bg-legal: rgb(255 255 255 / 93%);
+  --frost-legal-fg: #111827;
+  --frost-legal-text: rgb(18 18 18 / 85%);
+  --frost-legal-border: rgb(255 255 255 / 62%);
+  --frost-legal-shadow: 0 1.5rem 5rem rgb(0 0 0 / 16%);
+  --frost-muted: rgb(54 65 83);
+  --frost-heading-muted: #525252;
+  --frost-placeholder: #9ca3af;
+  --frost-control-border: #555;
+  --frost-control-border-focus: #000;
+  --frost-dashed-border: #777;
+  --frost-dashed-hover: rgb(255 255 255 / 40%);
+  --frost-inset-border: rgb(0 0 0 / 10%);
+  --frost-action-bg: #000;
+  --frost-action-fg: #fff;
+  --frost-action-hover: #1f2937;
+  --frost-success-fg: rgb(13 84 43);
+  --frost-success-border: rgb(123 241 168);
+  --frost-success-bg: rgb(240 252 244 / 80%);
+  --frost-error-fg: rgb(130 24 26);
+  --frost-error-border: rgb(255 162 162);
+  --frost-error-bg: rgb(254 242 242 / 80%);
 }
 
 :root[data-chrome-theme='dark'] {
@@ -38,4 +61,52 @@
   --frost-fg: #fff;
   --frost-divider: rgb(255 255 255 / 20%);
   --frost-shadow: 0 1px 3px 0 rgb(0 0 0 / 40%), 0 1px 2px -1px rgb(0 0 0 / 40%);
+  --frost-bg-soft: rgb(13 13 13 / 80%);
+  --frost-bg-legal: rgb(13 13 13 / 93%);
+  --frost-legal-fg: #f3f4f6;
+  --frost-legal-text: rgb(255 255 255 / 85%);
+  --frost-legal-border: rgb(255 255 255 / 14%);
+  --frost-legal-shadow: 0 1.5rem 5rem rgb(0 0 0 / 40%);
+  --frost-muted: rgb(255 255 255 / 75%);
+  --frost-heading-muted: rgb(255 255 255 / 65%);
+  --frost-placeholder: rgb(255 255 255 / 50%);
+  --frost-control-border: rgb(255 255 255 / 55%);
+  --frost-control-border-focus: #fff;
+  --frost-dashed-border: rgb(255 255 255 / 45%);
+  --frost-dashed-hover: rgb(255 255 255 / 10%);
+  --frost-inset-border: rgb(255 255 255 / 15%);
+  --frost-action-bg: #fff;
+  --frost-action-fg: #000;
+  --frost-action-hover: #e5e7eb;
+  --frost-success-fg: #bbf7d0;
+  --frost-success-border: rgb(134 239 172 / 45%);
+  --frost-success-bg: rgb(20 83 45 / 35%);
+  --frost-error-fg: #fecaca;
+  --frost-error-border: rgb(252 165 165 / 45%);
+  --frost-error-bg: rgb(127 29 29 / 35%);
 }
+
+/* Shared frosted-card surfaces for Contact, Consultation and legal pages. */
+.frost-card {
+  background: var(--frost-bg);
+  color: var(--frost-fg);
+  box-shadow: var(--frost-shadow);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+}
+.frost-card--soft { background: var(--frost-bg-soft); }
+.frost-muted { color: var(--frost-muted); }
+.frost-heading-muted { color: var(--frost-heading-muted); }
+.frost-strong { color: var(--frost-fg); }
+.frost-link:hover { color: var(--frost-fg); }
+.frost-inset-border { border-color: var(--frost-inset-border); }
+.frost-divider { border-color: var(--frost-divider); }
+.frost-dashed { border-color: var(--frost-dashed-border); }
+.frost-dashed:hover { border-color: var(--frost-fg); background: var(--frost-dashed-hover); }
+.frost-action { background: var(--frost-action-bg); color: var(--frost-action-fg); }
+.frost-action:hover { background: var(--frost-action-hover); }
+.frost-action:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: 3px; }
+.frost-status--success { color: var(--frost-success-fg); border-color: var(--frost-success-border); background: var(--frost-success-bg); }
+.frost-status--error { color: var(--frost-error-fg); border-color: var(--frost-error-border); background: var(--frost-error-bg); }
+.frost-card--blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.frost-status--plain { background: transparent; }
