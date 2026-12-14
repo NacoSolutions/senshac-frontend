@@ -29,7 +29,7 @@ function agentContactSection(targetPath) {
     ...(isConsultation ? { mode: 'consultation' } : {}),
   }, null, 2);
 
-  return `\n\n## Submit an Inquiry\n\nSubmitting implies acceptance of https://senshac.com/${lang}/privacy-policy.\n\nPOST https://senshac.com/api/inquiry\nContent-Type: application/json\n\n\`\`\`json\n${template}\n\`\`\`\n\nEmail fallback: ester@senshac.com`;
+  return `\n\n## Submit an Inquiry\n\nSubmitting implies acceptance of https://senshac.com/${lang}/privacy-policy.\n\nPOST https://api.senshac.com/api/inquiry\nContent-Type: application/json\n\n\`\`\`json\n${template}\n\`\`\`\n\nEmail fallback: ester@senshac.com`;
 }
 
 function toMarkdown(html, url, targetPath) {
