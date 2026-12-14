@@ -13,6 +13,7 @@
   "dependencies": {
     "@unocss/astro": "^66.5.10",
     "@unocss/preset-wind4": "^66.7.0",
+    "alpinejs": "3",
     "astro": "^6.4.6",
     "hls.js": "^1.7.5",
     "unocss": "^66.5.10"
