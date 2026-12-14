@@ -50,6 +50,8 @@
 
   .editorial-rail-left { grid-column: 1 / 5; }
   .editorial-rail-main { grid-column: 6 / 13; }
+  /* Legal pages: card spans columns 5-12 beside the title. */
+  .editorial-rail-main--legal { grid-column: 5 / 13; }
 }
 
 @media (max-width: 767px) {
