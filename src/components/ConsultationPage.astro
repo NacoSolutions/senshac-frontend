@@ -13,15 +13,17 @@ const text = consultationPages[lang] ?? consultationPages.es;
     <div class="relative z-10 editorial-shell-wide">
       <div class="editorial-grid-12 items-start">
         <aside class="editorial-rail-left text-white space-y-8 md:sticky md:top-28">
-          <div class="space-y-4">
-            <h1 class="m-0 font-sans font-semibold uppercase text-white text-[length:var(--type-form-page-title)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
-            <p class="m-0 text-base font-medium text-white/90">{text.descriptor}</p>
-            <p class="m-0 font-sans font-semibold text-white text-[clamp(1.5rem,2vw,2rem)] leading-tight">{text.price}</p>
-            <p class="m-0 text-base leading-relaxed text-white/85">{text.summary}</p>
+          <div class="consultation-intro">
+            <h1 class="consultation-intro__title m-0 font-sans font-semibold uppercase text-white text-[length:var(--type-form-page-title)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
+            <div class="consultation-intro__offer">
+              <p class="m-0 text-base font-medium text-white/90">{text.descriptor}</p>
+              <p class="m-0 font-sans font-semibold text-white text-[clamp(1.5rem,2vw,2rem)] leading-tight">{text.price}</p>
+            </div>
+            <p class="consultation-intro__summary m-0 text-base leading-relaxed text-white/85">{text.summary}</p>
           </div>
-          <section class="border-t border-white/25 pt-6 space-y-2">
+          <section class="consultation-guarantee border-t border-white/25 pt-6">
             <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-white/75">{text.guaranteeTitle}</h2>
-            <p class="m-0 text-sm leading-relaxed text-white/85">{text.guarantee}</p>
+            <p class="consultation-guarantee__copy m-0 text-sm leading-relaxed text-white/85">{text.guarantee}</p>
           </section>
         </aside>
 
@@ -141,6 +143,30 @@ const text = consultationPages[lang] ?? consultationPages.es;
 </script>
 
 <style>
+  /* Intro rhythm: title | offer (descriptor + price) | summary are separate groups.
+     Offer lines stay tight to each other; guarantee copy hugs its heading. */
+  .consultation-intro {
+    --intro-title-gap: 1rem;
+    --intro-offer-gap: 0.5rem;
+    --intro-summary-gap: 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .consultation-intro__offer {
+    display: grid;
+    row-gap: var(--intro-offer-gap);
+    margin-top: var(--intro-title-gap);
+  }
+
+  .consultation-intro > .consultation-intro__summary {
+    margin-top: var(--intro-summary-gap);
+  }
+
+  .consultation-guarantee > .consultation-guarantee__copy {
+    margin-top: 0.5rem;
+  }
+
   .consultation-form .consultation-form__field {
     display: grid;
     grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.3fr);
