@@ -57,9 +57,10 @@ const travel = (projectList.length / slides.length) * 100;
   .project-carousel__track[data-state="paused"],
   .project-carousel__track[data-state="tap-paused"] { animation-play-state: paused; }
 
-  /* Reduced motion: still first frame unless the visitor opts in with the play control. */
+  /* Reduced motion: the animation stays defined but paused on its first frame, so manual swipe, drag and wheel
+     can still scrub it immediately; autoplay starts only when the visitor opts in with the play control. */
   @media (prefers-reduced-motion: reduce) {
-    .project-carousel__track:not([data-opt-in]) { animation: none; }
+    .project-carousel__track:not([data-opt-in]) { animation-play-state: paused; }
   }
 
   .project-carousel__slide {
