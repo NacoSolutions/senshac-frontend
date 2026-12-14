@@ -157,6 +157,29 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer .footer-attribution a,
   .site-footer .footer-credit a { color: inherit; }
 
+  /* Only the attribution text, its links and the legal links below the divider are muted; star, columns and spacing stay. */
+  .site-footer .footer-attributions,
+  .site-footer .footer-legal a { color: var(--footer-muted-fg); transition: color 150ms var(--site-ease); }
+  .site-footer-surface--photo:not(.is-scrolled) .footer-attributions,
+  .site-footer-surface--photo:not(.is-scrolled) .footer-legal a { color: var(--footer-muted-fg-photo); }
+  .site-footer .footer-attribution a,
+  .site-footer .footer-credit a { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; }
+  .site-footer .footer-legal a:hover,
+  .site-footer .footer-legal a:focus-visible,
+  .site-footer .footer-attribution a:hover,
+  .site-footer .footer-attribution a:focus-visible,
+  .site-footer .footer-credit a:hover,
+  .site-footer .footer-credit a:focus-visible { color: var(--footer-muted-fg-hover); text-decoration: underline; text-decoration-color: currentcolor; }
+  .site-footer-surface--photo:not(.is-scrolled) .footer-attribution a:hover,
+  .site-footer-surface--photo:not(.is-scrolled) .footer-attribution a:focus-visible,
+  .site-footer-surface--photo:not(.is-scrolled) .footer-credit a:hover,
+  .site-footer-surface--photo:not(.is-scrolled) .footer-credit a:focus-visible,
+  .site-footer-surface--photo:not(.is-scrolled) .footer-legal a:hover,
+  .site-footer-surface--photo:not(.is-scrolled) .footer-legal a:focus-visible { color: #fff; }
+  .site-footer .footer-legal a:focus-visible,
+  .site-footer .footer-attribution a:focus-visible,
+  .site-footer .footer-credit a:focus-visible { outline: 2px solid currentcolor; outline-offset: 3px; }
+
   @media (max-width: 640px) {
     .site-footer .footer-top { grid-template-columns: minmax(0, 1fr); gap: var(--chrome-vertical-space); }
     .site-footer .footer-cols { display: grid; width: 100%; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); column-gap: clamp(.5rem, 3vw, 1rem); }
