@@ -1,5 +1,5 @@
 ---
-// One panel of the horizontal story. Kinds: text, image, group (pair | stack | grid), credits.
+// One panel of the horizontal story. Kinds: text, image, group (pair | stack | grid).
 import StoryImage from './StoryImage.astro';
 
 interface Props { panel: any; lang: string; version?: string }
@@ -25,14 +25,4 @@ const text = panel.text?.[lang];
       <StoryImage image={image} lang={lang} version={version} fit={panel.fit} />
     ))}
   </section>
-)}
-{panel.kind === 'credits' && (
-  <article class="story-panel story-panel--text story-panel--credits frost-card" data-story-panel>
-    <h2 class="story-panel__title">{panel.title[lang]}</h2>
-    <dl>
-      {panel.list[lang].map((entry: { name: string; role: string }) => (
-        <div><dt>{entry.name}</dt><dd>{entry.role}</dd></div>
-      ))}
-    </dl>
-  </article>
 )}

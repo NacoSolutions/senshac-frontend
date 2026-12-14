@@ -387,84 +387,82 @@
      "ca": "Abans i després",
      "en": "Before and after"
     }
-   },
-   {
-    "id": "credits",
-    "kind": "credits",
-    "title": {
-     "es": "COLABORADORES",
-     "ca": "COL·LABORADORS",
-     "en": "COLLABORATORS"
-    },
-    "list": {
-     "es": [
-      {
-       "name": "I3dea",
-       "role": "Renderizado"
-      },
-      {
-       "name": "Ceràmica Ferrés",
-       "role": "Proveedor"
-      },
-      {
-       "name": "Aguadé Cerámica",
-       "role": "Proveedor"
-      },
-      {
-       "name": "Vergès Design",
-       "role": "Proveedor"
-      },
-      {
-       "name": "Marset Iluminación",
-       "role": "Proveedor"
-      }
-     ],
-     "ca": [
-      {
-       "name": "I3dea",
-       "role": "Renderitzat"
-      },
-      {
-       "name": "Ceràmica Ferrés",
-       "role": "Proveïdor"
-      },
-      {
-       "name": "Aguadé Cerámica",
-       "role": "Proveïdor"
-      },
-      {
-       "name": "Vergès Design",
-       "role": "Proveïdor"
-      },
-      {
-       "name": "Marset Iluminación",
-       "role": "Proveïdor"
-      }
-     ],
-     "en": [
-      {
-       "name": "I3dea",
-       "role": "Rendering"
-      },
-      {
-       "name": "Ceràmica Ferrés",
-       "role": "Provider"
-      },
-      {
-       "name": "Aguadé Cerámica",
-       "role": "Provider"
-      },
-      {
-       "name": "Vergès Design",
-       "role": "Provider"
-      },
-      {
-       "name": "Marset Iluminación",
-       "role": "Provider"
-      }
-     ]
-    }
    }
-  ]
+  ],
+  "credits": {
+   "title": {
+    "es": "COLABORADORES",
+    "ca": "COL·LABORADORS",
+    "en": "COLLABORATORS"
+   },
+   "list": {
+    "es": [
+     {
+      "name": "I3dea",
+      "role": "Renderizado"
+     },
+     {
+      "name": "Ceràmica Ferrés",
+      "role": "Proveedor"
+     },
+     {
+      "name": "Aguadé Cerámica",
+      "role": "Proveedor"
+     },
+     {
+      "name": "Vergès Design",
+      "role": "Proveedor"
+     },
+     {
+      "name": "Marset Iluminación",
+      "role": "Proveedor"
+     }
+    ],
+    "ca": [
+     {
+      "name": "I3dea",
+      "role": "Renderitzat"
+     },
+     {
+      "name": "Ceràmica Ferrés",
+      "role": "Proveïdor"
+     },
+     {
+      "name": "Aguadé Cerámica",
+      "role": "Proveïdor"
+     },
+     {
+      "name": "Vergès Design",
+      "role": "Proveïdor"
+     },
+     {
+      "name": "Marset Iluminación",
+      "role": "Proveïdor"
+     }
+    ],
+    "en": [
+     {
+      "name": "I3dea",
+      "role": "Rendering"
+     },
+     {
+      "name": "Ceràmica Ferrés",
+      "role": "Provider"
+     },
+     {
+      "name": "Aguadé Cerámica",
+      "role": "Provider"
+     },
+     {
+      "name": "Vergès Design",
+      "role": "Provider"
+     },
+     {
+      "name": "Marset Iluminación",
+      "role": "Provider"
+     }
+    ]
+   }
+  }
  }
 ]

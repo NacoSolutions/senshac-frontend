@@ -12,6 +12,7 @@ const { lang, slug } = Astro.params;
 const project = projectList.find((entry) => entry.slug === slug);
 const details = project.details[lang];
 const story = stories.find((entry) => entry.slug === slug);
+const credits = story?.credits && { title: story.credits.title[lang], list: story.credits.list[lang] };
 const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project.title, description: project.description[lang] });
 ---
 <PageLayout page={page}>
@@ -30,7 +31,7 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     {story ? (
       <HorizontalStory lang={lang} panels={story.panels} ui={story.ui} hero={project} version={mediaVersion}>
         <h1 class="project-hero__title" id="project-title">{project.title}</h1>
-        <ProjectInfoModal lang={lang} titleId="project-title" subtitle={details.subtitle} facts={details.facts} />
+        <ProjectInfoModal lang={lang} titleId="project-title" subtitle={details.subtitle} facts={details.facts} credits={credits} />
       </HorizontalStory>
     ) : (
       <div class="project-hero">
