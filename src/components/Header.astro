@@ -141,7 +141,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
     width: var(--page-shell-width);
     margin-inline: auto;
     padding-block: var(--chrome-vertical-space);
-    padding-top: var(--chrome-header-top-inset, calc(var(--chrome-vertical-space) + 0.625rem));
+    padding-top: var(--chrome-header-top-inset);
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
