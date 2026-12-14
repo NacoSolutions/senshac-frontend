@@ -2,6 +2,8 @@
 	--site-ease: cubic-bezier(0.45, 0, 0.55, 1);
 	--site-font-body: "Sinteca", system-ui, sans-serif;
 	--site-font-display: "Jozsika", serif;
+	/* Jozsika is always shown in capitals, via CSS only so the DOM text, metadata and screen-reader output keep their original case. */
+	--site-display-transform: uppercase;
 	--font-sans: var(--site-font-body, "Sinteca", system-ui, sans-serif);
 	--font-jozsika: var(--site-font-display, "Jozsika", serif);
 	--type-nav: clamp(0.95rem, 1.4vw, 1.25rem);
@@ -39,17 +41,20 @@
 :root[data-typography-preset="sinteca"] {
 	--site-font-body: "Sinteca", system-ui, sans-serif;
 	--site-font-display: "Sinteca", system-ui, sans-serif;
+	--site-display-transform: none;
 }
 
 :root[data-typography-preset="editorial"] {
 	--site-font-body: "Jozsika", serif;
 	--site-font-display: "Sinteca", system-ui, sans-serif;
+	--site-display-transform: none;
 }
 
 body { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); }
 h1, h2, h3, h4, h5, h6 {
 	font-family: var(--site-font-display, "Jozsika", serif);
 	font-weight: 300;
+	text-transform: var(--site-display-transform, none);
 }
 
 /* Contact, consultation and legal pages read at 18px. */
@@ -69,7 +74,7 @@ body.body--long-form { font-size: 1.125rem; }
 :where(body.body--long-form) :is(input[type="checkbox"], input[type="radio"]):checked { background-color: #000; }
 :where(body.body--long-form) :is(input[type="submit"], button[type="submit"]) {
 	font-family: var(--site-font-display, "Jozsika", serif);
-	text-transform: lowercase;
+	text-transform: var(--site-display-transform, none);
 	border-radius: 60px;
 	font-size: 1.125rem;
 	font-weight: 300;
