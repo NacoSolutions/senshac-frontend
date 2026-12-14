@@ -14,6 +14,45 @@
       "es": "Proyectos de Sens*hac: La Trobada, Doley y Calma.",
       "ca": "Projectes de Sens*hac: La Trobada, Doley i Calma.",
       "en": "Sens*hac projects: La Trobada, Doley and Calma."
+    },
+    "columns": {
+      "project": {
+        "es": "Proyecto",
+        "ca": "Projecte",
+        "en": "Project"
+      },
+      "location": {
+        "es": "Ubicación",
+        "ca": "Ubicació",
+        "en": "Location"
+      },
+      "type": {
+        "es": "Tipo",
+        "ca": "Tipus",
+        "en": "Type"
+      }
+    },
+    "missing": {
+      "es": "No disponible",
+      "ca": "No disponible",
+      "en": "Not available"
+    },
+    "sorted": {
+      "asc": {
+        "es": "orden ascendente",
+        "ca": "ordre ascendent",
+        "en": "sorted ascending"
+      },
+      "desc": {
+        "es": "orden descendente",
+        "ca": "ordre descendent",
+        "en": "sorted descending"
+      }
+    },
+    "caption": {
+      "es": "Proyectos de Sens*hac. Ordena por proyecto, ubicación o tipo.",
+      "ca": "Projectes de Sens*hac. Ordena per projecte, ubicació o tipus.",
+      "en": "Sens*hac projects. Sort by project, location or type."
     }
   },
   "projects": [
