@@ -1,0 +1,266 @@
+---
+// "+ Info" trigger and the native <dialog> it opens. The dialog carries its own copy of the toggle,
+// pinned over the trigger, so the same visual control reads × while open and returns to + on close.
+interface Fact { label: string; value: string }
+interface Props { lang?: string; title: string; subtitle: string; facts?: Fact[] }
+
+const { lang = 'es', title, subtitle, facts = [] } = Astro.props;
+const copy = {
+  es: { trigger: 'Info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' },
+  ca: { trigger: 'Info', open: 'Informació del projecte', close: 'Tancar informació del projecte' },
+  en: { trigger: 'Info', open: 'Project info', close: 'Close project info' },
+}[lang] ?? { trigger: 'Info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' };
+const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+<div class="info-modal-root" data-info-modal>
+  <!-- Hidden until JS runs: without JS the dialog cannot open, so no dead control is shown. -->
+  <button type="button" class="info-toggle info-modal__trigger" aria-haspopup="dialog" aria-expanded="false" aria-label={copy.open} data-info-trigger hidden>
+    <span class="info-toggle__icon" aria-hidden="true"></span>
+    <span class="info-toggle__text" aria-hidden="true">{copy.trigger}</span>
+  </button>
+  <dialog class="info-modal" aria-labelledby={headingId} data-info-dialog>
+    <button type="button" class="info-toggle info-modal__close" aria-label={copy.close} data-info-close autofocus>
+      <span class="info-toggle__icon" aria-hidden="true"></span>
+      <span class="info-toggle__text" aria-hidden="true">{copy.trigger}</span>
+    </button>
+    <div class="info-modal__panel">
+      <h2 class="info-modal__title" id={headingId}>{title}</h2>
+      <p class="info-modal__subtitle">{subtitle}</p>
+      {facts.length > 0 && (
+        <dl class="info-modal__facts">
+          {facts.map((fact) => (
+            <div class="info-modal__fact">
+              {fact.label && <dt>{fact.label}</dt>}
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const CLOSE_MS = 320;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-info-modal]').forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>('[data-info-trigger]')!;
+    const dialog = root.querySelector<HTMLDialogElement>('[data-info-dialog]')!;
+    const closeButton = root.querySelector<HTMLButtonElement>('[data-info-close]')!;
+    let closing: number | undefined;
+    let pressedBackdrop = false;
+
+    // Pins the dialog's toggle over the trigger and parks the panel above it.
+    const place = () => {
+      const rect = trigger.getBoundingClientRect();
+      dialog.style.setProperty('--toggle-top', `${rect.top}px`);
+      dialog.style.setProperty('--toggle-left', `${rect.left}px`);
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      place();
+      trigger.setAttribute('aria-expanded', 'true');
+      // Next frame so the + -> × transition runs from the closed state.
+      requestAnimationFrame(() => dialog.classList.add('is-visible'));
+    };
+
+    const close = () => {
+      if (!dialog.open || closing !== undefined) return;
+      dialog.classList.remove('is-visible');
+      if (reduced.matches) return dialog.close();
+      closing = window.setTimeout(() => dialog.close(), CLOSE_MS);
+    };
+
+    trigger.hidden = false;
+    trigger.addEventListener('click', open);
+    closeButton.addEventListener('click', close);
+    // Escape: take over the native close so the toggle can animate back to +.
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
+    // The dialog fills the viewport, so a click that lands on it directly is a backdrop click.
+    dialog.addEventListener('pointerdown', (event) => { pressedBackdrop = event.target === dialog; });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog && pressedBackdrop) close();
+      pressedBackdrop = false;
+    });
+    dialog.addEventListener('close', () => {
+      window.clearTimeout(closing);
+      closing = undefined;
+      dialog.classList.remove('is-visible');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus();
+    });
+    window.addEventListener('resize', () => { if (dialog.open) place(); });
+  });
+</script>
+
+<style>
+  .info-modal-root { justify-self: start; }
+
+  /* One visual toggle: a plus drawn from two bars that turns into a × when the dialog is open. */
+  .info-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0;
+    padding: 0.55em 1.1em 0.55em 0.9em;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+    font-size: var(--type-nav);
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 200ms var(--site-ease), border-color 200ms var(--site-ease);
+  }
+
+  .info-toggle:hover { background: rgb(255 255 255 / 14%); border-color: #fff; }
+  .info-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  .info-toggle__icon {
+    position: relative;
+    width: 0.85em;
+    height: 0.85em;
+    transition: transform 300ms var(--site-ease);
+  }
+
+  .info-toggle__icon::before,
+  .info-toggle__icon::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: currentcolor;
+  }
+
+  .info-toggle__icon::after { transform: rotate(90deg); }
+
+  .info-modal.is-visible .info-modal__close .info-toggle__icon { transform: rotate(45deg); }
+
+  /* The trigger stays in place but gives way to the dialog's identical toggle while open. */
+  .info-modal__trigger[aria-expanded="true"] { visibility: hidden; }
+
+  .info-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .info-modal::backdrop {
+    background: rgb(13 13 13 / 38%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    opacity: 0;
+    transition: opacity 320ms var(--site-ease);
+  }
+
+  .info-modal.is-visible::backdrop { opacity: 1; }
+
+  .info-modal__close {
+    position: fixed;
+    z-index: 1;
+    top: var(--toggle-top, 1rem);
+    left: var(--toggle-left, 1rem);
+  }
+
+  /* Same shell and 12-column grid as the hero text: panel sits at column 5 on tablet and up. */
+  .info-modal__panel {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100svh - var(--toggle-top, 100svh) + 1rem);
+    box-sizing: border-box;
+    width: var(--page-shell-width);
+    max-height: calc(var(--toggle-top, 100svh) - 5rem);
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    overflow-y: auto;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 1.75rem;
+    background: rgb(255 255 255 / 12%);
+    box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 16%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition: opacity 320ms var(--site-ease), transform 320ms var(--site-ease);
+  }
+
+  .info-modal.is-visible .info-modal__panel { opacity: 1; transform: none; }
+
+  .info-modal__title {
+    margin: 0 0 0.75rem;
+    font-family: var(--site-font-display, "Jozsika", Georgia, serif);
+    font-size: var(--type-h3);
+    font-weight: 300;
+    line-height: 1.15;
+  }
+
+  .info-modal__subtitle {
+    margin: 0;
+    font-size: var(--type-body-compact);
+    line-height: var(--type-leading-relaxed);
+    text-wrap: pretty;
+  }
+
+  .info-modal__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1.25rem 1.5rem;
+    margin: 1.75rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 30%);
+  }
+
+  .info-modal__fact { min-width: 0; }
+
+  .info-modal__fact dt {
+    margin-bottom: 0.3rem;
+    font-size: var(--type-label);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .info-modal__fact dd {
+    margin: 0;
+    font-size: var(--type-body-compact);
+    line-height: var(--type-leading-compact);
+  }
+
+  /* Scroll lock while open; the page behind the frosted backdrop stays put. */
+  :global(html:has(.info-modal[open])) { overflow: hidden; }
+
+  @media (min-width: 768px) {
+    .info-modal__panel {
+      width: min(100% - 3rem, 88vw);
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: calc(var(--spacing, 0.25rem) * 6);
+    }
+
+    .info-modal__panel > * { grid-column: 5 / -1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .info-toggle,
+    .info-toggle__icon,
+    .info-modal::backdrop,
+    .info-modal__panel { transition: none; }
+
+    .info-modal__panel { transform: none; }
+  }
+</style>

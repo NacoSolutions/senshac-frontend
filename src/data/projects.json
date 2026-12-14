@@ -32,6 +32,71 @@
         "es": "Interior de La Trobada en Casagemes, Badalona",
         "ca": "Interior de La Trobada a Casagemes, Badalona",
         "en": "Interior of La Trobada in Casagemes, Badalona"
+      },
+      "details": {
+        "es": {
+          "subtitle": "El sabor de encontrarse tiene gusto mediterráneo.",
+          "facts": [
+            {
+              "label": "CATEGORÍA",
+              "value": "BAR"
+            },
+            {
+              "label": "SERVICIOS",
+              "value": "Diseño de interiores, Identidad gráfica"
+            },
+            {
+              "label": "ÁREA",
+              "value": "52 m²"
+            },
+            {
+              "label": "UBICACIÓN",
+              "value": "Casagemes, Badalona"
+            }
+          ]
+        },
+        "ca": {
+          "subtitle": "El sabor de trobar-se té gust mediterrani.",
+          "facts": [
+            {
+              "label": "CATEGORIA",
+              "value": "BAR"
+            },
+            {
+              "label": "SERVEIS",
+              "value": "Disseny d'interiors, Identitat gràfica"
+            },
+            {
+              "label": "ÀREA",
+              "value": "52 m²"
+            },
+            {
+              "label": "UBICACIÓ",
+              "value": "Casagemes, Badalona"
+            }
+          ]
+        },
+        "en": {
+          "subtitle": "The flavor of coming together has a Mediterranean taste.",
+          "facts": [
+            {
+              "label": "CATEGORY",
+              "value": "BAR"
+            },
+            {
+              "label": "SERVICES",
+              "value": "Interior Design, Graphic Identity"
+            },
+            {
+              "label": "AREA",
+              "value": "52 m²"
+            },
+            {
+              "label": "LOCATION",
+              "value": "Casagemes, Badalona"
+            }
+          ]
+        }
       }
     },
     {
@@ -49,6 +114,71 @@
         "es": "Salón de belleza Doley en Sant Gervasi, Barcelona",
         "ca": "Saló de bellesa Doley a Sant Gervasi, Barcelona",
         "en": "Doley beauty salon in Sant Gervasi, Barcelona"
+      },
+      "details": {
+        "es": {
+          "subtitle": "Estética, color y salud capilar en un mismo espacio.",
+          "facts": [
+            {
+              "label": "CATEGORÍA",
+              "value": "SALÓN DE BELLEZA"
+            },
+            {
+              "label": "SERVICIOS",
+              "value": "Diseño de interiores, Identidad espacial"
+            },
+            {
+              "label": "ÁREA",
+              "value": "53 m²"
+            },
+            {
+              "label": "UBICACIÓN",
+              "value": "SANT GERVASI, BARCELONA"
+            }
+          ]
+        },
+        "ca": {
+          "subtitle": "Estètica, color i salut capil·lar en un mateix espai.",
+          "facts": [
+            {
+              "label": "CATEGORIA",
+              "value": "SALÓ DE BELLESA"
+            },
+            {
+              "label": "SERVEIS",
+              "value": "Disseny d'interiors, Identitat espacial"
+            },
+            {
+              "label": "ÀREA",
+              "value": "53 m²"
+            },
+            {
+              "label": "UBICACIÓ",
+              "value": "SANT GERVASI, BARCELONA"
+            }
+          ]
+        },
+        "en": {
+          "subtitle": "Aesthetics, color, and hair health in one space.",
+          "facts": [
+            {
+              "label": "CATEGORY",
+              "value": "BEAUTY SALON"
+            },
+            {
+              "label": "SERVICES",
+              "value": "Interior design, Spatial identity"
+            },
+            {
+              "label": "AREA",
+              "value": "53 m²"
+            },
+            {
+              "label": "LOCATION",
+              "value": "SANT GERVASI, BARCELONA"
+            }
+          ]
+        }
       }
     },
     {
@@ -66,6 +196,55 @@
         "es": "Habitación familiar de hotel Calma, propuesta presentada con Noordstudio_ para los Premios INTERCIDEC 2026",
         "ca": "Habitació familiar d’hotel Calma, proposta presentada amb Noordstudio_ per als Premis INTERCIDEC 2026",
         "en": "Calma family hotel room proposal presented with Noordstudio_ for the INTERCIDEC 2026 Awards"
+      },
+      "details": {
+        "es": {
+          "subtitle": "La convivencia en equilibrio. 2º ACCÉSIT / PREMIOS INTERCIDEC 2026: Family Room Experience.",
+          "facts": [
+            {
+              "label": "",
+              "value": "Propuesta presentada con noordstudio_"
+            },
+            {
+              "label": "",
+              "value": "HABITACIÓN FAMILIAR DE HOTEL / 50 m²"
+            }
+          ]
+        },
+        "ca": {
+          "subtitle": "Disseny d’una habitació familiar d’hotel de 50 m² on compartir és fàcil i descansar també. Proposta presentada amb Noordstudio_ i guardonada amb el 2n Accèssit als Premis INTERCIDEC 2026: Family Room Experience.",
+          "facts": [
+            {
+              "label": "CATEGORIA",
+              "value": "CONCURS INTERCIDEC 2026"
+            },
+            {
+              "label": "SERVEIS",
+              "value": "Concepte espacial, Disseny d’interiors"
+            },
+            {
+              "label": "SUPERFÍCIE",
+              "value": "50 m²"
+            }
+          ]
+        },
+        "en": {
+          "subtitle": "Design for a 50 m² family hotel room where sharing comes naturally and resting does too. Proposal presented with Noordstudio_ and awarded 2nd Honorable Mention at the INTERCIDEC 2026 Awards: Family Room Experience.",
+          "facts": [
+            {
+              "label": "CATEGORY",
+              "value": "INTERCIDEC 2026 COMPETITION"
+            },
+            {
+              "label": "SERVICES",
+              "value": "Spatial concept, Interior design"
+            },
+            {
+              "label": "AREA",
+              "value": "50 m²"
+            }
+          ]
+        }
       }
     }
   ],
