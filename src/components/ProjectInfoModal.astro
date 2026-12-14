@@ -7,10 +7,10 @@ interface Props { lang?: string; title: string; subtitle: string; facts?: Fact[]
 
 const { lang = 'es', title, subtitle, facts = [] } = Astro.props;
 const copy = {
-  es: { trigger: 'Info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' },
-  ca: { trigger: 'Info', open: 'Informació del projecte', close: 'Tancar informació del projecte' },
-  en: { trigger: 'Info', open: 'Project info', close: 'Close project info' },
-}[lang] ?? { trigger: 'Info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' };
+  es: { trigger: 'info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' },
+  ca: { trigger: 'info', open: 'Informació del projecte', close: 'Tancar informació del projecte' },
+  en: { trigger: 'info', open: 'Project info', close: 'Close project info' },
+}[lang] ?? { trigger: 'info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' };
 const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 ---
 <div class="info-modal-root" data-info-modal>
@@ -99,39 +99,41 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
 </script>
 
 <style>
-  .info-modal-root { justify-self: end; }
+  .info-modal-root { justify-self: end; margin-inline-end: -0.75rem; margin-block-start: -0.5rem; }
 
-  /* One visual toggle: a compact rounded rectangle on the frosted surface. "Info" plus a + that turns into × when open. */
+  /* One visual toggle, plain text: lowercase "info" plus a + that turns into × when open.
+     No surface; the padding keeps a 44px touch/keyboard target and is cancelled on the outer edge so the glyph sits on the shell edge. */
   .info-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.55em;
+    justify-content: center;
+    gap: 0.4em;
     box-sizing: border-box;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     margin: 0;
-    padding: 0.55rem 0.95rem;
+    padding: 0.5rem 0.75rem;
     border: 0;
-    border-radius: 0.75rem;
-    background: var(--frost-bg);
-    color: var(--frost-fg);
-    box-shadow: var(--frost-shadow);
-    -webkit-backdrop-filter: var(--frost-blur);
-    backdrop-filter: var(--frost-blur);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #fff;
+    text-shadow: 0 1px 8px rgb(0 0 0 / 40%);
     font: inherit;
     font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-    font-size: 0.875rem;
-    letter-spacing: 0.05em;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
     line-height: 1.25rem;
     cursor: pointer;
-    transition: background-color 150ms var(--site-ease);
+    transition: opacity 150ms var(--site-ease);
   }
 
-  .info-toggle:hover { background: var(--frost-bg-hover); }
-  .info-toggle:focus-visible { outline: 2px solid var(--frost-fg); outline-offset: 3px; }
+  .info-toggle:hover { opacity: 0.7; }
+  .info-toggle:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
   .info-toggle__icon {
     position: relative;
-    width: 0.85em;
-    height: 0.85em;
+    width: 0.7em;
+    height: 0.7em;
     transition: transform 300ms var(--site-ease);
   }
 
@@ -140,8 +142,8 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
     content: "";
     position: absolute;
     inset: 50% 0 auto;
-    height: 1.5px;
-    margin-top: -0.75px;
+    height: 1.25px;
+    margin-top: -0.625px;
     background: currentcolor;
   }
 
@@ -184,7 +186,7 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
     left: var(--toggle-left, 1rem);
   }
 
-  /* Same shell and 12-column grid as the hero text: panel sits at column 5 on tablet and up. */
+  /* Mobile: full shared content width. Tablet and up: the rightmost 8 of the 12 shared grid columns. */
   .info-modal__panel {
     position: absolute;
     inset-inline: 0;
@@ -257,12 +259,11 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
 
   @media (min-width: 768px) {
     .info-modal__panel {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: calc(var(--spacing, 0.25rem) * 6);
+      inset-inline: auto calc((100% - var(--page-shell-width)) / 2);
+      /* 8 columns plus 7 gutters of a 12-column grid with 1.5rem gutters. */
+      width: calc((2 * var(--page-shell-width) - 1.5rem) / 3);
+      margin-inline: 0;
     }
-
-    .info-modal__panel > * { grid-column: 5 / -1; }
   }
 
   @media (prefers-reduced-motion: reduce) {
