@@ -3,7 +3,7 @@ import R2Picture from './R2Picture.astro';
 import { mediaVersion, projectList } from '../lib/project-pages.mjs';
 
 const { lang = 'es' } = Astro.props;
-const SECONDS_PER_SLIDE = 30;
+const SECONDS_PER_SLIDE = 27; // 10% faster than 30; mobile derives its duration from the same constant
 // Two trailing copies (first and second project): the loop end frame must show a duplicate of slide 0 plus a duplicate
 // of slide 1 peeking in at the right, matching the start frame.
 const PEEK_COPIES = 2;
