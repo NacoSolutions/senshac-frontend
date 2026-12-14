@@ -5,6 +5,7 @@ interface Props {
   lang: 'es' | 'ca' | 'en';
 }
 
+import { inquiryFormAction } from '../utils/inquiry-endpoint.mjs';
 const { lang } = Astro.props;
 const text = consultationPages[lang] ?? consultationPages.es;
 ---
@@ -69,7 +70,7 @@ const text = consultationPages[lang] ?? consultationPages.es;
             <form
               id="consultation-form"
               class="consultation-form space-y-5"
-              action="https://senshac-backend.estercobles.workers.dev"
+              action={inquiryFormAction(lang)}
               method="POST"
               enctype="multipart/form-data"
               data-error-messages={JSON.stringify(text.errors)}
