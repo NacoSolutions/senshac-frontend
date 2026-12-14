@@ -1,17 +1,18 @@
 ---
 import PageLayout from '../../../layouts/PageLayout.astro';
 import R2Picture from '../../../components/R2Picture.astro';
+import ProjectInfoModal from '../../../components/ProjectInfoModal.astro';
 import { mediaVersion, pageFor, projectList, projectPaths } from '../../../lib/project-pages.mjs';
 
 export const getStaticPaths = projectPaths;
 
 const { lang, slug } = Astro.params;
 const project = projectList.find((entry) => entry.slug === slug);
+const details = project.details[lang];
 const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project.title, description: project.description[lang] });
 ---
 <PageLayout page={page}>
   <main id="main" class="project-hero">
-    <h1 class="sr-only">{project.title}</h1>
     <R2Picture
       id={project.mediaId}
       alt={project.alt[lang]}
@@ -22,6 +23,10 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
       eager
     />
     <div class="project-hero__scrim" aria-hidden="true"></div>
+    <div class="project-hero__content">
+      <h1 class="project-hero__title">{project.title}</h1>
+      <ProjectInfoModal lang={lang} title={project.title} subtitle={details.subtitle} facts={details.facts} />
+    </div>
   </main>
 </PageLayout>
 <style>
@@ -50,17 +55,44 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%);
+    background:
+      linear-gradient(180deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 32%),
+      linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 0%) 45%);
   }
 
-  .sr-only {
+  /* Same shell and 12-column grid as the homepage hero: text starts at column 5 on tablet and up. */
+  .project-hero__content {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    z-index: 1;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 1.25rem;
+    width: var(--page-shell-width);
+    margin-inline: auto;
+    padding-bottom: clamp(2rem, 5vh, 4rem);
+    color: #fff;
+  }
+
+  .project-hero__title {
+    margin: 0;
+    font-family: var(--site-font-display, "Jozsika", Georgia, serif);
+    font-size: var(--type-h1);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 768px) {
+    .project-hero__content {
+      width: min(100% - 3rem, 88vw);
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: calc(var(--spacing, 0.25rem) * 6);
+    }
+
+    .project-hero__content > :global(*) { grid-column: 5 / -1; }
   }
 </style>
