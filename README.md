@@ -5,7 +5,7 @@ Static Astro site for the Sens*hac landing page and its localized contact, consu
 Status labels used across these docs:
 
 - **Live**: what `main` serves to `senshac.com` today.
-- **Dev**: what this branch builds and what is ready to promote.
+- **Dev**: what `dev` builds ahead of `main` and what is ready to promote.
 - **Planned**: not shipped. Do not treat as current behavior.
 
 ## Quick start
@@ -20,7 +20,7 @@ bun run preview                 # serve dist/ locally
 bun tests/build-artifacts.mjs   # OG PNG/SVG and localized 404 checks
 ```
 
-`bash build.sh` is the Cloudflare Pages build command for dev. It runs `bun install --frozen-lockfile` and then `bun run build`. See [docs/deployment.md](docs/deployment.md).
+The Cloudflare Pages build command (project `senshac-frontend`) is `bun install --frozen-lockfile && bun run build`, with output `dist`. `bash build.sh` runs the same two commands locally. `main` deploys to production (`senshac.com`); `dev` is the preview branch (`dev.senshac-frontend.pages.dev`). See [docs/deployment.md](docs/deployment.md).
 
 ## Routes and locales
 
