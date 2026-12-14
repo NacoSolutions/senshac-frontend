@@ -26,8 +26,10 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     <a id="nav-consultation" href={`/${lang}/consultation/`} data-i18n="navConsultation" aria-current={route === 'consultation' ? 'page' : undefined}><span>{copy.consultation}</span></a>
     <a id="nav-contact" href={`/${lang}/contact/`} data-i18n="navContact" aria-current={route === 'contact' ? 'page' : undefined}><span>{copy.contact}</span></a>
   </nav>
-  <LanguagePicker lang={lang} label={copy.select} links={['es', 'ca', 'en'].map((locale) => ({ locale, href: urlFor(locale) }))} />
-  {themePickerMounted && <ThemePicker labels={copy} />}
+  <div class="header-actions">
+    {themePickerMounted && <ThemePicker labels={copy} />}
+    <LanguagePicker lang={lang} label={copy.select} links={['es', 'ca', 'en'].map((locale) => ({ locale, href: urlFor(locale) }))} />
+  </div>
 </header>
 </div>
 <script>
@@ -140,13 +142,12 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 
   .header-nav a span { transform: translateY(9.25px); }
 
-  /* Theme picker mounted: language and theme sit side by side at the right of row one. */
+  /* Theme then language, left to right, right-aligned in column 12; intrinsic width, so with the theme picker the pair
+     extends left into column 11, which the nav leaves free. */
+  .header-actions { display: flex; grid-column: 12; justify-self: end; align-items: center; }
   .site-header--theme > .header-nav { grid-column: 6 / 11; }
-  .site-header--theme > :global(.lang-dropdown) { grid-column: 11; }
-  .site-header--theme > :global(.theme-toggle) { grid-column: 12; justify-self: end; }
   /* Paint-only drop so the glyph centers on the language label's cap height (hit area unchanged). */
-  .site-header--theme > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(8px); }
-
+  .header-actions > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(8px); }
 
   @media (max-width: 900px) {
     .site-header { width: var(--page-shell-width); }
@@ -154,12 +155,10 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
     .site-header > .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin-bottom: var(--chrome-vertical-space); }
     .site-header .brand-mark { font-size: clamp(1.65rem, 8vw, 2rem); }
-    .site-header--theme { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .site-header > .header-actions { grid-column: 2; grid-row: 1; }
     .site-header--theme > .header-nav { grid-column: 1 / -1; }
-    .site-header--theme > :global(.lang-dropdown) { grid-column: 2; grid-row: 1; }
-    .site-header--theme > :global(.theme-toggle) { grid-column: 3; grid-row: 1; }
     /* Same paint-only drop as the language label, so the icon sits on its line without moving the tap target. */
-    .site-header--theme > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(11px); }
+    .header-actions > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(11px); }
     .header-nav { justify-content: space-evenly; gap: 0; }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
     .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.1px); }
