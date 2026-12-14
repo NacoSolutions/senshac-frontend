@@ -43,18 +43,32 @@ const copy = {
       flex-direction: column;
     }
 
+    :global(body.homepage-backdrop .page-hero) { position: relative; }
+
+    /* Fills the hero so the copy group can be placed from the hero height (no JS measurement).
+       Pointer events fall through to the hero (swipe) except on the copy and carousel controls. */
     .home-main {
-      position: relative;
+      position: absolute;
+      inset: 0;
       z-index: 1;
       width: min(100% - 3rem, 88vw);
       margin-inline: auto;
-      flex: 1;
+      container-type: size;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      gap: 1rem;
-      padding-top: clamp(10rem, 40vh, 26rem);
-      padding-bottom: clamp(2rem, 5vh, 4rem);
+      align-content: center;
+      pointer-events: none;
+    }
+
+    .home-content,
+    .home-main :global(.carousel-control),
+    .home-main :global(.carousel-links) { pointer-events: auto; }
+
+    /* Group centre sits two-thirds down the hero: centred, then moved down by 1/6 of the hero height.
+       The shift is clamped so the group keeps a bottom safe space and never moves up. */
+    .home-content {
+      --home-copy-bottom-safe: clamp(4.5rem, 12vh, 7rem);
+      transform: translateY(max(0px, min(16.6667cqh, calc(50cqh - 50% - var(--home-copy-bottom-safe)))));
     }
 
     .home-eyebrow {
