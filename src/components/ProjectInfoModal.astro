@@ -1,5 +1,5 @@
 ---
-// "+ Info" trigger and the native <dialog> it opens. The dialog carries its own copy of the toggle,
+// "Info +" trigger and the native <dialog> it opens. The dialog carries its own copy of the toggle,
 // pinned over the trigger, so the same visual control reads × while open and returns to + on close.
 // The panel opens below the trigger, so a trigger near the top of the viewport never clips it.
 interface Fact { label: string; value: string }
@@ -16,13 +16,13 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
 <div class="info-modal-root" data-info-modal>
   <!-- Hidden until JS runs: without JS the dialog cannot open, so no dead control is shown. -->
   <button type="button" class="info-toggle info-modal__trigger" aria-haspopup="dialog" aria-expanded="false" aria-label={copy.open} data-info-trigger hidden>
-    <span class="info-toggle__icon" aria-hidden="true"></span>
     <span class="info-toggle__text" aria-hidden="true">{copy.trigger}</span>
+    <span class="info-toggle__icon" aria-hidden="true"></span>
   </button>
   <dialog class="info-modal" aria-labelledby={headingId} data-info-dialog>
     <button type="button" class="info-toggle info-modal__close" aria-label={copy.close} data-info-close autofocus>
-      <span class="info-toggle__icon" aria-hidden="true"></span>
       <span class="info-toggle__text" aria-hidden="true">{copy.trigger}</span>
+      <span class="info-toggle__icon" aria-hidden="true"></span>
     </button>
     <div class="info-modal__panel">
       <h2 class="info-modal__title" id={headingId}>{title}</h2>
@@ -101,26 +101,28 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
 <style>
   .info-modal-root { justify-self: end; }
 
-  /* One visual toggle: a plus drawn from two bars that turns into a × when the dialog is open. */
+  /* One visual toggle, styled like the contact/consultation primary action (black, white type, tracking-wider,
+     hover gray-800), compacted: "Info" with a plus on the right that turns into a × when the dialog is open. */
   .info-toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.6em;
     margin: 0;
-    padding: 0.55em 1.1em 0.55em 0.9em;
-    border: 1px solid rgb(255 255 255 / 55%);
-    border-radius: 999px;
-    background: transparent;
+    padding: 0.7rem 1.1rem;
+    border: 0;
+    border-radius: 0;
+    background: #000;
     color: #fff;
     font: inherit;
     font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
-    font-size: var(--type-nav);
-    line-height: 1;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    line-height: 1.25rem;
     cursor: pointer;
-    transition: background-color 200ms var(--site-ease), border-color 200ms var(--site-ease);
+    transition: background-color 150ms var(--site-ease);
   }
 
-  .info-toggle:hover { background: rgb(255 255 255 / 14%); border-color: #fff; }
+  .info-toggle:hover { background: #1f2937; }
   .info-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   .info-toggle__icon {
@@ -189,14 +191,14 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
     max-height: calc(100dvh - max(var(--toggle-bottom, 4rem) + 0.75rem, 1rem) - 1rem);
     overscroll-behavior: contain;
     margin-inline: auto;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
+    padding: 1.5rem;
     overflow-y: auto;
-    border: 1px solid rgb(255 255 255 / 30%);
-    border-radius: 1.75rem;
-    background: rgb(255 255 255 / 12%);
-    box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 16%);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    border-radius: 2rem;
+    background: rgb(255 255 255 / 90%);
+    color: #000;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     opacity: 0;
     transform: translateY(-0.75rem);
     transition: opacity 320ms var(--site-ease), transform 320ms var(--site-ease);
@@ -225,7 +227,7 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
     gap: 1.25rem 1.5rem;
     margin: 1.75rem 0 0;
     padding-top: 1.25rem;
-    border-top: 1px solid rgb(255 255 255 / 30%);
+    border-top: 1px solid rgb(0 0 0 / 15%);
   }
 
   .info-modal__fact { min-width: 0; }
@@ -246,6 +248,9 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
 
   /* Scroll lock while open; the page behind the frosted backdrop stays put. */
   :global(html:has(.info-modal[open])) { overflow: hidden; }
+
+  @media (min-width: 640px) { .info-modal__panel { padding: 2rem; } }
+  @media (min-width: 1024px) { .info-modal__panel { padding: 2.5rem; } }
 
   @media (min-width: 768px) {
     .info-modal__panel {
