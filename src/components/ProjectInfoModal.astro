@@ -14,7 +14,7 @@ const copy = {
   en: { trigger: 'info', open: 'Project info', close: 'Close project info' },
 }[lang] ?? { trigger: 'info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' };
 ---
-<div class="info-modal-root" data-info-modal>
+<div class="info-modal-root" data-info-modal data-title-id={titleId}>
   <!-- Hidden until JS runs: without JS the dialog cannot open, so no dead control is shown. -->
   <button type="button" class="info-toggle info-modal__trigger" aria-haspopup="dialog" aria-expanded="false" aria-label={copy.open} data-info-trigger hidden>
     <span class="info-toggle__text" aria-hidden="true">{copy.trigger}</span>
@@ -70,10 +70,29 @@ const copy = {
       dialog.style.setProperty('--toggle-bottom', `${rect.bottom}px`);
     };
 
+    // The page title lives under the dialog's backdrop (top layer), so it would blur with the page. A crisp, inert copy
+    // sits in the dialog exactly over it, so title, info toggle and card read together; the original gives way (see the page CSS).
+    const placeTitle = () => {
+      dialog.querySelector('[data-title-copy]')?.remove();
+      const title = document.getElementById(root.dataset.titleId ?? '');
+      if (!title) return;
+      const rect = title.getBoundingClientRect();
+      const copy = title.cloneNode(true) as HTMLElement;
+      copy.removeAttribute('id');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.setAttribute('data-title-copy', '');
+      Object.assign(copy.style, {
+        position: 'fixed', top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px`,
+        pointerEvents: 'none', color: getComputedStyle(title).color, opacity: '1', transition: 'none',
+      });
+      dialog.prepend(copy);
+    };
+
     const open = () => {
       if (dialog.open) return;
       dialog.showModal();
       place();
+      placeTitle();
       trigger.setAttribute('aria-expanded', 'true');
       // Next frame so the + -> × transition runs from the closed state.
       requestAnimationFrame(() => dialog.classList.add('is-visible'));
@@ -104,7 +123,7 @@ const copy = {
       trigger.setAttribute('aria-expanded', 'false');
       trigger.focus();
     });
-    window.addEventListener('resize', () => { if (dialog.open) place(); });
+    window.addEventListener('resize', () => { if (dialog.open) { place(); placeTitle(); } });
   });
 </script>
 
