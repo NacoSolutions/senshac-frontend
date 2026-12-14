@@ -18,15 +18,17 @@ Status labels: **Live** (what `senshac.com` serves today from `main`), **Dev** (
 
 ## Branches and hosts
 
-| Host | Source branch | Environment | Form action and Turnstile sitekey |
+| Host | Source | Environment | Form action and Turnstile sitekey at runtime |
 | --- | --- | --- | --- |
-| `senshac.com` (apex) | `main` | Production | Production defaults |
-| `dev.senshac-frontend.pages.dev` | `dev` | Preview (the only preview branch this doc covers) | Preview values (override host) |
-| Other preview deployments | other branches | Preview | Preview values in markup; JavaScript restores production values at runtime |
+| `senshac.com` (apex) | `main` production build | Production | Production defaults (no preview variables in the Production environment) |
+| `dev.senshac-frontend.pages.dev` | `dev` alias | Preview | Preview values (override host, isolated preview settings) |
+| `dev.senshac.com` | `dev` build, custom host | Preview | Production defaults (runtime fallback) |
+| Deployment-specific `*.senshac-frontend.pages.dev` hosts | a single deployment | Preview | Production defaults (runtime fallback) |
 
-- **Live.** Production branch: `main`. Confirm the production branch setting in the Pages dashboard; the repo does not record it.
+- **Live.** Pages project `senshac-frontend` builds `main` for production. Only `dev` triggers automatic preview builds. No other branch gets an automatic preview.
+- **Live.** Build command: `bun install --frozen-lockfile && bun run build`, output `dist`, Bun `1.4.4`.
 - **Dev.** `dev` is the preview branch. Verify the preview URL before promoting `dev` to `main`.
-- **Live.** Pages applies Preview environment variables to every non-production branch deployment, so preview form values are built into any preview. Only the override host keeps them at runtime (see below).
+- **Live.** Preview variables are set on the Pages **Preview** environment only. The `dev` alias host is the only host where those values apply at runtime. `dev.senshac.com` and deployment-specific hosts fall back to production defaults in the browser (see below).
 
 ## Form isolation
 
@@ -34,9 +36,9 @@ Status labels: **Live** (what `senshac.com` serves today from `main`), **Dev** (
 - **Live.** Production defaults, used when the build variables are unset or blank: action origin `https://senshac-backend.estercobles.workers.dev`, Turnstile sitekey `0x4AAAAAACIMTVvMg1ICqqBc`.
 - **Live.** Opt-in build-time variables: `PUBLIC_INQUIRY_BACKEND_ORIGIN` (backend origin, `https` only), `PUBLIC_TURNSTILE_SITEKEY` (public sitekey), and `PUBLIC_INQUIRY_OVERRIDE_HOST` (hostname where the two overrides apply).
 - **Live.** Set all three only in the Pages **Preview** environment, with `PUBLIC_INQUIRY_OVERRIDE_HOST=dev.senshac-frontend.pages.dev`, the preview Worker origin `https://senshac-backend-preview.estercobles.workers.dev`, and the preview sitekey. Never set them in the Production environment; production builds then keep the defaults above.
-- **Live.** The preview Worker and the preview Turnstile widget accept only the origin `https://dev.senshac-frontend.pages.dev`.
-- **Live.** Runtime behavior (`src/utils/inquiry-endpoint.mjs`, `src/scripts/turnstile-form.js`): on the override host the built values stand. On any other host the script restores the production action and sitekey on form init, before the Turnstile challenge runs.
-- **Caveat.** The restore runs in JavaScript. A no-JS load on another preview host still posts to the preview Worker, so a preview host without JavaScript is not isolated.
+- **Live.** The preview Worker's CORS and return URLs are scoped to the exact origin `https://dev.senshac-frontend.pages.dev`, and the preview Turnstile widget's hostname is restricted. Both are exact-origin controls; this doc does not claim they reject every other origin.
+- **Live.** Runtime behavior (`src/utils/inquiry-endpoint.mjs`, `src/scripts/turnstile-form.js`): on the override host the built values stand. On any other host, including `dev.senshac.com` and deployment-specific hosts, the script restores the production action and sitekey on form init, before the Turnstile challenge runs.
+- **Caveat.** The restore runs in JavaScript. A no-JS load on a non-override host still posts to the value rendered in markup, which for a `dev` build is the preview Worker.
 - **Live.** Sitekeys and backend origins are public values. Turnstile secret keys and backend secrets never belong in the frontend, this repo, or these docs.
 
 ## External services
