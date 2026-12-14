@@ -1,5 +1,6 @@
 import pages from '../data/pages.json';
 import nativePages from '../data/native-pages.json';
+import { projectList } from '../lib/project-pages.mjs';
 import { locales, localizedUrl } from '../lib/locales.js';
 
 export const prerender = true;
@@ -10,6 +11,9 @@ for (const page of [...pages, ...nativePages]) {
   const [, ...segments] = page.route.split('/').filter(Boolean);
   paths.add(`/${segments.join('/')}/`);
 }
+
+paths.add('/projects/');
+for (const { slug } of projectList) paths.add(`/projects/${slug}/`);
 
 const urls = [...paths].flatMap((path) => locales.map((locale) => ({
   loc: localizedUrl(locale, path),

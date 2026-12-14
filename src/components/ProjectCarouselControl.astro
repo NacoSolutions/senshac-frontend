@@ -1,0 +1,186 @@
+---
+import { projectList } from '../lib/project-pages.mjs';
+const { lang = 'es' } = Astro.props;
+const labels = {
+  es: { pause: 'Pausar animación', play: 'Reproducir animación', projects: 'Proyectos' },
+  ca: { pause: 'Pausa l’animació', play: 'Reprodueix l’animació', projects: 'Projectes' },
+  en: { pause: 'Pause animation', play: 'Play animation', projects: 'Projects' },
+}[lang] ?? { pause: 'Pausar animación', play: 'Reproducir animación', projects: 'Proyectos' };
+---
+<nav class="carousel-links" aria-label={labels.projects}>
+  {projectList.map((project) => <a href={`/${lang}/projects/${project.slug}/`}>{project.title}</a>)}
+</nav>
+<!-- Hidden until JS runs: without JS the carousel simply plays (or stays still under reduced motion). -->
+<button type="button" class="carousel-control" data-carousel-control data-label-pause={labels.pause} data-label-play={labels.play} hidden>
+  <span class="carousel-control__icon" aria-hidden="true"></span>
+  <span class="carousel-control__text">{labels.pause}</span>
+</button>
+
+<script>
+  const RESUME_MS = 6000;
+  const button = document.querySelector<HTMLButtonElement>('[data-carousel-control]');
+  const track = document.querySelector<HTMLElement>('[data-carousel-track]');
+  if (button && track) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const text = button.querySelector('.carousel-control__text')!;
+    let timer: number | undefined;
+    const setState = (state: 'playing' | 'paused' | 'tap-paused') => {
+      window.clearTimeout(timer);
+      track.dataset.state = state;
+      button.dataset.state = state === 'playing' ? 'playing' : 'paused';
+      text.textContent = state === 'playing' ? button.dataset.labelPause! : button.dataset.labelPlay!;
+      if (state === 'tap-paused') timer = window.setTimeout(() => setState('playing'), RESUME_MS);
+    };
+    const sync = () => {
+      if (reduced.matches) delete track.dataset.optIn;
+      setState(reduced.matches ? 'paused' : 'playing');
+    };
+    sync();
+    reduced.addEventListener('change', sync);
+    button.hidden = false;
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const play = track.dataset.state !== 'playing';
+      if (play) track.dataset.optIn = '';
+      setState(play ? 'playing' : 'paused');
+    });
+
+    const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="menu"], [role="menuitem"], [x-data]';
+    const isMoving = () => track.dataset.state === 'playing' && getComputedStyle(track).animationName !== 'none';
+    const interrupt = () => {
+      // Manual input pauses autoplay and restarts the idle timer; a visitor-paused track stays paused.
+      if (track.dataset.state !== 'paused') setState('tap-paused');
+    };
+    // Scrubs the paused CSS animation; the trailing duplicate slide makes wrapping seamless in both directions.
+    const scrub = (contentDx: number) => {
+      const animation = track.getAnimations()[0];
+      const duration = Number(animation?.effect?.getTiming().duration);
+      if (!animation || !duration) return;
+      const travelPx = track.offsetWidth * (1 - 1 / track.children.length);
+      const next = Number(animation.currentTime) - (contentDx / travelPx) * duration;
+      animation.currentTime = ((next % duration) + duration) % duration;
+      interrupt();
+    };
+    const scrubbable = () => getComputedStyle(track).animationName !== 'none';
+    const slideAt = (x: number) =>
+      [...track.querySelectorAll<HTMLElement>('[data-carousel-slide]')].find((slide) => {
+        const rect = slide.getBoundingClientRect();
+        return x >= rect.left && x < rect.right;
+      });
+    const hero = document.querySelector<HTMLElement>('.page-hero');
+    const eligible = (target: Element) =>
+      !!hero?.contains(target) && !target.closest(INTERACTIVE) && !document.querySelector('#lang-trigger[aria-expanded="true"]');
+
+    // Horizontal drag/swipe (touch, pen, mouse). touch-action: pan-y keeps native vertical scrolling.
+    const DRAG_THRESHOLD = 8;
+    let drag: { id: number; x: number; y: number; dragging: boolean } | null = null;
+    let suppressClick = false;
+    document.addEventListener('pointerdown', (event) => {
+      drag = !event.isPrimary || !eligible(event.target as Element) ? null : { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+    });
+    document.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id || !scrubbable()) return;
+      const dx = event.clientX - drag.x;
+      if (!drag.dragging) {
+        if (Math.abs(dx) < DRAG_THRESHOLD || Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
+        drag.dragging = true;
+      }
+      drag.x = event.clientX;
+      scrub(dx);
+    });
+    const endDrag = (event: PointerEvent) => {
+      if (drag && event.pointerId === drag.id) {
+        if (drag.dragging) {
+          suppressClick = true;
+          window.setTimeout(() => { suppressClick = false; }, 0);
+        }
+        drag = null;
+      }
+    };
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
+
+    // Trackpad horizontal scroll or Shift+wheel scrubs; plain vertical wheel is never intercepted.
+    hero?.addEventListener('wheel', (event) => {
+      const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+      if (!dx || (!event.shiftKey && Math.abs(event.deltaX) < Math.abs(event.deltaY)) || !scrubbable() || !eligible(event.target as Element)) return;
+      event.preventDefault();
+      scrub(-dx);
+    }, { passive: false });
+
+    // Single activation path for mouse and touch: tap 1 pauses in place, tap 2 opens the project under the pointer.
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if (suppressClick || event.defaultPrevented || !eligible(target)) return;
+      if (isMoving()) {
+        setState('tap-paused');
+        return;
+      }
+      const href = slideAt(event.clientX)?.dataset.href;
+      if (href) location.assign(href);
+    });
+  }
+</script>
+
+<style>
+  .carousel-links { position: absolute; bottom: clamp(1.25rem, 4vh, 2.5rem); left: 0; display: flex; gap: 1rem; }
+  .carousel-links a:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .carousel-links a { padding: 0.5rem 0.75rem; background: rgb(0 0 0 / 55%); color: #fff; text-transform: uppercase; font-size: var(--type-label); }
+  .carousel-links a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* No visible UI by default: the control is visually hidden until keyboard focus. */
+  .carousel-control {
+    position: absolute;
+    bottom: clamp(1.25rem, 4vh, 2.5rem);
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+    font: inherit;
+    font-size: var(--type-label);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .carousel-control:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .carousel-control[hidden] { display: none; }
+  .carousel-control:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .carousel-control__icon {
+    position: relative;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-inline: 0.2rem solid currentColor; /* pause bars */
+    box-sizing: border-box;
+  }
+
+  .carousel-control[data-state="paused"] .carousel-control__icon {
+    border: 0;
+    border-block: 0.4rem solid transparent;
+    border-left: 0.7rem solid currentColor; /* play triangle */
+    width: 0;
+    height: 0;
+  }
+</style>

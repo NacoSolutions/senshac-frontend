@@ -1,0 +1,93 @@
+---
+import R2Picture from './R2Picture.astro';
+import { mediaVersion, projectList } from '../lib/project-pages.mjs';
+
+const { lang = 'es' } = Astro.props;
+const SECONDS_PER_SLIDE = 30;
+const slides = [...projectList.map((project) => ({ project, duplicate: false })), { project: projectList[0], duplicate: true }];
+const trackWidth = slides.length * 100;
+const travel = (projectList.length / slides.length) * 100;
+---
+<div class="project-carousel" aria-hidden="true">
+  <!-- Linear river: the track translates left at constant speed. The trailing copy of the first slide
+       makes the end frame identical to the start frame, so the loop wraps without a jump. -->
+  <div
+    class="project-carousel__track"
+    data-carousel-track
+    style={`--carousel-width: ${trackWidth}%; --carousel-travel: -${travel}%; --carousel-duration: ${SECONDS_PER_SLIDE * projectList.length}s;`}
+  >
+    {slides.map(({ project, duplicate }, index) => (
+      <div class="project-carousel__slide" inert={duplicate} data-carousel-slide data-href={`/${lang}/projects/${project.slug}/`} data-carousel-duplicate={duplicate ? '' : undefined}>
+        <R2Picture
+          id={project.mediaId}
+          alt=""
+          version={mediaVersion}
+          mediaSlot="full"
+          width={project.width}
+          height={project.height}
+          eager={index < 2}
+        />
+      </div>
+    ))}
+  </div>
+  <div class="project-carousel__scrim"></div>
+</div>
+
+<style is:global>
+  body:has(.project-carousel) .page-hero { touch-action: pan-y; }
+  body:has(.project-carousel) { background-color: #0d0d0d; }
+
+  .project-carousel {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #0d0d0d;
+  }
+
+  .project-carousel__track {
+    display: flex;
+    width: var(--carousel-width);
+    height: 100%;
+    will-change: transform;
+    animation: project-carousel-flow var(--carousel-duration) linear infinite;
+  }
+
+  .project-carousel__track[data-state="paused"],
+  .project-carousel__track[data-state="tap-paused"] { animation-play-state: paused; }
+
+  /* Reduced motion: still first frame unless the visitor opts in with the play control. */
+  @media (prefers-reduced-motion: reduce) {
+    .project-carousel__track:not([data-opt-in]) { animation: none; }
+  }
+
+  .project-carousel__slide {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .project-carousel__slide picture,
+  .project-carousel__slide img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @keyframes project-carousel-flow {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(var(--carousel-travel), 0, 0); }
+  }
+
+  .project-carousel__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%);
+  }
+</style>

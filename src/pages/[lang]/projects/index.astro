@@ -1,0 +1,72 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { indexCopy, pageFor, projectList } from '../../../lib/project-pages.mjs';
+import { locales } from '../../../lib/locales.js';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const page = pageFor({ lang, route: `/${lang}/projects/`, title: indexCopy.title[lang], description: indexCopy.description[lang] });
+---
+<PageLayout page={page}>
+  <main id="main" class="project-index">
+    <h1 class="project-index__title">{indexCopy.nav[lang]}</h1>
+    <ul class="project-index__list">
+      {projectList.map((project) => (
+        <li><a href={`/${lang}/projects/${project.slug}/`}>{project.title}</a></li>
+      ))}
+    </ul>
+  </main>
+</PageLayout>
+<style>
+  .project-index {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: var(--page-shell-width);
+    min-height: 100svh;
+    margin-inline: auto;
+    padding-top: clamp(10rem, 30vh, 18rem);
+    padding-bottom: clamp(2rem, 5vh, 4rem);
+    color: #fff;
+  }
+
+  .project-index__title {
+    margin: 0 0 1.5rem;
+    font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
+    font-size: var(--type-label);
+    font-weight: 400;
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .project-index__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project-index__list a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: inherit;
+    font-family: var(--site-font-display, "Jozsika", Georgia, serif);
+    font-size: clamp(2.1rem, 3.7778vw, 3.4rem);
+    font-weight: 300;
+    line-height: 1.12;
+    text-decoration: none;
+  }
+
+  .project-index__list a:hover,
+  .project-index__list a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  @media (min-width: 768px) {
+    .project-index { padding-left: calc((100% - 5 * 1.5rem) / 12 * 4 + 4 * 1.5rem); box-sizing: border-box; }
+  }
+</style>

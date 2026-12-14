@@ -31,8 +31,10 @@ const route = pathname.split('/').filter(Boolean).at(-1) ?? 'home';
 const isHomePage = pathname === '/' || /^\/(?:en|es|ca)\/?$/.test(pathname);
 const isNotFound = Boolean(page.isNotFound) || /(?:^|\/)404(?:\.html)?$/.test(pathname);
 const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(pathname);
+const isProjectsPage = /^\/(?:en|es|ca)\/projects\//.test(pathname);
+const isProjectIndex = /^\/(?:en|es|ca)\/projects\/$/.test(pathname);
 const hasRevealLifecycle = /\/(?:contact|consultation|privacy-policy|legal-notice)\/$/.test(pathname);
-const photoBackdrop = isHomePage || isNotFound || isLegalPage || route === 'contact' || route === 'consultation';
+const photoBackdrop = isHomePage || isNotFound || isLegalPage || isProjectsPage || route === 'contact' || route === 'consultation';
 const HOME_PHOTO = 'redesign/photos/img-9212';
 const photoLayer = isHomePage
   ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%)' }
@@ -42,7 +44,9 @@ const photoLayer = isHomePage
       ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgb(0 0 0 / 46%) 0%, rgb(0 0 0 / 56%) 52%, rgb(0 0 0 / 76%) 100%)', mobilePosition: '58% center' }
       : route === 'contact' || route === 'consultation'
         ? {}
-        : null;
+        : isProjectIndex
+          ? { scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%)' }
+          : null;
 const bodyClasses = {
   'homepage-backdrop': isHomePage,
   'not-found-backdrop': isNotFound,
