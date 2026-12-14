@@ -1,5 +1,6 @@
 ---
 import { projectList } from '../lib/project-pages.mjs';
+import PositionThumb from './PositionThumb.astro';
 const { lang = 'es' } = Astro.props;
 const labels = {
   es: { pause: 'Pausar animación', play: 'Reproducir animación', projects: 'Proyectos' },
@@ -10,6 +11,7 @@ const labels = {
 <nav class="carousel-links" aria-label={labels.projects}>
   {projectList.map((project) => <a href={`/${lang}/projects/${project.slug}/`}>{project.title}</a>)}
 </nav>
+<PositionThumb lang={lang} kind="carousel" class="carousel-thumb" />
 <!-- Hidden until JS runs: without JS the carousel simply plays (or stays still under reduced motion). -->
 <button type="button" class="carousel-control" data-carousel-control data-label-pause={labels.pause} data-label-play={labels.play} hidden>
   <span class="carousel-control__icon" aria-hidden="true"></span>
@@ -18,6 +20,7 @@ const labels = {
 
 <script>
   import { verticalWheelToHorizontal } from '../scripts/wheel-horizontal.js';
+  import { bindPositionThumb } from '../scripts/position-thumb.js';
   const RESUME_MS = 6000;
   const WAIT_MS = 5000;
   const button = document.querySelector<HTMLButtonElement>('[data-carousel-control]');
@@ -76,7 +79,7 @@ const labels = {
       setState(play ? 'playing' : 'paused');
     });
 
-    const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="menu"], [role="menuitem"], [x-data]';
+    const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="menu"], [role="menuitem"], [x-data], [role="scrollbar"]';
     const isMoving = () => track.dataset.state === 'playing' && getComputedStyle(track).animationName !== 'none';
     const interrupt = () => {
       // Manual input pauses autoplay and restarts the idle timer; explicit-pause and footer holds are kept.
@@ -133,6 +136,36 @@ const labels = {
     document.addEventListener('pointerup', endDrag);
     document.addEventListener('pointercancel', endDrag);
 
+    // Position thumb on the footer divider: maps one full cycle (the seam is seamless, so the end equals the start).
+    // Dragging or keyboard stepping freezes autoplay and hands back to the existing idle timer on release.
+    const thumbEl = document.querySelector<HTMLElement>('[data-position-thumb]');
+    if (thumbEl) {
+      const cycle = () => {
+        const animation = track.getAnimations()[0];
+        const duration = Number(animation?.effect?.getTiming().duration);
+        return animation && duration ? { animation, duration } : null;
+      };
+      const thumb = bindPositionThumb(thumbEl, {
+        read: () => {
+          const c = cycle();
+          return c ? (((Number(c.animation.currentTime) % c.duration) + c.duration) % c.duration) / c.duration : 0;
+        },
+        write: (fraction: number) => {
+          const c = cycle();
+          if (c) c.animation.currentTime = Math.min(fraction, 0.9999) * c.duration;
+        },
+        share: () => (scrubbable() ? 1 / Number(track.dataset.loopSlides || 1) : 0),
+        wrap: true,
+        onGrab: () => { interrupt(); window.clearTimeout(timer); },
+        onRelease: interrupt,
+      });
+      const tick = () => {
+        if (!document.hidden && !thumb.isDragging()) thumb.render();
+        requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
     // Trackpad horizontal scroll, Shift+wheel and a plain vertical wheel scrub (wheel down = forward). The plain wheel is only
     // taken when the page does not scroll vertically and nothing under the pointer needs it; ctrl-wheel zoom is never touched.
     hero?.addEventListener('wheel', (event) => {
@@ -162,6 +195,8 @@ const labels = {
 </script>
 
 <style>
+  /* Same horizontal extent as the footer divider; the hero's bottom edge is the divider, so the 3px thumb sits 2px below it. */
+  :global(.carousel-thumb) { left: calc(50% - var(--page-shell-width) / 2); width: var(--page-shell-width); bottom: -2px; }
   .carousel-links { position: absolute; bottom: clamp(1.25rem, 4vh, 2.5rem); left: 0; display: flex; gap: 1rem; }
   .carousel-links a:not(:focus-visible) {
     position: absolute;
