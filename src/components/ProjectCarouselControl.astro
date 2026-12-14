@@ -21,6 +21,11 @@ const labels = {
   const button = document.querySelector<HTMLButtonElement>('[data-carousel-control]');
   const track = document.querySelector<HTMLElement>('[data-carousel-track]');
   if (button && track) {
+    // Off-screen slides are lazy by default; fast scrubbing can outrun that, so fetch and decode them up front.
+    track.querySelectorAll('img').forEach((img) => {
+      img.loading = 'eager';
+      img.decode().catch(() => {});
+    });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const text = button.querySelector('.carousel-control__text')!;
     let timer: number | undefined;
