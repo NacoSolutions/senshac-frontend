@@ -12,7 +12,7 @@ Contact: ester@senshac.com | +34 661 661 426 | https://wa.me/34661661426
 - https://senshac.com/{lang}/legal-notice
 
 ## Submit an inquiry
-POST https://senshac.com/api/inquiry
+POST https://api.senshac.com/api/inquiry
 Content-Type: application/json
 
 {"name":"Your name","email":"you@example.com","message":"Your inquiry","lang":"es"}
