@@ -74,7 +74,6 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     gap: .25rem 1rem;
     width: 100%;
     border-top: 1px solid rgba(31,41,55,.22);
-    padding-top: .25rem;
   }
   .site-footer-surface--photo .site-footer .footer-bar { border-top-color: rgba(255,255,255,.22); }
   .site-footer-surface.is-scrolled .site-footer .footer-bar { border-top-color: var(--chrome-opaque-divider); }
@@ -85,7 +84,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     display: inline-flex;
     align-items: flex-end;
     box-sizing: border-box;
-    min-height: 2.75rem; /* comfortable tap area, allocated above the text */
+    min-height: 2.25rem; /* tap area (above the 24px minimum) allocated above the text */
     padding-bottom: .25rem; /* clears descenders and the focus outline */
     color: var(--footer-muted-fg);
     text-decoration: underline;
@@ -94,7 +93,7 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     transition: color 150ms var(--site-ease);
   }
   /* The star's font box is taller than its line; clip it so it cannot add scroll overflow below the viewport. Its centre sits on the text centre. */
-  .site-footer .footer-brand { justify-content: center; min-width: 2.75rem; flex: none; padding-bottom: 0; overflow: clip; text-decoration: none; }
+  .site-footer .footer-brand { justify-content: flex-end; min-width: 2.25rem; flex: none; padding-bottom: 0; overflow: clip; text-decoration: none; }
   .site-footer-surface--photo:not(.is-scrolled) .footer-legal a,
   .site-footer-surface--photo:not(.is-scrolled) .footer-brand { color: var(--footer-muted-fg-photo); }
   .site-footer .footer-legal a:hover,

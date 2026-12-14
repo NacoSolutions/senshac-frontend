@@ -25,8 +25,8 @@ const label = labels[kind][lang as 'es'] ?? labels[kind].es;
     -webkit-tap-highlight-color: transparent;
   }
   .position-thumb[hidden] { display: none; }
-  /* Generous invisible grab area: 24px above the divider only, so footer links below stay untouched. */
-  .position-thumb::before { content: ""; position: absolute; inset: -22px 0 0; pointer-events: auto; cursor: grab; }
+  /* Generous invisible grab area: 22px above the thumb and 4px below it (to 6px under the divider, well clear of the link text). */
+  .position-thumb::before { content: ""; position: absolute; inset: -22px 0 -4px; pointer-events: auto; cursor: grab; }
   .position-thumb[data-dragging]::before { cursor: grabbing; }
   .position-thumb__bar { display: block; height: 100%; border-radius: 2px; background: #fff; will-change: transform; }
   .position-thumb:focus { outline: none; }

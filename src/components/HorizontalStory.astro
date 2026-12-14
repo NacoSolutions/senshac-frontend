@@ -25,15 +25,16 @@ const copy = ui[lang];
     </figure>
     {panels.map((panel) => <StoryPanel panel={panel} lang={lang} version={version} />)}
   </div>
-  <PositionThumb lang={lang} kind="story" class="story__progress" />
 </section>
+<!-- Outside the story's stacking context so its grab area can sit above the footer surface. -->
+<PositionThumb lang={lang} kind="story" class="story__progress" />
 
 <script>
   import { verticalWheelToHorizontal } from '../scripts/wheel-horizontal.js';
   import { bindPositionThumb } from '../scripts/position-thumb.js';
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((root) => {
     const track = root.querySelector<HTMLElement>('[data-story-track]')!;
-    const thumbEl = root.querySelector<HTMLElement>('[data-position-thumb]')!;
+    const thumbEl = document.querySelector<HTMLElement>('.story__progress[data-position-thumb]')!;
     const panels = [...track.querySelectorAll<HTMLElement>('[data-story-panel]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -379,8 +380,9 @@ const copy = ui[lang];
   /* Position thumb: 3px tall, centered on the footer's 1px divider (1px above and below), same horizontal extent as the divider.
      The footer's divider is the top edge of the footer surface, (footer height) above the viewport bottom, 1px thick: its center is half a pixel lower. */
   .story__progress {
-    left: var(--story-side);
-    right: var(--story-side);
-    bottom: calc(var(--chrome-footer-height) - 2px);
+    /* Anchored to the document like the story itself (story height minus the footer), so it follows the footer on short screens too. */
+    top: calc(max(100svh, calc(30rem + var(--chrome-footer-height))) - var(--chrome-footer-height) - 1px);
+    left: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
+    right: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
   }
 </style>
