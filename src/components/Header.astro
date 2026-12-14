@@ -9,9 +9,9 @@ const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = isHome ? 'home' : segments.at(-1);
 const headerPosition = route === 'home' ? chrome.header.position.home : chrome.header.position.default;
 const labels = {
-  es: { index: 'Índice', consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto', light: 'Claro', dark: 'Oscuro' },
-  ca: { index: 'Índex', consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto', light: 'Clar', dark: 'Fosc' },
-  en: { index: 'Index', consultation: 'Consultation', contact: 'Contact', select: 'Select language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark' },
+  es: { index: 'Índice', consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto, sigue el tema del dispositivo', light: 'Claro', dark: 'Oscuro' },
+  ca: { index: 'Índex', consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto, segueix el tema del dispositiu', light: 'Clar', dark: 'Fosc' },
+  en: { index: 'Index', consultation: 'Consultation', contact: 'Contact', select: 'Select language', theme: 'Theme', auto: 'Auto, follows device theme', light: 'Light', dark: 'Dark' },
 };
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.pathname);
@@ -19,7 +19,7 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
 const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 ---
 <div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
-<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home']} data-site-chrome="header" data-header-style="transparent">
+<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', themePickerMounted && 'site-header--theme']} data-site-chrome="header" data-header-style="transparent">
   <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home"><BrandMark /></a>
   <nav class="header-nav" aria-label="Menu">
     <a id="nav-index" href={`/${lang}/projects/`} data-i18n="navIndex" aria-current={segments.includes('projects') ? 'page' : undefined}><span>{copy.index}</span></a>
@@ -140,6 +140,10 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 
   .header-nav a span { transform: translateY(9.25px); }
 
+  /* Theme picker mounted: language and theme sit side by side at the right of row one. */
+  .site-header--theme > .header-nav { grid-column: 6 / 11; }
+  .site-header--theme > :global(.lang-dropdown) { grid-column: 11; }
+  .site-header--theme > :global(.theme-toggle) { grid-column: 12; justify-self: end; }
 
 
   @media (max-width: 900px) {
@@ -148,6 +152,12 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
     .site-header > .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin-bottom: var(--chrome-vertical-space); }
     .site-header .brand-mark { font-size: clamp(1.65rem, 8vw, 2rem); }
+    .site-header--theme { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .site-header--theme > .header-nav { grid-column: 1 / -1; }
+    .site-header--theme > :global(.lang-dropdown) { grid-column: 2; grid-row: 1; }
+    .site-header--theme > :global(.theme-toggle) { grid-column: 3; grid-row: 1; }
+    /* Same paint-only drop as the language label, so the icon sits on its line without moving the tap target. */
+    .site-header--theme > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(12px); }
     .header-nav { justify-content: space-evenly; gap: 0; }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
     .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.1px); }
