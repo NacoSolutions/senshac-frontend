@@ -82,8 +82,10 @@ const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project)
     animation: project-carousel-flow var(--carousel-duration) linear infinite;
   }
 
-  .project-carousel__track[data-state="paused"],
-  .project-carousel__track[data-state="tap-paused"] { animation-play-state: paused; }
+  /* Autoplay is opt-in per state: the track holds its first frame (also without JS) and only runs while the control
+     script marks it "playing". Waiting, tap-paused, footer and paused states all hold the current offset. */
+  .project-carousel__track { animation-play-state: paused; }
+  .project-carousel__track[data-state="playing"] { animation-play-state: running; }
 
   /* Reduced motion: the animation stays defined but paused on its first frame, so manual swipe, drag and wheel
      can still scrub it immediately; autoplay starts only when the visitor opts in with the play control. */
