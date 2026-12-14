@@ -1,7 +1,10 @@
 :root {
   --chrome-gutter: clamp(0.75rem, 4vw, 1.5rem);
   --chrome-vertical-space: calc(var(--chrome-gutter) / 2);
-  --chrome-header-top-inset: calc(var(--chrome-vertical-space) + 0.375rem);
+  /* Top inset for header and footer: base spacing scaled by the golden ratio (~1.618). */
+  --chrome-golden-ratio: 1.618;
+  --chrome-golden-inset: calc(var(--chrome-vertical-space) * var(--chrome-golden-ratio));
+  --chrome-header-top-inset: var(--chrome-golden-inset);
   --chrome-opaque-background: #fff;
   --chrome-header-background: rgb(255 255 255 / 95%);
   --chrome-opaque-foreground: rgb(31 41 55);
