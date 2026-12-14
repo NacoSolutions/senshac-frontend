@@ -30,31 +30,31 @@ const text = consultationPages[lang] ?? consultationPages.es;
         </aside>
 
         <div class="editorial-rail-main space-y-6">
-          <section class="rounded-[2rem] bg-white/90 backdrop-blur-md p-4 sm:p-6 text-black shadow-sm space-y-4" aria-labelledby="consultation-calendar-heading">
-            <h2 id="consultation-calendar-heading" class="m-0 px-2 pt-1 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-neutral-600">{text.calendarTitle}</h2>
-            <div class="overflow-hidden rounded-[1.25rem] border border-black/10 bg-white">
+          <section class="frost-card frost-card--blur-md rounded-[2rem] p-4 sm:p-6 space-y-4" aria-labelledby="consultation-calendar-heading">
+            <h2 id="consultation-calendar-heading" class="m-0 px-2 pt-1 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase frost-heading-muted">{text.calendarTitle}</h2>
+            <div class="overflow-hidden rounded-[1.25rem] frost-inset-border border bg-white">
               <iframe src={text.calendarUrl} title={text.calendarLabel} loading="lazy" class="min-h-[680px] w-full border-0"></iframe>
             </div>
           </section>
 
-          <section class="rounded-[2rem] bg-white/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 text-black shadow-sm space-y-8">
+          <section class="frost-card frost-card--blur-md frost-card--soft rounded-[2rem] p-6 sm:p-8 lg:p-10 space-y-8">
             <div class="space-y-4">
-              <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-neutral-600">{text.includesTitle}</h2>
+              <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase frost-heading-muted">{text.includesTitle}</h2>
               <ul class="m-0 list-none p-0 space-y-4">
                 {text.includes.map(([heading, description]) => (
                   <li class="text-sm md:text-base leading-relaxed text-neutral-800">
-                    <strong class="block font-semibold text-black">{heading}</strong>
+                    <strong class="block font-semibold frost-strong">{heading}</strong>
                     <span>{description}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div class="border-t border-black/15 pt-6 space-y-4">
-              <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase text-neutral-600">{text.needsTitle}</h2>
+            <div class="frost-divider border-t pt-6 space-y-4">
+              <h2 class="m-0 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase frost-heading-muted">{text.needsTitle}</h2>
               <ul class="m-0 list-none p-0 space-y-4">
                 {text.needs.map(([heading, description]) => (
                   <li class="text-sm md:text-base leading-relaxed text-neutral-800">
-                    <strong class="block font-semibold text-black">{heading}</strong>
+                    <strong class="block font-semibold frost-strong">{heading}</strong>
                     <span>{description}</span>
                   </li>
                 ))}
@@ -62,12 +62,12 @@ const text = consultationPages[lang] ?? consultationPages.es;
             </div>
           </section>
 
-          <section class="rounded-[2rem] bg-white/85 backdrop-blur-md p-6 sm:p-8 lg:p-10 text-black shadow-sm space-y-6" aria-labelledby="consultation-form-heading">
+          <section class="frost-card frost-card--blur-md frost-card--soft rounded-[2rem] p-6 sm:p-8 lg:p-10 space-y-6" aria-labelledby="consultation-form-heading">
             <h2 id="consultation-form-heading" class="m-0 text-2xl font-semibold leading-tight">{text.formTitle}</h2>
-            <div id="consultation-success" class="border border-green-300 bg-green-50/80 p-6 text-green-900" role="status" hidden>
+            <div id="consultation-success" class="frost-status--success border p-6" role="status" hidden>
               <p class="m-0 text-lg font-medium">{text.success}</p>
             </div>
-            <p id="consultation-error" class="m-0 border border-red-300 bg-red-50/80 p-4 text-sm text-red-900" role="alert" hidden></p>
+            <p id="consultation-error" class="m-0 frost-status--error border p-4 text-sm" role="alert" hidden></p>
             <form
               id="consultation-form"
               class="consultation-form space-y-5"
@@ -103,19 +103,19 @@ const text = consultationPages[lang] ?? consultationPages.es;
                 <textarea name="message" required maxlength="4000" rows="5" placeholder={text.messagePlaceholder} class="consultation-form__control w-full"></textarea>
               </label>
               <div class="space-y-2 pt-1">
-                <label for="consultation-files" class="flex cursor-pointer flex-col items-center justify-center rounded-[0.25rem] border border-[#777] px-6 py-4 text-center transition-colors hover:border-black hover:bg-white/40">
-                  <span class="text-xs font-semibold tracking-[0.1em] uppercase text-black">{text.attachTitle}</span>
-                  <span class="mt-1 text-xs text-gray-700">{text.attachDescription}</span>
+                <label for="consultation-files" class="flex cursor-pointer flex-col items-center justify-center frost-dashed rounded-[0.25rem] border px-6 py-4 text-center transition-colors">
+                  <span class="text-xs font-semibold tracking-[0.1em] uppercase frost-strong">{text.attachTitle}</span>
+                  <span class="mt-1 text-xs frost-muted">{text.attachDescription}</span>
                   <input id="consultation-files" type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="sr-only" />
                 </label>
-                <p id="consultation-file-list" class="m-0 text-xs text-gray-700" aria-live="polite" hidden></p>
+                <p id="consultation-file-list" class="m-0 text-xs frost-muted" aria-live="polite" hidden></p>
               </div>
-              <label class="flex items-start gap-3 text-sm text-gray-700">
+              <label class="flex items-start gap-3 text-sm frost-muted">
                 <input type="checkbox" name="privacy" value="accepted" required class="mt-1 h-4 w-4 shrink-0" />
-                <span>{text.privacyLead}{' '}<a href={text.privacyHref} class="no-underline hover:text-black">{text.privacy}</a></span>
+                <span>{text.privacyLead}{' '}<a href={text.privacyHref} class="frost-link no-underline">{text.privacy}</a></span>
               </label>
               <div class="pt-2">
-                <button type="submit" class="bg-black px-8 py-4 text-sm tracking-wider text-white hover:bg-gray-800 transition-colors cursor-pointer">{text.submit}</button>
+                <button type="submit" class="frost-action px-8 py-4 text-sm tracking-wider transition-colors cursor-pointer">{text.submit}</button>
               </div>
             </form>
           </section>
@@ -194,7 +194,7 @@ const text = consultationPages[lang] ?? consultationPages.es;
     line-height: var(--type-leading-relaxed);
     background: transparent;
     border: 0;
-    border-bottom: 1px solid #555;
+    border-bottom: 1px solid var(--frost-control-border);
     border-radius: 0;
   }
 
@@ -204,12 +204,12 @@ const text = consultationPages[lang] ?? consultationPages.es;
   }
 
   .consultation-form .consultation-form__control:focus {
-    border-bottom-color: #000;
+    border-bottom-color: var(--frost-control-border-focus);
     outline: none;
   }
 
   .consultation-form .consultation-form__control:focus-visible {
-    border-bottom-color: #000;
+    border-bottom-color: var(--frost-control-border-focus);
     outline: 2px solid;
     outline-offset: 2px;
   }
