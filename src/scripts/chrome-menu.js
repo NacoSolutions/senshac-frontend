@@ -8,13 +8,17 @@ const CLOSE_DELAY_MS = 200;
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// 'system' means no stored choice: follow the OS and react to changes.
+// Default is Light: the last agreed site default. 'system' (Auto) only applies when chosen explicitly.
+export const DEFAULT_PREFERENCE = 'light';
+const PREFERENCES = ['light', 'dark', 'system'];
+const NEXT = { light: 'dark', dark: 'system', system: 'light' };
+
 const readPreference = () => {
   try {
     const stored = localStorage.getItem(THEME_KEY);
-    return stored === 'light' || stored === 'dark' ? stored : 'system';
+    return PREFERENCES.includes(stored) ? stored : DEFAULT_PREFERENCE;
   } catch {
-    return 'system';
+    return DEFAULT_PREFERENCE;
   }
 };
 
@@ -28,12 +32,14 @@ Alpine.store('theme', {
   set(preference) {
     this.pref = preference;
     try {
-      if (preference === 'system') localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, preference);
+      localStorage.setItem(THEME_KEY, preference);
     } catch {
       // Storage can be unavailable (private mode); the choice still applies for this page.
     }
     applyTheme(preference);
+  },
+  cycle() {
+    this.set(NEXT[this.pref] ?? DEFAULT_PREFERENCE);
   },
 });
 

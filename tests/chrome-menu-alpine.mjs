@@ -4,13 +4,18 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-// Usage: bun run build && node tests/chrome-menu-alpine.mjs
-// Env: CHROME (chromium binary), OUT (evidence dir), DIST (built site dir, default ROOT/dist).
-// Drives the real header language/theme menu with CDP keyboard and mouse input. No network needed.
+// Usage:
+//   bun run build && node tests/chrome-menu-alpine.mjs                    (default build: theme picker unmounted)
+//   PUBLIC_THEME_PICKER=1 bunx astro build --outDir <dir>                 (harness build with ThemePicker mounted)
+//   DIST=<dir> THEME_PICKER=1 node tests/chrome-menu-alpine.mjs
+// Env: CHROME (chromium binary), OUT (evidence dir), DIST (built site dir, default ROOT/dist),
+// THEME_PICKER=1 (the build mounts ThemePicker; theme checks run).
+// Drives the real header menu with CDP keyboard and mouse input. No network needed.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = process.env.DIST || join(ROOT, 'dist');
 const CHROME = process.env.CHROME || '/usr/bin/chromium';
 const OUT = process.env.OUT || join(tmpdir(), 'chrome-menu-alpine');
+const MOUNTED = process.env.THEME_PICKER === '1';
 const PORT = Number(process.env.CDP_PORT || 9466);
 const SRV = Number(process.env.PORT || 4466);
 mkdirSync(`${OUT}/shots`, { recursive: true });
@@ -44,14 +49,13 @@ const key = async (keyName, code, keyCode) => {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: keyName, code, windowsVirtualKeyCode: keyCode });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: keyName, code, windowsVirtualKeyCode: keyCode });
 };
-const KEYS = { Escape: ['Escape', 'Escape', 27], ArrowDown: ['ArrowDown', 'ArrowDown', 40], ArrowUp: ['ArrowUp', 'ArrowUp', 38], Home: ['Home', 'Home', 36], End: ['End', 'End', 35] };
+const KEYS = { Escape: ['Escape', 'Escape', 27], ArrowDown: ['ArrowDown', 'ArrowDown', 40], ArrowUp: ['ArrowUp', 'ArrowUp', 38], End: ['End', 'End', 35] };
 const pressKey = (name) => key(...KEYS[name]);
-const menuState = () => evaluate(`(() => { const m = document.getElementById('lang-menu'); const t = document.getElementById('lang-trigger'); return { open: t.getAttribute('aria-expanded'), hidden: m.hidden, isOpen: m.classList.contains('is-open'), inert: m.inert, focus: document.activeElement?.id || (document.activeElement?.closest('.lang-menu') ? document.activeElement.textContent.trim() : document.activeElement?.tagName) }; })()`);
+const menuState = () => evaluate(`(() => { const m = document.getElementById('lang-menu'); const t = document.getElementById('lang-trigger'); const a = document.activeElement; return { open: t.getAttribute('aria-expanded'), hidden: m.hidden, isOpen: m.classList.contains('is-open'), inert: m.inert, focus: a?.id || (a?.closest('.lang-menu') ? a.textContent.trim() : a?.tagName) }; })()`);
 const theme = () => evaluate(`document.documentElement.getAttribute('data-chrome-theme')`);
 const setEmulated = (features) => send('Emulation.setEmulatedMedia', { features });
 const setViewport = (width, height = 900) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 800 });
 const load = async (url) => { await send('Page.navigate', { url }); await sleep(1800); };
-
 const screenshot = async (name, clip) => {
   const shot = await send('Page.captureScreenshot', { format: 'png', clip: clip ? { ...clip, scale: 1 } : undefined });
   writeFileSync(`${OUT}/shots/${name}.png`, Buffer.from(shot.data, 'base64'));
@@ -63,16 +67,15 @@ await setViewport(1440);
 await setEmulated([{ name: 'prefers-reduced-motion', value: 'no-preference' }, { name: 'prefers-color-scheme', value: 'light' }]);
 const BASE = `http://127.0.0.1:${SRV}`;
 
-// Theme storage must start clean for each run.
 await load(`${BASE}/es/consultation/`);
 await evaluate(`localStorage.removeItem('senshac-theme')`);
 await load(`${BASE}/es/consultation/`);
 
-// 1. Mouse open/close and fade classes
+// 1. Language menu: mouse open/close and fade state
 await clickSelector('#lang-trigger');
 await sleep(400);
 let s = await menuState();
-check('click opens menu', s.open === 'true' && s.hidden === false && s.isOpen === true, JSON.stringify(s));
+check('click opens language menu', s.open === 'true' && s.hidden === false && s.isOpen === true, JSON.stringify(s));
 await clickSelector('body');
 await sleep(400);
 s = await menuState();
@@ -82,6 +85,8 @@ s = await menuState();
 check('menu hidden after fade', s.hidden === true && s.inert === true, JSON.stringify(s));
 
 // 2. Keyboard: ArrowDown opens and focuses first item; arrows cycle; Escape restores trigger focus
+const menuItems = await evaluate(`[...document.querySelectorAll('.lang-menu [role="menuitem"]')].map((a) => a.textContent.trim())`);
+check('menu holds only the three language links', JSON.stringify(menuItems) === JSON.stringify(['ES', 'CA', 'EN']), JSON.stringify(menuItems));
 await evaluate(`document.getElementById('lang-trigger').focus()`);
 await pressKey('ArrowDown');
 await sleep(400);
@@ -93,38 +98,53 @@ s = await menuState();
 check('ArrowDown moves focus to next item', s.focus === 'CA', JSON.stringify(s));
 await pressKey('End');
 await sleep(50);
-const focusedAfterEnd = await evaluate(`document.activeElement.textContent.trim()`);
-check('End focuses last item (Dark)', focusedAfterEnd === 'Dark' || focusedAfterEnd === 'Oscuro', focusedAfterEnd);
+s = await menuState();
+check('End focuses last item', s.focus === 'EN', JSON.stringify(s));
 await pressKey('ArrowDown');
 await sleep(50);
-const wrapped = await evaluate(`document.activeElement.textContent.trim()`);
-check('ArrowDown wraps to first item', wrapped === 'ES', wrapped);
+s = await menuState();
+check('ArrowDown wraps to first item', s.focus === 'ES', JSON.stringify(s));
 await pressKey('Escape');
 await sleep(50);
 s = await menuState();
 check('Escape closes and returns focus to trigger', s.open === 'false' && s.focus === 'lang-trigger', JSON.stringify(s));
 
-// 3. Theme: choose Dark, persist, reload without flash
-await evaluate(`document.getElementById('lang-trigger').click()`);
-await sleep(300);
-const darkBtn = await evaluate(`[...document.querySelectorAll('.lang-menu__group button')].map((b) => b.textContent.trim() + ':' + b.getAttribute('aria-checked'))`);
-check('theme radio state exposed', darkBtn.length === 3, JSON.stringify(darkBtn));
-await evaluate(`[...document.querySelectorAll('.lang-menu__group button')].find((b) => b.textContent.trim() === 'Oscuro' || b.textContent.trim() === 'Dark').click()`);
-await sleep(100);
-check('choosing Dark applies data-chrome-theme', (await theme()) === 'dark', await theme());
-check('choosing Dark persists', (await evaluate(`localStorage.getItem('senshac-theme')`)) === 'dark');
-await load(`${BASE}/es/consultation/`);
-const beforeScript = await evaluate(`document.documentElement.getAttribute('data-chrome-theme')`);
-check('stored Dark restored after reload', beforeScript === 'dark', beforeScript);
+// 3. Theme picker: unmounted by default, default theme Light even when the OS is dark
+const themeControls = await evaluate(`document.querySelectorAll('.theme-toggle, .lang-menu__group').length`);
+if (!MOUNTED) {
+  check('theme picker is unmounted by default', themeControls === 0, String(themeControls));
+  await evaluate(`localStorage.removeItem('senshac-theme')`);
+  await setEmulated([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await load(`${BASE}/es/consultation/`);
+  check('default theme is Light with no stored choice, even when OS is dark', (await theme()) === 'light', await theme());
+  await setEmulated([{ name: 'prefers-color-scheme', value: 'light' }]);
+} else {
+  check('theme toggle is mounted', themeControls === 1, String(themeControls));
+}
 
-// 4. System mode follows OS and updates live
-await evaluate(`localStorage.removeItem('senshac-theme')`);
-await setEmulated([{ name: 'prefers-color-scheme', value: 'dark' }]);
-await load(`${BASE}/es/consultation/`);
-check('Auto follows OS dark', (await theme()) === 'dark', await theme());
-await setEmulated([{ name: 'prefers-color-scheme', value: 'light' }]);
-await sleep(200);
-check('Auto updates live when OS changes', (await theme()) === 'light', await theme());
+// 4. Mounted theme picker: icon toggle cycles Light -> Dark -> Auto; persists; Auto follows OS live
+if (MOUNTED) {
+  await evaluate(`localStorage.removeItem('senshac-theme')`);
+  await load(`${BASE}/es/consultation/`);
+  const toggleName = () => evaluate(`document.querySelector('.theme-toggle')?.textContent.replace(/\\s+/g, ' ').trim()`);
+  check('toggle starts on Light', (await theme()) === 'light' && (await toggleName()).includes('Claro'), await toggleName());
+  await clickSelector('.theme-toggle');
+  await sleep(100);
+  check('toggle cycles Light to Dark', (await theme()) === 'dark' && (await evaluate(`localStorage.getItem('senshac-theme')`)) === 'dark', await theme());
+  await clickSelector('.theme-toggle');
+  await sleep(100);
+  check('toggle cycles Dark to Auto (stored explicitly)', (await evaluate(`localStorage.getItem('senshac-theme')`)) === 'system', await evaluate(`localStorage.getItem('senshac-theme')`));
+  await setEmulated([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await sleep(150);
+  check('Auto follows OS dark live', (await theme()) === 'dark', await theme());
+  await setEmulated([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await sleep(150);
+  check('Auto follows OS light live', (await theme()) === 'light', await theme());
+  await evaluate(`localStorage.setItem('senshac-theme', 'dark')`);
+  await load(`${BASE}/en/consultation/`);
+  check('stored Dark restored on reload', (await theme()) === 'dark', await theme());
+  await evaluate(`localStorage.removeItem('senshac-theme')`);
+}
 
 // 5. Reduced motion: no fade delay
 await setEmulated([{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'light' }]);
@@ -143,30 +163,21 @@ for (const width of [320, 390, 1440]) {
   await setEmulated([{ name: 'prefers-reduced-motion', value: 'no-preference' }, { name: 'prefers-color-scheme', value: 'light' }]);
   for (const lang of ['es', 'ca', 'en']) {
     await load(`${BASE}/${lang}/consultation/`);
-    const layout = await evaluate(`(() => { const h = document.querySelector('.site-header'); const t = document.getElementById('lang-trigger').getBoundingClientRect(); const items = [...document.querySelectorAll('.lang-menu__item')].map((b) => b.getBoundingClientRect().height); return { overflow: h.scrollWidth - h.clientWidth, trigger: Math.round(t.height), navLinks: [...document.querySelectorAll('.header-nav a')].map((a) => Math.round(a.getBoundingClientRect().height)) }; })()`);
+    const layout = await evaluate(`(() => { const h = document.querySelector('.site-header'); const t = document.getElementById('lang-trigger').getBoundingClientRect(); return { overflow: h.scrollWidth - h.clientWidth, trigger: Math.round(t.height), navLinks: [...document.querySelectorAll('.header-nav a')].map((a) => Math.round(a.getBoundingClientRect().height)) }; })()`);
     check(`${lang} ${width}px header no overflow`, layout.overflow <= 1, `overflow ${layout.overflow}`);
     check(`${lang} ${width}px language trigger >= 44px`, layout.trigger >= 44, `${layout.trigger}px`);
     check(`${lang} ${width}px nav links >= 44px`, layout.navLinks.every((h) => h >= 44), layout.navLinks.join(','));
     await clickSelector('#lang-trigger');
     await sleep(350);
-    const themeTargets = await evaluate(`[...document.querySelectorAll('.lang-menu__group button')].map((b) => Math.round(b.getBoundingClientRect().height))`);
-    check(`${lang} ${width}px theme options >= 44px`, themeTargets.length === 3 && themeTargets.every((h) => h >= 44), themeTargets.join(','));
     const itemTargets = await evaluate(`[...document.querySelectorAll('.lang-menu__item')].map((b) => Math.round(b.getBoundingClientRect().height))`);
-    check(`${lang} ${width}px menu items >= 44px`, itemTargets.every((h) => h >= 44), itemTargets.join(','));
-    await screenshot(`menu-${lang}-${width}`, width === 1440 ? { x: 1100, y: 0, width: 340, height: 300 } : { x: 0, y: 0, width, height: 260 });
+    check(`${lang} ${width}px menu items >= 44px`, itemTargets.length === 3 && itemTargets.every((h) => h >= 44), itemTargets.join(','));
+    await screenshot(`${MOUNTED ? 'mounted' : 'unmounted'}-menu-${lang}-${width}`, width === 1440 ? { x: 1100, y: 0, width: 340, height: 260 } : { x: 0, y: 0, width, height: 260 });
     await clickSelector('body');
     await sleep(300);
   }
 }
 
-// 7. Dark theme header screenshot at 390
-await setViewport(390);
-await evaluate(`localStorage.setItem('senshac-theme', 'dark')`);
-await load(`${BASE}/en/consultation/`);
-await screenshot('dark-en-390', { x: 0, y: 0, width: 390, height: 260 });
-await evaluate(`localStorage.removeItem('senshac-theme')`);
-
-writeFileSync(`${OUT}/results.json`, JSON.stringify({ failures }, null, 2));
+writeFileSync(`${OUT}/results.json`, JSON.stringify({ mounted: MOUNTED, failures }, null, 2));
 ws.close();
 for (const p of procs) p.kill();
 console.log(failures.length ? `FAILURES: ${failures.join('; ')}` : 'FAILURES: none');

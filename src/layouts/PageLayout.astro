@@ -72,7 +72,7 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
     (() => {
       try {
         const stored = localStorage.getItem('senshac-theme');
-        const dark = stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        const dark = stored === 'dark' || (stored === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-chrome-theme', dark ? 'dark' : 'light');
       } catch {}
     })();
