@@ -3,10 +3,11 @@
 // pinned over the trigger, so the same visual control reads × while open and returns to + on close.
 // The panel opens below the trigger, so a trigger near the top of the viewport never clips it.
 interface Fact { label: string; value: string }
-interface Props { lang?: string; titleId: string; subtitle: string; facts?: Fact[] }
+interface Credit { name: string; role: string }
+interface Props { lang?: string; titleId: string; subtitle: string; facts?: Fact[]; credits?: { title: string; list: Credit[] } }
 
 // titleId: id of the project's visible H1, which names the dialog (the card does not repeat the title).
-const { lang = 'es', titleId, subtitle, facts = [] } = Astro.props;
+const { lang = 'es', titleId, subtitle, facts = [], credits } = Astro.props;
 const copy = {
   es: { trigger: 'info', open: 'Información del proyecto', close: 'Cerrar información del proyecto' },
   ca: { trigger: 'info', open: 'Informació del projecte', close: 'Tancar informació del projecte' },
@@ -35,6 +36,16 @@ const copy = {
             </div>
           ))}
         </dl>
+      )}
+      {credits && (
+        <section class="info-modal__credits" aria-label={credits.title}>
+          <h3 class="info-modal__credits-label">{credits.title}</h3>
+          <dl class="info-modal__credit-list">
+            {credits.list.map((entry) => (
+              <div><dt>{entry.name}</dt><dd>{entry.role}</dd></div>
+            ))}
+          </dl>
+        </section>
       )}
     </div>
   </dialog>
@@ -242,6 +253,21 @@ const copy = {
     font-size: var(--type-body-compact);
     line-height: var(--type-leading-compact);
   }
+
+  .info-modal__credits { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--frost-divider); }
+
+  .info-modal__credits-label {
+    margin: 0 0 0.75rem;
+    font-size: var(--type-label);
+    font-weight: 400;
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .info-modal__credit-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.9rem 1.5rem; margin: 0; }
+  .info-modal__credit-list dt { font-weight: 500; font-size: var(--type-body-compact); line-height: var(--type-leading-compact); }
+  .info-modal__credit-list dd { margin: 0; opacity: 0.75; font-size: var(--type-caption); }
 
   /* Scroll lock while open; the page behind the frosted backdrop stays put. */
   :global(html:has(.info-modal[open])) { overflow: hidden; }
