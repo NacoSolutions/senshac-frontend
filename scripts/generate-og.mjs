@@ -1,30 +1,66 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+// Generates the 1200x630 social card: homepage photo, dark scrim, canonical wordmark, headline.
+// Offline and deterministic: inputs are committed under scripts/og-assets/, and only those fonts
+// are loaded (system fonts are disabled), so the output does not depend on the build machine.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { Resvg } from '@resvg/resvg-js';
 
-const output = new URL('../public/images/senshac-social.svg', import.meta.url);
-const pngOutput = new URL('../public/images/senshac-social.png', import.meta.url);
+const assets = new URL('./og-assets/', import.meta.url);
+const outputSvg = new URL('../public/images/senshac-social.svg', import.meta.url);
+const outputPng = new URL('../public/images/senshac-social.png', import.meta.url);
+
+const WIDTH = 1200;
+const HEIGHT = 630;
+// Photo is 1200px wide (see og-assets/homepage-photo.jpg); this offset centres the band that holds the tiles and the cup.
+const PHOTO_Y = -492;
+
+const photo = (await readFile(new URL('homepage-photo.jpg', assets))).toString('base64');
+
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
-  <title id="title">Sens*Hac — Space, Brand Identity &amp; Strategy</title>
-  <desc id="description">Sens*Hac creates spaces for brands with something to say.</desc>
-  <rect width="1200" height="630" fill="#0d0d0d"/>
-  <path d="M840 0h360v630H640z" fill="#171717"/>
-  <path d="M840 0h360v2H840z" fill="#fff" opacity=".18"/>
-  <circle cx="1010" cy="315" r="190" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
-  <circle cx="1010" cy="315" r="140" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
-  <text x="88" y="112" fill="#fff" font-family="Arial, sans-serif" font-size="42" font-weight="700" letter-spacing="-2">Sens<tspan font-family="monospace" font-size="34">*</tspan>Hac</text>
-  <path d="M1010 205l19 83 83 27-83 27-19 83-27-83-83-27 83-27z" fill="#fff"/>
-  <text x="90" y="295" fill="#fff" font-family="Georgia, serif" font-size="54" font-weight="400">Space, Brand Identity</text>
-  <text x="90" y="363" fill="#fff" font-family="Georgia, serif" font-size="54" font-weight="400">&amp; Strategy.</text>
-  <path d="M90 424h74" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-  <text x="90" y="474" fill="#fff" fill-opacity=".72" font-family="Arial, sans-serif" font-size="25">We design spaces for brands with something to say.</text>
-  <text x="90" y="570" fill="#fff" fill-opacity=".48" font-family="Arial, sans-serif" font-size="16" letter-spacing="4">SENSHAC.COM</text>
-</svg>`;
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="title description">
+  <title id="title">sens*hac — We design spaces for brands with something to say.</title>
+  <desc id="description">Space, Brand Identity &amp; Strategy. sens*hac homepage social card.</desc>
+  <defs>
+    <linearGradient id="scrim-x" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0a0a0a" stop-opacity="0.84"/>
+      <stop offset="0.55" stop-color="#0a0a0a" stop-opacity="0.66"/>
+      <stop offset="1" stop-color="#0a0a0a" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="scrim-y" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0a0a" stop-opacity="0.12"/>
+      <stop offset="0.6" stop-color="#0a0a0a" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#0a0a0a" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="#0d0d0d"/>
+  <image x="0" y="${PHOTO_Y}" width="${WIDTH}" height="1801" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}" href="data:image/jpeg;base64,${photo}"/>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-x)"/>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-y)"/>
+
+  <text x="72" y="104" fill="#ffffff" font-family="Sinteca SemBd" font-weight="400" font-size="48" letter-spacing="-1.5">sens<tspan font-family="Space Mono" font-weight="700" font-size="34" letter-spacing="0" dy="-20">*</tspan><tspan dy="20">hac</tspan></text>
+
+  <text font-family="Jozsika Light" font-weight="400" font-size="74" fill="#ffffff" letter-spacing="-0.5">
+    <tspan x="72" y="330">We design spaces for brands</tspan>
+    <tspan x="72" dy="84">with something to say.</tspan>
+  </text>
+
+  <path d="M72 452h72" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2"/>
+  <text x="72" y="500" fill="#ffffff" fill-opacity="0.9" font-family="Sinteca" font-weight="400" font-size="30">Space, Brand Identity &amp; Strategy</text>
+  <text x="72" y="578" fill="#ffffff" fill-opacity="0.6" font-family="Sinteca" font-weight="400" font-size="18" letter-spacing="4">SENSHAC.COM</text>
+</svg>
+`;
+
 await mkdir(new URL('../public/images/', import.meta.url), { recursive: true });
-await writeFile(output, svg);
+await writeFile(outputSvg, svg);
+
+const fontFiles = ['jozsika-light.ttf', 'sinteca-semibold.ttf', 'sinteca-regular.ttf', 'space-mono-bold.ttf'].map((name) => new URL(name, new URL('fonts/', assets)).pathname);
 const renderer = new Resvg(svg, {
   background: '#0d0d0d',
-  fitTo: { mode: 'width', value: 1200 },
+  fitTo: { mode: 'width', value: WIDTH },
+  font: {
+    loadSystemFonts: false,
+    fontFiles,
+    defaultFontFamily: 'Sinteca',
+  },
 });
-await writeFile(pngOutput, renderer.render().asPng());
-console.log(`Generated ${output.pathname} and ${pngOutput.pathname}`);
+await writeFile(outputPng, renderer.render().asPng());
+console.log(`Generated ${outputSvg.pathname} and ${outputPng.pathname}`);

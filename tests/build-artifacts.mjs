@@ -17,6 +17,14 @@ check('OG PNG is 1200x630', width === 1200 && height === 630, `${width}x${height
 
 const svg = readFileSync(join(ROOT, 'public/images/senshac-social.svg'), 'utf8');
 check('OG SVG viewBox is 0 0 1200 630', /viewBox="0 0 1200 630"/.test(svg));
+// The card must not fetch anything at render time: only the XML namespaces may be URLs.
+const remoteRefs = [...svg.matchAll(/https?:\/\/[^\s"')]+/g)].map((m) => m[0]).filter((u) => !u.startsWith('http://www.w3.org/'));
+check('OG SVG has no remote references', remoteRefs.length === 0, remoteRefs.join(', '));
+
+// Offline inputs for the generator: photo and the three bundled faces (plus Sinteca Regular).
+for (const file of ['scripts/og-assets/homepage-photo.jpg', 'scripts/og-assets/fonts/jozsika-light.ttf', 'scripts/og-assets/fonts/sinteca-semibold.ttf', 'scripts/og-assets/fonts/sinteca-regular.ttf', 'scripts/og-assets/fonts/space-mono-bold.ttf']) {
+  check(`OG input present: ${file}`, existsSync(join(ROOT, file)) && statSync(join(ROOT, file)).size > 0);
+}
 
 // Localized 404: each locale must be a regular HTML file, not a directory.
 for (const locale of ['es', 'ca', 'en']) {
