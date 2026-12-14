@@ -18,6 +18,7 @@ const labels = {
 
 <script>
   const RESUME_MS = 6000;
+  const WAIT_MS = 5000;
   const button = document.querySelector<HTMLButtonElement>('[data-carousel-control]');
   const track = document.querySelector<HTMLElement>('[data-carousel-track]');
   if (button && track) {
@@ -28,24 +29,42 @@ const labels = {
     });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const text = button.querySelector('.carousel-control__text')!;
+    // waiting: holding the frame before autoplay (initial load or return from the footer); tap-paused: visitor
+    // gesture, resumes after RESUME_MS; footer: footer in view; paused: explicit pause or reduced motion.
+    type State = 'waiting' | 'playing' | 'tap-paused' | 'footer' | 'paused';
     let timer: number | undefined;
-    const setState = (state: 'playing' | 'paused' | 'tap-paused') => {
+    let footerVisible = false;
+    const isActive = () => track.dataset.state === 'playing' || track.dataset.state === 'waiting';
+    const setState = (state: State) => {
       window.clearTimeout(timer);
       track.dataset.state = state;
-      button.dataset.state = state === 'playing' ? 'playing' : 'paused';
-      text.textContent = state === 'playing' ? button.dataset.labelPause! : button.dataset.labelPlay!;
-      if (state === 'tap-paused') timer = window.setTimeout(() => setState('playing'), RESUME_MS);
+      const active = isActive();
+      button.dataset.state = active ? 'playing' : 'paused';
+      text.textContent = active ? button.dataset.labelPause! : button.dataset.labelPlay!;
+      if (state === 'waiting') timer = window.setTimeout(() => setState('playing'), WAIT_MS);
+      if (state === 'tap-paused') timer = window.setTimeout(() => setState(footerVisible ? 'footer' : 'playing'), RESUME_MS);
     };
     const sync = () => {
       if (reduced.matches) delete track.dataset.optIn;
-      setState(reduced.matches ? 'paused' : 'playing');
+      setState(reduced.matches ? 'paused' : footerVisible ? 'footer' : 'waiting');
     };
     sync();
     reduced.addEventListener('change', sync);
+    // Footer in view: hold the current offset and cancel any pending autoplay; when the hero is back, wait again.
+    const footer = document.querySelector('.site-footer-surface');
+    if (footer && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        // The footer sits exactly at the viewport bottom on load; edge contact (ratio 0) is not "in view".
+        footerVisible = entry.isIntersecting && entry.intersectionRatio > 0;
+        const state = track.dataset.state;
+        if (footerVisible && (state === 'waiting' || state === 'playing' || state === 'tap-paused')) setState('footer');
+        else if (!footerVisible && state === 'footer') setState('waiting');
+      }, { threshold: [0, 0.001, 0.01] }).observe(footer);
+    }
     button.hidden = false;
     button.addEventListener('click', (event) => {
       event.stopPropagation();
-      const play = track.dataset.state !== 'playing';
+      const play = !isActive();
       if (play) track.dataset.optIn = '';
       setState(play ? 'playing' : 'paused');
     });
@@ -53,8 +72,8 @@ const labels = {
     const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="menu"], [role="menuitem"], [x-data]';
     const isMoving = () => track.dataset.state === 'playing' && getComputedStyle(track).animationName !== 'none';
     const interrupt = () => {
-      // Manual input pauses autoplay and restarts the idle timer; a visitor-paused track stays paused.
-      if (track.dataset.state !== 'paused') setState('tap-paused');
+      // Manual input pauses autoplay and restarts the idle timer; explicit-pause and footer holds are kept.
+      if (track.dataset.state !== 'paused' && track.dataset.state !== 'footer') setState('tap-paused');
     };
     // Scrubs the paused CSS animation; the trailing duplicate slide makes wrapping seamless in both directions.
     const scrub = (contentDx: number) => {
@@ -119,7 +138,8 @@ const labels = {
     document.addEventListener('click', (event) => {
       const target = event.target as Element;
       if (suppressClick || event.defaultPrevented || !eligible(target)) return;
-      if (isMoving()) {
+      // First tap while moving or waiting to autoplay pauses in place; the next tap opens the project.
+      if (isMoving() || track.dataset.state === 'waiting') {
         setState('tap-paused');
         return;
       }
