@@ -1,5 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import ProjectCarousel from './ProjectCarousel.astro';
 import pages from '../data/native-pages.json';
 const { lang = 'es' } = Astro.props;
 const current = pages.find((entry) => entry.route === '/');
@@ -11,6 +12,7 @@ const copy = {
 }[lang] ?? { eyebrow: 'Espacio, Identidad de Marca & Estrategia.', headline: 'Diseñamos espacios para marcas que tienen algo que decir.' };
 ---
 <PageLayout page={page}>
+  <ProjectCarousel slot="backdrop" />
   <main class="home-main">
     <div class="home-content">
       <p class="home-eyebrow">{copy.eyebrow}</p>
