@@ -1,7 +1,7 @@
 ---
 // Continuous horizontal story as one full-viewport strip: the project photo is panel 1, followed by the story panels.
 // A native free-scrolling track (swipe, trackpad, keyboard) sits behind the shared header; the default slot holds the
-// title and info control. Mouse drag, trackpad and Shift+wheel move it 1:1; vertical wheel/touch is never captured. No auto motion.
+// title and info control. Mouse drag, trackpad, Shift+wheel and the plain vertical wheel (only when the page itself does not scroll) move it; touch is never captured. No auto motion.
 import StoryPanel from './story/StoryPanel.astro';
 import R2Picture from './R2Picture.astro';
 
@@ -28,6 +28,7 @@ const copy = ui[lang];
 </section>
 
 <script>
+  import { verticalWheelToHorizontal } from '../scripts/wheel-horizontal.js';
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((root) => {
     const track = root.querySelector<HTMLElement>('[data-story-track]')!;
     const bar = root.querySelector<HTMLElement>('[data-story-progress]')!;
@@ -101,12 +102,18 @@ const copy = ui[lang];
     track.addEventListener('click', (event) => { if (suppressClick) { event.preventDefault(); event.stopPropagation(); } }, true);
     track.addEventListener('dragstart', (event) => event.preventDefault());
 
-    // Explicit Shift+wheel maps vertical delta to horizontal scroll; plain vertical wheel is never intercepted.
+    // Shift+wheel and a plain vertical wheel both move the strip horizontally (natural direction: wheel down = forward).
+    // The plain wheel is only taken when the page does not scroll vertically and nothing under the pointer needs it.
     track.addEventListener('wheel', (event) => {
-      if (!event.shiftKey || event.deltaX || !event.deltaY || event.ctrlKey) return;
-      if (track.scrollWidth <= track.clientWidth) return;
+      if (event.ctrlKey || max() <= 0) return;
+      let delta = 0;
+      if (event.shiftKey) delta = event.deltaX ? 0 : event.deltaY;
+      else delta = verticalWheelToHorizontal(event, track);
+      if (!delta) return;
+      const next = Math.max(0, Math.min(max(), track.scrollLeft + delta));
+      if (next === track.scrollLeft) return; // at an end: let the browser handle it
       event.preventDefault();
-      track.scrollLeft += event.deltaY;
+      track.scrollLeft = next;
     }, { passive: false });
     track.addEventListener('scroll', sync, { passive: true });
     new ResizeObserver(sync).observe(track);
