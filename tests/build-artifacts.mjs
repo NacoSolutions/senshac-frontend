@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -22,13 +23,21 @@ check('OG SVG viewBox is 0 0 1200 630', /viewBox="0 0 1200 630"/.test(svg));
 const remoteRefs = [...svg.matchAll(/https?:\/\/[^\s"')]+/g)].map((m) => m[0]).filter((u) => !u.startsWith('http://www.w3.org/'));
 check('OG SVG has no remote references', remoteRefs.length === 0, remoteRefs.join(', '));
 
-// Offline inputs for the generator: photo, outlined brand artwork, the two bundled OFL faces, and licence notices.
-for (const file of ['scripts/og-assets/homepage-photo.jpg', 'scripts/og-assets/brand-artwork.inc.svg', 'scripts/og-assets/fonts/jozsika-light.ttf', 'scripts/og-assets/fonts/space-mono-bold.ttf', 'scripts/og-assets/fonts/OFL.txt', 'scripts/og-assets/NOTICE.md']) {
+// Reviewed card source: PNG, meta, photo, wordmark artwork, licence notice.
+for (const file of ['scripts/og-assets/senshac-social.png', 'scripts/og-assets/senshac-social.meta.json', 'scripts/og-assets/homepage-photo.jpg', 'scripts/og-assets/brand-artwork.inc.svg', 'scripts/og-assets/NOTICE.md']) {
   check(`OG input present: ${file}`, existsSync(join(ROOT, file)) && statSync(join(ROOT, file)).size > 0);
 }
-// No font binary other than the two OFL subsets may be committed.
-const strayFonts = execSync('git ls-files scripts/og-assets public', { cwd: ROOT }).toString().split('\n').filter((f) => /\.(ttf|otf|woff2?)$/.test(f) && !/(jozsika-light|space-mono-bold)\.ttf$/.test(f));
-check('no unlicensed font binaries committed under scripts/og-assets or public', strayFonts.length === 0, strayFonts.join(', '));
+// The published SVG is a raster wrapper: no text outlines, no font data, no text elements.
+check('OG SVG is a raster wrapper (one PNG image, no paths or text)', /<image\b[^>]*data:image\/png;base64,/.test(svg) && !/<path\b|<text\b|@font-face/.test(svg));
+const meta = JSON.parse(readFileSync(join(ROOT, 'scripts/og-assets/senshac-social.meta.json'), 'utf8'));
+const sha = (data) => createHash('sha256').update(data).digest('hex');
+check('published PNG matches the reviewed source', sha(png) === meta.pngSha256);
+// Nonblocking: the card is rendered by hand, so changed copy is reported, not failed.
+const home = JSON.parse(readFileSync(join(ROOT, 'src/data/home-copy.json'), 'utf8')).en;
+if (sha(JSON.stringify([home.eyebrow, home.headline])) !== meta.copySha256) console.log('WARN OG card is stale: homepage copy (en) changed since the card was rendered; run `bun run og:regenerate` on an authorised machine and review (not a failure)');
+// No font binary may be committed.
+const strayFonts = execSync('git ls-files scripts public', { cwd: ROOT }).toString().split('\n').filter((f) => /\.(ttf|otf|woff2?)$/.test(f));
+check('no font binaries committed under scripts or public', strayFonts.length === 0, strayFonts.join(', '));
 
 // Localized 404: each locale must be a regular HTML file, not a directory.
 for (const locale of ['es', 'ca', 'en']) {
