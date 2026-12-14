@@ -4,7 +4,9 @@
   <section class="legal-page__section">
     <div class="legal-page__shell">
       <article class="legal-page__card [&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:text-[rgba(18,18,18,0.85)] [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
-        <slot />
+        <div class="legal-page__text">
+          <slot />
+        </div>
       </article>
     </div>
   </section>
@@ -26,6 +28,7 @@
   }
 
   .legal-page__card {
+    font-size: var(--type-legal-body);
     padding: clamp(1.25rem, 4vw, 3.5rem);
     border: 1px solid rgb(255 255 255 / 62%);
     border-radius: 1.75rem;
@@ -36,6 +39,11 @@
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
   }
+
+  /* Reading column: text stops at the measure while the card keeps full width. */
+  .legal-page__text { max-width: var(--type-legal-measure); }
+  .legal-page__text > :global(h1:first-child),
+  .legal-page__text > :global(h2:first-child) { font-size: var(--type-legal-title); line-height: 1.2; }
 
   .legal-page__card :global(h1) { margin-bottom: 2rem; font-size: 2.25rem; line-height: 2.5rem; }
   .legal-page__card :global(h2) { margin-top: 3rem; margin-bottom: 1rem; font-size: 1.5rem; line-height: 2rem; }
