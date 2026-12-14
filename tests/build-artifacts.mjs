@@ -21,8 +21,8 @@ check('OG SVG viewBox is 0 0 1200 630', /viewBox="0 0 1200 630"/.test(svg));
 const remoteRefs = [...svg.matchAll(/https?:\/\/[^\s"')]+/g)].map((m) => m[0]).filter((u) => !u.startsWith('http://www.w3.org/'));
 check('OG SVG has no remote references', remoteRefs.length === 0, remoteRefs.join(', '));
 
-// Offline inputs for the generator: photo and the three bundled faces (plus Sinteca Regular).
-for (const file of ['scripts/og-assets/homepage-photo.jpg', 'scripts/og-assets/fonts/jozsika-light.ttf', 'scripts/og-assets/fonts/sinteca-semibold.ttf', 'scripts/og-assets/fonts/sinteca-regular.ttf', 'scripts/og-assets/fonts/space-mono-bold.ttf']) {
+// Offline inputs for the generator: photo and the two bundled OFL faces.
+for (const file of ['scripts/og-assets/homepage-photo.jpg', 'scripts/og-assets/fonts/jozsika-light.ttf', 'scripts/og-assets/fonts/space-mono-bold.ttf']) {
   check(`OG input present: ${file}`, existsSync(join(ROOT, file)) && statSync(join(ROOT, file)).size > 0);
 }
 

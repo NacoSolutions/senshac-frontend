@@ -36,30 +36,31 @@ const svg = `<?xml version="1.0" encoding="UTF-8"?>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-x)"/>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-y)"/>
 
-  <text x="72" y="104" fill="#ffffff" font-family="Sinteca SemBd" font-weight="400" font-size="48" letter-spacing="-1.5">sens<tspan font-family="Space Mono" font-weight="700" font-size="34" letter-spacing="0" dy="-20">*</tspan><tspan dy="20">hac</tspan></text>
+  <text x="72" y="104" fill="#ffffff" font-family="Jozsika Light" font-weight="400" font-size="52" letter-spacing="-1">sens<tspan font-family="Space Mono" font-weight="700" font-size="34" letter-spacing="0" dy="-20">*</tspan><tspan dy="20">hac</tspan></text>
 
-  <text font-family="Jozsika Light" font-weight="400" font-size="74" fill="#ffffff" letter-spacing="-0.5">
+  <text font-family="Jozsika Light" font-weight="400" font-size="64" fill="#ffffff" letter-spacing="0">
     <tspan x="72" y="330">We design spaces for brands</tspan>
-    <tspan x="72" dy="84">with something to say.</tspan>
+    <tspan x="72" dy="80">with something to say.</tspan>
   </text>
 
   <path d="M72 452h72" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2"/>
-  <text x="72" y="500" fill="#ffffff" fill-opacity="0.9" font-family="Sinteca" font-weight="400" font-size="30">Space, Brand Identity &amp; Strategy</text>
-  <text x="72" y="578" fill="#ffffff" fill-opacity="0.6" font-family="Sinteca" font-weight="400" font-size="18" letter-spacing="4">SENSHAC.COM</text>
+  <text x="72" y="500" fill="#ffffff" fill-opacity="0.9" font-family="Jozsika Light" font-weight="400" font-size="36">Space, Brand Identity &amp; Strategy</text>
+  <text x="72" y="578" fill="#ffffff" fill-opacity="0.6" font-family="Space Mono" font-weight="700" font-size="16" letter-spacing="3">SENSHAC.COM</text>
 </svg>
 `;
 
 await mkdir(new URL('../public/images/', import.meta.url), { recursive: true });
 await writeFile(outputSvg, svg);
 
-const fontFiles = ['jozsika-light.ttf', 'sinteca-semibold.ttf', 'sinteca-regular.ttf', 'space-mono-bold.ttf'].map((name) => new URL(name, new URL('fonts/', assets)).pathname);
+// Only SIL OFL 1.1 faces are bundled. Sinteca is proprietary (© Yukita Creative) and must not be committed or rasterised here.
+const fontFiles = ['jozsika-light.ttf', 'space-mono-bold.ttf'].map((name) => new URL(name, new URL('fonts/', assets)).pathname);
 const renderer = new Resvg(svg, {
   background: '#0d0d0d',
   fitTo: { mode: 'width', value: WIDTH },
   font: {
     loadSystemFonts: false,
     fontFiles,
-    defaultFontFamily: 'Sinteca',
+    defaultFontFamily: 'Jozsika Light',
   },
 });
 await writeFile(outputPng, renderer.render().asPng());
