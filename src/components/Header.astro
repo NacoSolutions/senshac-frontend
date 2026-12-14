@@ -144,6 +144,8 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
   .site-header--theme > .header-nav { grid-column: 6 / 11; }
   .site-header--theme > :global(.lang-dropdown) { grid-column: 11; }
   .site-header--theme > :global(.theme-toggle) { grid-column: 12; justify-self: end; }
+  /* Paint-only drop so the glyph centers on the language label's cap height (hit area unchanged). */
+  .site-header--theme > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(8px); }
 
 
   @media (max-width: 900px) {
@@ -157,7 +159,7 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     .site-header--theme > :global(.lang-dropdown) { grid-column: 2; grid-row: 1; }
     .site-header--theme > :global(.theme-toggle) { grid-column: 3; grid-row: 1; }
     /* Same paint-only drop as the language label, so the icon sits on its line without moving the tap target. */
-    .site-header--theme > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(12px); }
+    .site-header--theme > :global(.theme-toggle) :global(.theme-toggle__icon) { transform: translateY(11px); }
     .header-nav { justify-content: space-evenly; gap: 0; }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
     .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.1px); }
