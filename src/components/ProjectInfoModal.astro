@@ -1,6 +1,7 @@
 ---
 // "+ Info" trigger and the native <dialog> it opens. The dialog carries its own copy of the toggle,
 // pinned over the trigger, so the same visual control reads × while open and returns to + on close.
+// The panel opens below the trigger, so a trigger near the top of the viewport never clips it.
 interface Fact { label: string; value: string }
 interface Props { lang?: string; title: string; subtitle: string; facts?: Fact[] }
 
@@ -51,11 +52,12 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
     let closing: number | undefined;
     let pressedBackdrop = false;
 
-    // Pins the dialog's toggle over the trigger and parks the panel above it.
+    // Pins the dialog's toggle over the trigger and parks the panel just below it.
     const place = () => {
       const rect = trigger.getBoundingClientRect();
       dialog.style.setProperty('--toggle-top', `${rect.top}px`);
       dialog.style.setProperty('--toggle-left', `${rect.left}px`);
+      dialog.style.setProperty('--toggle-bottom', `${rect.bottom}px`);
     };
 
     const open = () => {
@@ -97,7 +99,7 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
 </script>
 
 <style>
-  .info-modal-root { justify-self: start; }
+  .info-modal-root { justify-self: end; }
 
   /* One visual toggle: a plus drawn from two bars that turns into a × when the dialog is open. */
   .info-toggle {
@@ -181,10 +183,11 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
   .info-modal__panel {
     position: absolute;
     inset-inline: 0;
-    bottom: calc(100svh - var(--toggle-top, 100svh) + 1rem);
+    top: max(var(--toggle-bottom, 4rem) + 0.75rem, 1rem);
     box-sizing: border-box;
     width: var(--page-shell-width);
-    max-height: calc(var(--toggle-top, 100svh) - 5rem);
+    max-height: calc(100dvh - max(var(--toggle-bottom, 4rem) + 0.75rem, 1rem) - 1rem);
+    overscroll-behavior: contain;
     margin-inline: auto;
     padding: clamp(1.25rem, 3vw, 2.5rem);
     overflow-y: auto;
@@ -195,7 +198,7 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     opacity: 0;
-    transform: translateY(0.75rem);
+    transform: translateY(-0.75rem);
     transition: opacity 320ms var(--site-ease), transform 320ms var(--site-ease);
   }
 
@@ -246,7 +249,6 @@ const headingId = `info-modal-title-${Astro.props.title.toLowerCase().replace(/[
 
   @media (min-width: 768px) {
     .info-modal__panel {
-      width: min(100% - 3rem, 88vw);
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: calc(var(--spacing, 0.25rem) * 6);
