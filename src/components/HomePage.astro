@@ -81,15 +81,17 @@ const copy = homeCopy[lang] ?? homeCopy.es;
       font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
       color: rgba(255, 255, 255, 0.9);
       font-size: clamp(0.95rem, 1.2vw, 1.1rem);
-      font-weight: 400;
+      font-weight: 600;
       line-height: var(--type-leading-relaxed);
     }
 
+    /* Global h1 rules uppercase display headings; the headline is authored in sentence case and stays that way. */
     .home-title {
       margin: 0;
       font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif);
       font-size: clamp(2.1rem, 3.7778vw, 3.4rem);
       font-weight: 400;
+      text-transform: none;
       line-height: 1.08;
       letter-spacing: -0.01em;
     }
