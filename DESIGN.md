@@ -31,14 +31,16 @@ Brand faces, as the site uses them:
 ## Backdrop and chrome states
 
 - **Dev.** Photo backdrop (`PhotoBackdrop.astro`) on the homepage, 404, legal pages, contact, and consultation. Each route has its own scrim strength (`PageLayout.astro`).
+- **Dev.** Header and footer are always opaque in both themes and at every scroll position (`--chrome-opaque-background`, `--chrome-opaque-foreground`). No transparent or scroll-state variant exists.
+- **Dev.** Imagery sits strictly between the chrome bounds: `PageLayout.astro` measures the header and footer into `--chrome-header-height` and `--chrome-footer-height`; the photo backdrop and homepage carousel start at the header bottom, and stop at the footer top only where the footer is in the first viewport (`body.chrome-footer-in-view`: homepage and project pages). Stories and the single-photo project hero fill the same stage.
 - **Dev.** Chrome theme: `data-chrome-theme` on `<html>`, set by an inline pre-paint script from `localStorage` key `senshac-theme`. Default is **light**.
 - **Dev.** Language menu (`LanguagePicker.astro`) is the Alpine `chromeMenu` component.
 - **Dev, hidden.** Theme picker (`ThemePicker.astro`) is mounted only when the build sets `PUBLIC_THEME_PICKER=1`. Default builds omit it. Its cycle is light → dark → system.
 
 ## Footer
 
-- **Dev.** The shared footer is two lines: a divider, then one compact row with the Privacy and Legal links and a small brand star to their right. Visuals are small; each link and the star keep a 44px tap area.
-- **Dev.** On the homepage and project pages the footer sits at the bottom of the first viewport (hero height is `100svh - --chrome-footer-height`, measured in `PageLayout.astro`; fallback `5rem`). Very short viewports keep a minimum hero height and scroll. The footer is transparent at rest.
+- **Dev.** The shared footer is two lines on desktop: a divider, then one compact row with the Privacy and Legal links and a small brand star to their right. On narrow screens (up to 767px) the row is contact icons left, the star centred, social icons right; Privacy and Legal sit centred on a second row. Visuals are small; each link and the star keep a 44px tap area.
+- **Dev.** On the homepage and project pages the footer sits at the bottom of the first viewport (hero height is `100svh - --chrome-footer-height`, measured in `PageLayout.astro`; fallback `5rem`). Very short viewports keep a minimum hero height and scroll. The footer is opaque in both themes.
 - **Dev.** Contact and social entries live in `ContactLinks.astro` and render in the Contact page left rail (two groups side by side on mobile).
 - **Dev.** Design/development attribution copy is kept in `src/data/attribution.json`, unused until the About page exists.
 

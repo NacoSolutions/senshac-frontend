@@ -49,7 +49,7 @@ const evaluate = async (expression) =>
 const STATE = `(() => {
   const surf = document.querySelector('.site-footer-surface');
   const footer = surf.querySelector('.site-footer');
-  const before = getComputedStyle(surf, '::before');
+  const header = document.querySelector('.site-header-surface');
   const layers = [...document.querySelectorAll('.photo-backdrop-layer')];
   const layer = layers[0];
   const img = layer?.querySelector('img');
@@ -62,9 +62,9 @@ const STATE = `(() => {
   return {
     scrollY: Math.round(window.scrollY),
     maxY: document.documentElement.scrollHeight - innerHeight,
-    chromeAppearance: surf.dataset.chromeAppearance,
-    beforeOpacity: before.opacity,
-    isScrolledClass: surf.classList.contains('is-scrolled'),
+    headerBackground: getComputedStyle(header).backgroundColor,
+    footerBackground: getComputedStyle(surf).backgroundColor,
+    carouselCount: document.querySelectorAll('.project-carousel').length,
     footerColor: getComputedStyle(footer).color,
     footerRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
     layerCount: layers.length,
@@ -123,13 +123,15 @@ for (const route of ROUTES) {
   }
 }
 
-// Expectations: exactly one layer; fixed, z-index -1; footer opaque only when scrolled up 80px from bottom or at top-down.
+// Expectations: exactly one imagery layer (photo backdrop, or the homepage carousel); fixed, z-index -1; header and footer
+// are opaque at every step (no transparent state).
 const failures = [];
 for (const r of results) {
-  if (r.layerCount !== 1) failures.push(`${r.route} ${r.viewport} ${r.step}: layer count ${r.layerCount}`);
+  if (r.layerCount + r.carouselCount !== 1) failures.push(`${r.route} ${r.viewport} ${r.step}: imagery layer count ${r.layerCount + r.carouselCount}`);
   if (r.layer && (r.layer.position !== 'fixed' || r.layer.zIndex !== '-1')) failures.push(`${r.route} ${r.viewport} ${r.step}: layer not fixed z-1`);
-  if (r.step.endsWith('-80') && (r.chromeAppearance !== 'opaque' || r.beforeOpacity !== '1')) failures.push(`${r.route} ${r.viewport} ${r.step}: footer expected opaque`);
-  if (r.step.endsWith('-0') && (r.chromeAppearance !== 'transparent' || r.beforeOpacity !== '0')) failures.push(`${r.route} ${r.viewport} ${r.step}: footer expected transparent`);
+  for (const [name, bg] of [['header', r.headerBackground], ['footer', r.footerBackground]]) {
+    if (!/^rgb\(/.test(bg)) failures.push(`${r.route} ${r.viewport} ${r.step}: ${name} not opaque (${bg})`);
+  }
 }
 writeFileSync(`${OUT}/results.json`, JSON.stringify({ results, failures }, null, 2));
 console.log(`captured ${results.length} steps across ${ROUTES.length} routes`);
