@@ -113,6 +113,14 @@ const text = copy[lang] || copy.es;
     .site-footer .footer-brand { grid-column: 2; grid-row: 1; justify-self: center; }
     .site-footer .footer-icons__group:last-child { grid-column: 3; grid-row: 1; justify-self: end; }
     .site-footer .footer-legal { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+    /* Secondary row: regular weight, softer tone. Light rgb(107 114 123) is 4.86:1 on white; dark is 66% white on #0d0d0d (8.66:1). */
+    .site-footer .footer-legal { --footer-legal-fg: rgb(107 114 123); }
+    :root[data-chrome-theme='dark'] .site-footer .footer-legal { --footer-legal-fg: rgb(255 255 255 / 66%); }
+    .site-footer .footer-legal a,
+    .site-footer .footer-legal__sep {
+      font-weight: 400;
+      color: var(--footer-legal-fg);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
