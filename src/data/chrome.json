@@ -4,10 +4,6 @@
     "attribute": "data-chrome-theme",
     "supported": ["light", "dark"]
   },
-  "thresholds": {
-    "opaqueBeyondPx": 50,
-    "transparentWithinPx": 2
-  },
   "motion": {
     "durationMs": 400,
     "reduced": "none",
@@ -17,17 +13,9 @@
     "position": {
       "default": "fixed",
       "home": "in-flow"
-    },
-    "appearance": {
-      "atBoundary": "transparent",
-      "away": "opaque"
     }
   },
   "footer": {
-    "position": "in-flow",
-    "appearance": {
-      "atBoundary": "transparent",
-      "away": "opaque"
-    }
+    "position": "in-flow"
   }
 }

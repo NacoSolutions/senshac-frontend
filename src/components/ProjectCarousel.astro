@@ -65,10 +65,11 @@ const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project)
   .project-carousel {
     /* Reversible hint: set to 0px to restore the unshifted first frame. */
     --carousel-peek: min(6vw, 64px);
+    /* Strictly between the opaque chrome: below the header and above the footer (both measured in PageLayout.astro). */
     position: fixed;
     container-type: size;
     z-index: -1;
-    inset: 0;
+    inset: var(--chrome-header-height) 0 var(--chrome-stage-bottom) 0;
     overflow: hidden;
     pointer-events: none;
     background-color: #0d0d0d;
