@@ -1,10 +1,11 @@
 ---
-// One panel of the horizontal story. Kinds: text, image, group (pair | stack | grid).
+// One panel of the horizontal story. Kinds: text, image, group (pair | stack | grid), compare (before/after pair, side by side or stacked).
 import StoryImage from './StoryImage.astro';
 
 interface Props { panel: any; lang: string; version?: string }
 const { panel, lang, version } = Astro.props;
 const text = panel.text?.[lang];
+const labels = panel.labels?.[lang];
 ---
 {panel.kind === 'text' && (
   <article class="story-panel story-panel--text frost-card" data-story-panel>
@@ -23,6 +24,17 @@ const text = panel.text?.[lang];
     {panel.title && <h2 class="story-panel__heading frost-card">{panel.title[lang]}</h2>}
     {panel.images.map((image: any) => (
       <StoryImage image={image} lang={lang} version={version} fit={panel.fit} />
+    ))}
+  </section>
+)}
+{panel.kind === 'compare' && (
+  <section class="story-panel story-panel--compare" data-story-panel aria-labelledby={`${panel.id}-title`}>
+    <h2 id={`${panel.id}-title`} class="story-panel__heading frost-card">{panel.title[lang]}</h2>
+    {(['before', 'after'] as const).map((side) => (
+      <figure class={`story-compare story-compare--${side}`}>
+        <figcaption class="story-compare__label frost-card">{labels[side]}</figcaption>
+        <StoryImage image={panel[side]} lang={lang} version={version} fit={panel.fit} />
+      </figure>
     ))}
   </section>
 )}
