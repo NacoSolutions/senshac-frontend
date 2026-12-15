@@ -18,8 +18,8 @@ const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.path
 // Theme picker is prepared but unmounted; set PUBLIC_THEME_PICKER=1 at build time to render it for testing.
 const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 ---
-<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home']} data-chrome-position={headerPosition} data-chrome-at-boundary={chrome.header.appearance.atBoundary} data-chrome-away={chrome.header.appearance.away}>
-<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', themePickerMounted && 'site-header--theme']} data-site-chrome="header" data-header-style="transparent">
+<div class:list={['site-header-surface', route === 'home' && 'site-header-surface--home']} data-chrome-position={headerPosition}>
+<header class:list={['shell', 'site-header', route === 'home' && 'site-header--home', themePickerMounted && 'site-header--theme']} data-site-chrome="header">
   <a href={localizedPath(localeFromPath(Astro.url.pathname, lang))} class="brand-mark" aria-label="Senshac home"><BrandMark /></a>
   <nav class="header-nav" aria-label="Menu">
     <a id="nav-index" href={`/${lang}/projects/`} data-i18n="navIndex" aria-current={segments.includes('projects') ? 'page' : undefined}><span>{copy.index}</span></a>
@@ -42,31 +42,15 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     z-index: 9998;
     isolation: isolate;
     min-height: 0;
-    color: #fff;
-    background: transparent;
-    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
-  }
-
-  .site-header-surface::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    pointer-events: none;
-    background: var(--chrome-header-background);
-    backdrop-filter: blur(8px);
-    opacity: 0;
-    transition: opacity var(--chrome-transition-duration, 400ms) var(--site-ease);
+    color: var(--chrome-opaque-foreground);
+    background: var(--chrome-opaque-background);
+    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease), background-color var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
 
   .site-header-surface--home { position: relative; }
   .site-header-surface[data-chrome-position="fixed"] { position: fixed; }
   .site-header-surface[data-chrome-position="sticky"] { position: sticky; top: 0; }
   .site-header-surface[data-chrome-position="in-flow"] { position: relative; }
-  .site-header-surface--default { color: rgb(31 41 55); }
-  .site-header-surface.is-scrolled { color: var(--chrome-opaque-foreground); }
-  .site-header-surface.is-scrolled::before { opacity: 1; }
-  .site-header.is-scrolled { color: var(--chrome-opaque-foreground); }
 
   .site-header {
     position: relative;
@@ -85,9 +69,6 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
-
-  .site-header--light { color: rgb(31 41 55); }
-  .site-header-surface.is-scrolled .site-header { color: var(--chrome-opaque-foreground); }
 
   .site-header .brand-mark {
     grid-column: 1 / 4;
@@ -183,6 +164,5 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 
   @media (prefers-reduced-motion: reduce) {
     .site-header, .site-header-surface { transition: none; }
-    .site-header-surface::before { transition: none; }
   }
 </style>

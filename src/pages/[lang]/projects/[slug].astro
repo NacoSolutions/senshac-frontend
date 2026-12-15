@@ -16,7 +16,7 @@ const credits = story?.credits && { title: story.credits.title[lang], list: stor
 const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project.title, description: project.description[lang] });
 ---
 <PageLayout page={page}>
-  <!-- Stories supply their own imagery (the track), so no shared backdrop layer is mounted; single-photo projects keep the fixed backdrop under the transparent chrome. -->
+  <!-- Stories supply their own imagery (the track), so no shared backdrop layer is mounted; single-photo projects keep the fixed backdrop between the opaque header and footer. -->
   {story ? <Fragment slot="backdrop" /> : (
     <PhotoBackdrop
       slot="backdrop"
@@ -43,28 +43,18 @@ const page = pageFor({ lang, route: `/${lang}/projects/${slug}/`, title: project
     )}
   </main>
 </PageLayout>
-<script>
-  // The shared header is out of flow (fixed) on project pages: publish its height for the story's top inset.
-  const surface = document.querySelector<HTMLElement>('.site-header-surface');
-  if (surface) {
-    const sync = () => {
-      const offset = getComputedStyle(surface).position === 'fixed' ? surface.offsetHeight : 0;
-      document.documentElement.style.setProperty('--header-offset', `${offset}px`);
-    };
-    sync();
-    new ResizeObserver(sync).observe(surface);
-  }
-</script>
 <style>
+  /* Between the opaque header (fixed, so the hero starts below it) and the footer (the hero ends at its top edge). */
   .project-hero {
     position: relative;
-    height: calc(100svh - var(--chrome-footer-height));
+    margin-top: var(--chrome-header-height);
+    height: calc(100svh - var(--chrome-header-height) - var(--chrome-footer-height));
     min-height: 24rem;
     overflow: hidden;
   }
 
   /* Bottom row inside the hero, directly above the footer and below the imagery: one line, title then info, right-aligned.
-     Absolutely placed, so the hero height and the viewport fit are unchanged. Same shell width as the header so both
+     Absolutely placed inside the hero, so the hero height and the viewport fit are unchanged. Same shell width as the header so both
      edges line up with the brand mark and the language picker. */
   .project-hero__bar {
     position: absolute;
