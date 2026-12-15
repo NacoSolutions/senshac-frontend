@@ -22,7 +22,8 @@ const picture = {
   height: image.height,
   version,
   mediaSlot: 'full' as const,
-  sizes: '(min-width: 768px) 70vw, 90vw',
+  // The frame is full height at its ratio, so its width is ratio x 100vh (not a share of the viewport width).
+  sizes: `${(ratio * 100).toFixed(2)}vh`,
 };
 ---
 <div class:list={['story-frame', `story-frame--${fit}`, className]} style={`--ratio: ${ratio}; --rn: ${ratio.toFixed(4)}`}>

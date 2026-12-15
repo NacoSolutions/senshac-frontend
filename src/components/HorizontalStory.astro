@@ -399,10 +399,16 @@ const copy = ui[lang];
     pointer-events: none;
   }
   @media (max-width: 767px) {
-    /* Narrow screens: the pair stacks; each view takes half the stage height and keeps its ratio, capped at the panel width. */
+    /* Narrow screens: contained artwork keeps its full-height canvas. The 100cqw cap is lifted, since it squeezed the art
+       into a narrow column with black bars above and below. A captioned canvas reserves 9rem for its wrapped caption
+       (measured 88-125px across es/en/ca at 320-390px wide) and the caption wraps to the viewport, not the artwork width. */
+    .story-frame--contain { max-width: none; }
+    .story-panel--image:has(.story-panel__caption) .story-frame--contain { width: calc((100cqh - 9rem) * var(--rn)); max-width: none; }
+    .story-panel__caption { min-width: min(100%, calc(100cqw - 2 * var(--story-gap))); }
+    /* Narrow screens: the pair stacks; each view takes half the stage height and keeps its ratio, uncapped like the art above. */
     .story-panel--compare { flex-direction: column; }
     .story-compare { height: calc(var(--story-full) / 2); align-items: center; }
-    .story-compare .story-frame { width: min(100cqw, calc((var(--story-full) / 2) * var(--rn))); height: 100%; }
+    .story-compare .story-frame { width: calc((var(--story-full) / 2) * var(--rn)); height: 100%; }
     .story-compare--before + .story-compare--after::before { inset-block: auto 0; inset-inline: 0; width: auto; height: 3px; }
   }
 
