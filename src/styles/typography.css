@@ -32,6 +32,14 @@
 	--type-legal-body: 1.125rem;
 	--type-legal-title: calc(var(--type-legal-body) * 1.618);
 	--type-legal-measure: 68ch;
+	/* Legal/privacy reading rhythm: body leading, heading gaps (before > after), compact list gap, link underline. */
+	--type-legal-leading: 1.6;
+	--type-legal-heading-gap-before: 3rem;
+	--type-legal-heading-gap-after: 1rem;
+	--type-legal-paragraph-gap: 1rem;
+	--type-legal-list-item-gap: 0.25rem;
+	--type-legal-link-thickness: 1px;
+	--type-legal-link-thickness-active: 2px;
 }
 
 .editorial-heading--compact { line-height: 1.15; text-transform: uppercase; }
