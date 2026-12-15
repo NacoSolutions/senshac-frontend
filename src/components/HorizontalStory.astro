@@ -242,7 +242,8 @@ const copy = ui[lang];
 
   .story-panel--text,
   .story-panel--image,
-  .story-panel--group {
+  .story-panel--group,
+  .story-panel--compare {
     box-sizing: border-box;
     height: var(--story-full);
     margin-block: calc(-1 * var(--story-top)) calc(-1 * var(--story-bottom));
@@ -287,6 +288,16 @@ const copy = ui[lang];
 
   .story-frame picture, .story-image { display: block; width: 100%; height: 100%; }
   .story-image { object-fit: cover; }
+
+  /* Cropped source: the wrapper clips to the trimmed box and the picture is scaled so that box fills it (no letterboxing). */
+  .story-crop { position: relative; overflow: hidden; flex: 1; min-height: 0; width: 100%; height: 100%; }
+  .story-frame .story-crop > picture {
+    position: absolute;
+    width: calc(100% / var(--cw));
+    height: calc(100% / var(--ch));
+    left: calc(var(--cx) * -100% / var(--cw));
+    top: calc(var(--cy) * -100% / var(--ch));
+  }
 
   .story-panel--image { display: flex; flex-direction: column; }
   .story-panel--group { display: flex; }
@@ -357,6 +368,42 @@ const copy = ui[lang];
     width: 3px;
     background: rgba(255, 255, 255, 0.6);
     pointer-events: none;
+  }
+
+  /* Before/after compare: one panel, the two views side by side on wide screens and stacked on narrow ones.
+     Each view keeps its own ratio; the title chip sits top-left like the group heading, labels bottom-left of each view. */
+  .story-panel--compare { position: relative; display: flex; flex-direction: row; }
+  .story-compare { position: relative; margin: 0; display: flex; flex-direction: column; }
+  .story-compare .story-frame { height: 100%; }
+  .story-compare__label {
+    position: absolute;
+    z-index: 1;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    margin: 0;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.75rem;
+    font-size: var(--type-label);
+    font-weight: 500;
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+  .story-compare--before + .story-compare--after::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background: rgba(255, 255, 255, 0.6);
+    pointer-events: none;
+  }
+  @media (max-width: 767px) {
+    /* Narrow screens: the pair stacks; each view takes half the stage height and keeps its ratio, capped at the panel width. */
+    .story-panel--compare { flex-direction: column; }
+    .story-compare { height: calc(var(--story-full) / 2); align-items: center; }
+    .story-compare .story-frame { width: min(100cqw, calc((var(--story-full) / 2) * var(--rn))); height: 100%; }
+    .story-compare--before + .story-compare--after::before { inset-block: auto 0; inset-inline: 0; width: auto; height: 3px; }
   }
 
   .story-panel__heading {
