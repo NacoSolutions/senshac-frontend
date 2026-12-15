@@ -151,6 +151,12 @@
       "es": "Carta de materiales y mobiliario mediterráneo de La Trobada",
       "ca": "Carta de materials i mobiliari mediterrani de La Trobada",
       "en": "Mediterranean material palette and furniture board for La Trobada"
+     },
+     "crop": {
+      "x": 0.02,
+      "y": 0.16,
+      "w": 0.96,
+      "h": 0.59
      }
     },
     "caption": {
@@ -246,36 +252,70 @@
       "es": "Detalle de materiales, celosía ondulante y aplicación en la carta",
       "ca": "Detall de materials, gelosia ondulant i aplicació a la carta",
       "en": "Material details, undulating latticework, and menu application"
+     },
+     "crop": {
+      "x": 0.12,
+      "y": 0.05,
+      "w": 0.77,
+      "h": 0.91
      }
     }
    },
    {
     "id": "plans",
-    "kind": "group",
-    "layout": "pair",
+    "kind": "compare",
     "fit": "contain",
-    "images": [
-     {
-      "mediaId": "projects/la-trobada/plan-initial",
-      "width": 1280,
-      "height": 905,
-      "alt": {
-       "es": "Planta del estado inicial de La Trobada",
-       "ca": "Planta de l'estat inicial de La Trobada",
-       "en": "Initial floor plan of La Trobada"
-      }
+    "title": {
+     "es": "Planos",
+     "ca": "Plànols",
+     "en": "Floor plans"
+    },
+    "labels": {
+     "es": {
+      "before": "Estado inicial",
+      "after": "Proyecto"
      },
-     {
-      "mediaId": "projects/la-trobada/plan-project",
-      "width": 1280,
-      "height": 905,
-      "alt": {
-       "es": "Planta de proyecto y nueva distribución de La Trobada",
-       "ca": "Planta de projecte i nova distribució de La Trobada",
-       "en": "Redesigned floor plan of La Trobada"
-      }
+     "ca": {
+      "before": "Estat inicial",
+      "after": "Projecte"
+     },
+     "en": {
+      "before": "Initial state",
+      "after": "Project"
      }
-    ]
+    },
+    "before": {
+     "mediaId": "projects/la-trobada/plan-initial",
+     "width": 1280,
+     "height": 905,
+     "alt": {
+      "es": "Planta del estado inicial de La Trobada",
+      "ca": "Planta de l'estat inicial de La Trobada",
+      "en": "Initial floor plan of La Trobada"
+     },
+     "crop": {
+      "x": 0.075,
+      "y": 0.2,
+      "w": 0.84,
+      "h": 0.5
+     }
+    },
+    "after": {
+     "mediaId": "projects/la-trobada/plan-project",
+     "width": 1280,
+     "height": 905,
+     "alt": {
+      "es": "Planta de proyecto y nueva distribución de La Trobada",
+      "ca": "Planta de projecte i nova distribució de La Trobada",
+      "en": "Redesigned floor plan of La Trobada"
+     },
+     "crop": {
+      "x": 0.075,
+      "y": 0.2,
+      "w": 0.84,
+      "h": 0.5
+     }
+    }
    },
    {
     "id": "bar",
@@ -317,75 +357,107 @@
     }
    },
    {
-    "id": "before-after-images",
-    "kind": "group",
-    "layout": "grid",
-    "images": [
-     {
-      "mediaId": "projects/la-trobada/before-after-01",
-      "width": 1280,
-      "height": 1711,
-      "alt": {
-       "es": "Estado inicial de la sala de La Trobada antes de la reforma",
-       "ca": "Estat inicial de la sala de La Trobada abans de la reforma",
-       "en": "Initial state of the La Trobada dining room before renovation"
-      }
-     },
-     {
-      "mediaId": "projects/la-trobada/before-after-02",
-      "width": 1280,
-      "height": 1711,
-      "alt": {
-       "es": "Estado inicial de la barra de La Trobada antes de la reforma",
-       "ca": "Estat inicial de la barra de La Trobada abans de la reforma",
-       "en": "Initial state of the La Trobada bar before renovation"
-      }
-     },
-     {
-      "mediaId": "projects/la-trobada/before-after-03",
-      "width": 1280,
-      "height": 1711,
-      "alt": {
-       "es": "Vista previa del espacio interior antes de la intervención",
-       "ca": "Vista prèvia de l'espai interior abans de la intervenció",
-       "en": "Pre-renovation interior view of La Trobada"
-      }
-     },
-     {
-      "mediaId": "projects/la-trobada/before-after-04",
-      "width": 1280,
-      "height": 720,
-      "alt": {
-       "es": "Resultado del proyecto: nueva sala con mesas altas y calidez mediterránea",
-       "ca": "Resultat del projecte: nova sala amb taules altes i calidesa mediterrània",
-       "en": "Completed design: new dining room with high tables and Mediterranean warmth"
-      }
-     },
-     {
-      "mediaId": "projects/la-trobada/before-after-05",
-      "width": 1280,
-      "height": 835,
-      "alt": {
-       "es": "Resultado del proyecto: barra renovada con celosía cerámica ondulante",
-       "ca": "Resultat del projecte: barra renovada amb gelosia ceràmica ondulant",
-       "en": "Completed design: renewed bar with undulating ceramic latticework"
-      }
-     },
-     {
-      "mediaId": "projects/la-trobada/before-after-06",
-      "width": 1280,
-      "height": 1711,
-      "alt": {
-       "es": "Estado inicial del acceso y zona de servicio antes de la reforma",
-       "ca": "Estat inicial de l'accés i zona de servei abans de la reforma",
-       "en": "Initial state of the entrance and service area before renovation"
-      }
+    "id": "before-after-01",
+    "kind": "image",
+    "fit": "cover",
+    "image": {
+     "mediaId": "projects/la-trobada/before-after-01",
+     "width": 1280,
+     "height": 1711,
+     "alt": {
+      "es": "Estado inicial de la sala de La Trobada antes de la reforma",
+      "ca": "Estat inicial de la sala de La Trobada abans de la reforma",
+      "en": "Initial state of the La Trobada dining room before renovation"
      }
-    ],
+    }
+   },
+   {
+    "id": "before-after-02",
+    "kind": "image",
+    "fit": "cover",
+    "image": {
+     "mediaId": "projects/la-trobada/before-after-02",
+     "width": 1280,
+     "height": 1711,
+     "alt": {
+      "es": "Estado inicial de la barra de La Trobada antes de la reforma",
+      "ca": "Estat inicial de la barra de La Trobada abans de la reforma",
+      "en": "Initial state of the La Trobada bar before renovation"
+     }
+    }
+   },
+   {
+    "id": "before-after-03-04",
+    "kind": "compare",
+    "fit": "cover",
     "title": {
      "es": "Antes y después",
      "ca": "Abans i després",
      "en": "Before and after"
+    },
+    "labels": {
+     "es": {
+      "before": "Antes",
+      "after": "Después"
+     },
+     "ca": {
+      "before": "Abans",
+      "after": "Després"
+     },
+     "en": {
+      "before": "Before",
+      "after": "After"
+     }
+    },
+    "before": {
+     "mediaId": "projects/la-trobada/before-after-03",
+     "width": 1280,
+     "height": 1711,
+     "alt": {
+      "es": "Vista previa del espacio interior antes de la intervención",
+      "ca": "Vista prèvia de l'espai interior abans de la intervenció",
+      "en": "Pre-renovation interior view of La Trobada"
+     }
+    },
+    "after": {
+     "mediaId": "projects/la-trobada/before-after-04",
+     "width": 1280,
+     "height": 720,
+     "alt": {
+      "es": "Resultado del proyecto: nueva sala con mesas altas y calidez mediterránea",
+      "ca": "Resultat del projecte: nova sala amb taules altes i calidesa mediterrània",
+      "en": "Completed design: new dining room with high tables and Mediterranean warmth"
+     }
+    }
+   },
+   {
+    "id": "before-after-05",
+    "kind": "image",
+    "fit": "cover",
+    "image": {
+     "mediaId": "projects/la-trobada/before-after-05",
+     "width": 1280,
+     "height": 835,
+     "alt": {
+      "es": "Resultado del proyecto: barra renovada con celosía cerámica ondulante",
+      "ca": "Resultat del projecte: barra renovada amb gelosia ceràmica ondulant",
+      "en": "Completed design: renewed bar with undulating ceramic latticework"
+     }
+    }
+   },
+   {
+    "id": "before-after-06",
+    "kind": "image",
+    "fit": "cover",
+    "image": {
+     "mediaId": "projects/la-trobada/before-after-06",
+     "width": 1280,
+     "height": 1711,
+     "alt": {
+      "es": "Estado inicial del acceso y zona de servicio antes de la reforma",
+      "ca": "Estat inicial de l'accés i zona de servei abans de la reforma",
+      "en": "Initial state of the entrance and service area before renovation"
+     }
     }
    }
   ],
