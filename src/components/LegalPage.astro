@@ -38,6 +38,7 @@ const { title, titleId } = Astro.props;
 
   .legal-page__card {
     font-size: var(--type-legal-body);
+    line-height: var(--type-legal-leading);
     padding: clamp(1.25rem, 4vw, 3.5rem);
     border: 1px solid var(--frost-legal-border);
     border-radius: 1.75rem;
@@ -69,13 +70,25 @@ const { title, titleId } = Astro.props;
   .legal-page__text > :global(:first-child) { margin-top: 0; }
 
   .legal-page__card :global(h1) { margin-bottom: 2rem; font-size: 2.25rem; line-height: 2.5rem; }
-  .legal-page__card :global(h2) { margin-top: 3rem; margin-bottom: 1rem; font-size: 1.5rem; line-height: 2rem; }
-  .legal-page__card :global(h3) { margin-top: 2rem; margin-bottom: 1rem; font-size: 1.125rem; line-height: 1.75rem; }
-  .legal-page__card :global(p) { margin-bottom: 1rem; color: var(--frost-legal-text); line-height: 1.625; }
-  .legal-page__card :global(ul) { margin-bottom: 1rem; padding-left: 1.5rem; }
-  .legal-page__card :global(li) { margin-bottom: .25rem; }
-  .legal-page__card :global(a) { text-decoration: none; }
-  .legal-page__card :global(a:hover) { opacity: .7; }
+  .legal-page__card :global(h2) { margin-top: var(--type-legal-heading-gap-before); margin-bottom: var(--type-legal-heading-gap-after); font-size: 1.5rem; line-height: 2rem; }
+  .legal-page__card :global(h3) { margin-top: 2rem; margin-bottom: var(--type-legal-heading-gap-after); font-size: 1.125rem; line-height: 1.75rem; }
+  .legal-page__card :global(p) { margin-bottom: var(--type-legal-paragraph-gap); color: var(--frost-legal-text); }
+  .legal-page__card :global(ul) { margin-bottom: var(--type-legal-paragraph-gap); padding-left: 1.5rem; }
+  .legal-page__card :global(li) { margin-bottom: var(--type-legal-list-item-gap); }
+  /* Inline links: always underlined (not colour-only), full-strength text colour, thicker underline on hover and focus. */
+  .legal-page__card :global(a) {
+    color: var(--frost-legal-fg);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--type-legal-link-thickness);
+    text-underline-offset: 0.18em;
+  }
+  .legal-page__card :global(a:hover) { text-decoration-thickness: var(--type-legal-link-thickness-active); }
+  .legal-page__card :global(a:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 0.125rem;
+    text-decoration-thickness: var(--type-legal-link-thickness-active);
+  }
 
   @media (max-width: 640px) {
     .legal-page__card { border-radius: 1.25rem; }
