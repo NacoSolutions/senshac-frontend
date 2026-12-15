@@ -10,7 +10,7 @@ const { title, titleId } = Astro.props;
           <h1 id={titleId} class="legal-page__title">{title}</h1>
         </div>
         <div class="editorial-rail-main editorial-rail-main--legal">
-          <article class="legal-page__card [&_h1]:text-4xl [&_h1]:mb-8 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-6 [&_ul]:mb-4 [&_li]:mb-1 [&_a]:no-underline [&_a:hover]:opacity-70">
+          <article class="legal-page__card">
             <div class="legal-page__text">
               <slot />
             </div>
