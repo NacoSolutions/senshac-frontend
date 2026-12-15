@@ -253,12 +253,13 @@ const copy = ui[lang];
     margin-block: calc(-1 * var(--story-top)) calc(-1 * var(--story-bottom));
   }
 
-  /* Text panels: frosted full-height column; content centered between the safe insets and scrolls inside when long. */
+  /* Text panels: frosted full-height column; content centered between the safe insets and scrolls inside when long.
+     Width: mobile keeps 88% of the viewport (capped at 31rem); desktop takes 8 of the 12 shell columns (same formula as the info card). */
   .story-panel--text {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    width: min(88cqw, 31rem);
+    width: max(min(88cqw, 31rem), calc((2 * var(--page-shell-width) - 1.5rem) / 3));
     padding: var(--story-top) clamp(1.25rem, 3cqw, 2rem) var(--story-bottom);
     overflow-y: auto;
     border-radius: 0;
