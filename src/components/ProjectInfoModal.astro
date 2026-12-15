@@ -62,12 +62,14 @@ const copy = {
     let closing: number | undefined;
     let pressedBackdrop = false;
 
-    // Pins the dialog's toggle over the trigger and parks the panel just below it.
+    // Pins the dialog's toggle over the trigger and parks the panel just below it, or just above it when the trigger
+    // sits in the lower half of the viewport (the project row at the foot of the imagery), so the panel never clips.
     const place = () => {
       const rect = trigger.getBoundingClientRect();
       dialog.style.setProperty('--toggle-top', `${rect.top}px`);
       dialog.style.setProperty('--toggle-left', `${rect.left}px`);
       dialog.style.setProperty('--toggle-bottom', `${rect.bottom}px`);
+      dialog.dataset.placement = rect.top > innerHeight / 2 ? 'above' : 'below';
     };
 
     // The page title lives under the dialog's backdrop (top layer), so it would blur with the page. A crisp, inert copy
@@ -237,6 +239,14 @@ const copy = {
     opacity: 0;
     transform: translateY(-0.75rem);
     transition: opacity 320ms var(--site-ease), transform 320ms var(--site-ease);
+  }
+
+  /* Trigger in the lower half: the panel's bottom edge sits 0.75rem above the trigger, and it rises from below. */
+  .info-modal[data-placement="above"] .info-modal__panel {
+    top: auto;
+    bottom: calc(100dvh - var(--toggle-top, 100dvh) + 0.75rem);
+    max-height: calc(var(--toggle-top, 100dvh) - 1.75rem);
+    transform: translateY(0.75rem);
   }
 
   .info-modal.is-visible .info-modal__panel { opacity: 1; transform: none; }
