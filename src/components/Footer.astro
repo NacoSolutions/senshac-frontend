@@ -2,7 +2,7 @@
 import { localizedPath } from '../lib/locales.js';
 import chrome from '../data/chrome.json';
 import BrandMark from './BrandMark.astro';
-const { lang = 'es', photoBackdrop = false } = Astro.props;
+const { lang = 'es' } = Astro.props;
 // Full names stay as accessible names; the visible legal labels are short.
 const copy = {
   es: { privacy: 'Política de Privacidad', notice: 'Aviso Legal', privacyShort: 'Privacidad', noticeShort: 'Legal', contact: 'Contacto', follow: 'Síguenos', email: 'Correo electrónico', phone: 'Teléfono' },
@@ -10,11 +10,8 @@ const copy = {
   en: { privacy: 'Privacy Policy', notice: 'Legal Notice', privacyShort: 'Privacy', noticeShort: 'Legal', contact: 'Contact', follow: 'Follow us', email: 'Email', phone: 'Phone' },
 };
 const text = copy[lang] || copy.es;
-const isHomePage = ['/', '/en/', '/es/', '/ca/'].includes(Astro.url.pathname);
-const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(Astro.url.pathname);
-const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.pathname.endsWith('/contact/') || Astro.url.pathname.endsWith('/consultation/');
 ---
-<div class:list={['site-footer-surface', isPhotoPage && 'site-footer-surface--photo']} data-chrome-position={chrome.footer.position} data-chrome-at-boundary={chrome.footer.appearance.atBoundary} data-chrome-away={chrome.footer.appearance.away}><footer class="shell site-footer" data-site-chrome="footer">
+<div class="site-footer-surface" data-chrome-position={chrome.footer.position}><footer class="shell site-footer" data-site-chrome="footer">
   <div class="footer-bar">
     <div class="footer-icons">
       <div role="group" class="footer-icons__group" aria-label={text.contact}>
@@ -37,30 +34,14 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     position: relative;
     isolation: isolate;
     width: 100%;
-    color: rgb(31 41 55);
-    background: transparent;
-    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
-  }
-
-  .site-footer-surface::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    pointer-events: none;
+    color: var(--chrome-opaque-foreground);
     background: var(--chrome-opaque-background);
-    backdrop-filter: blur(8px);
-    opacity: 0;
-    transition: opacity var(--chrome-transition-duration, 400ms) var(--site-ease);
+    transition: color var(--chrome-transition-duration, 400ms) var(--site-ease), background-color var(--chrome-transition-duration, 400ms) var(--site-ease);
   }
 
   .site-footer-surface[data-chrome-position="fixed"] { position: fixed; inset: auto 0 0; z-index: 9997; }
   .site-footer-surface[data-chrome-position="sticky"] { position: sticky; bottom: 0; }
   .site-footer-surface[data-chrome-position="in-flow"] { position: relative; }
-
-  .site-footer-surface--photo { color: #fff; }
-  .site-footer-surface.is-scrolled { color: var(--chrome-opaque-foreground); }
-  .site-footer-surface.is-scrolled::before { opacity: 1; }
 
   .site-footer {
     position: relative;
@@ -87,10 +68,8 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
     align-items: center;
     column-gap: 1rem;
     width: 100%;
-    border-top: 1px solid rgba(31,41,55,.22);
+    border-top: 1px solid var(--chrome-opaque-divider);
   }
-  .site-footer-surface--photo .site-footer .footer-bar { border-top-color: rgba(255,255,255,.22); }
-  .site-footer-surface.is-scrolled .site-footer .footer-bar { border-top-color: var(--chrome-opaque-divider); }
 
   .site-footer .footer-icons { grid-column: 1; justify-self: start; display: grid; grid-template-columns: auto auto; column-gap: 1rem; min-width: 0; }
   .site-footer .footer-icons__group { display: flex; align-items: center; gap: .25rem; }
@@ -114,10 +93,6 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer .footer-legal a { padding-inline: .125rem; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; }
   .site-footer .footer-legal__sep { padding-inline: .25rem; color: var(--footer-muted-fg); }
 
-  .site-footer-surface--photo:not(.is-scrolled) .footer-icons a,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-legal a,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-legal__sep,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-brand { color: var(--footer-muted-fg-photo); }
   .site-footer .footer-icons a:hover,
   .site-footer .footer-icons a:focus-visible,
   .site-footer .footer-legal a:hover,
@@ -126,29 +101,22 @@ const isPhotoPage = isHomePage || photoBackdrop || isLegalPage || Astro.url.path
   .site-footer .footer-brand:focus-visible { color: var(--footer-muted-fg-hover); }
   .site-footer .footer-legal a:hover,
   .site-footer .footer-legal a:focus-visible { text-decoration-color: currentcolor; }
-  .site-footer-surface--photo:not(.is-scrolled) .footer-icons a:hover,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-icons a:focus-visible,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-legal a:hover,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-legal a:focus-visible,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-brand:hover,
-  .site-footer-surface--photo:not(.is-scrolled) .footer-brand:focus-visible { color: #fff; }
   .site-footer .footer-icons a:focus-visible,
   .site-footer .footer-legal a:focus-visible,
   .site-footer .footer-brand:focus-visible { outline: 2px solid currentcolor; outline-offset: -2px; }
 
-  /* Narrow screens: row 1 contact icons left and social icons right; row 2 star centred; row 3 legal links centred. The strip grows by two 2.25rem rows. */
+  /* Narrow screens: row 1 contact icons left, the star exactly centred between the groups, social icons right; row 2 Privacy and Legal centred. */
   @media (max-width: 767px) {
-    .site-footer .footer-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: .5rem; }
+    .site-footer .footer-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: .5rem; }
     .site-footer .footer-icons { display: contents; }
-    .site-footer .footer-icons__group:first-child { grid-column: 1; justify-self: start; }
-    .site-footer .footer-icons__group:last-child { grid-column: 2; justify-self: end; }
-    .site-footer .footer-brand { grid-column: 1 / -1; }
-    .site-footer .footer-legal { grid-column: 1 / -1; justify-self: center; }
+    .site-footer .footer-icons__group:first-child { grid-column: 1; grid-row: 1; justify-self: start; }
+    .site-footer .footer-brand { grid-column: 2; grid-row: 1; justify-self: center; }
+    .site-footer .footer-icons__group:last-child { grid-column: 3; grid-row: 1; justify-self: end; }
+    .site-footer .footer-legal { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .site-footer-surface { transition: none; }
-    .site-footer-surface::before { transition: none; }
   }
 
 </style>

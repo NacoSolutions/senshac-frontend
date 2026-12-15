@@ -5,14 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 // Usage: bun run build && node tests/chrome-footer-states.mjs
-// Env: CHROME (chromium binary), OUT (evidence dir, default tmpdir),
-//      ROUTE (consultation|contact, default consultation),
-//      BACKDROP (backdrop selector, default .photo-backdrop-layer).
+// Header and footer are opaque in both themes at every scroll position. The imagery (photo backdrop or carousel)
+// sits between the header bottom and, where the footer is in the first viewport, the footer top.
+// Env: CHROME (chromium binary), OUT (evidence dir, default tmpdir), ROUTE (consultation|contact|legal-notice|projects|
+//      projects/<slug>, or empty for the homepage; default consultation), BACKDROP (backdrop selector, default
+//      .photo-backdrop-layer; .project-carousel on the homepage; none for stories).
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const CHROME = process.env.CHROME || '/usr/bin/chromium';
 const OUT = process.env.OUT || join(tmpdir(), 'consultation-footer-check');
-const ROUTE = process.env.ROUTE || 'consultation';
+const ROUTE = process.env.ROUTE ?? 'consultation';
 const BACKDROP = process.env.BACKDROP || '.photo-backdrop-layer';
 mkdirSync(`${OUT}/shots`, { recursive: true });
 const PORT = Number(process.env.CDP_PORT || 9337);
@@ -49,60 +51,51 @@ const evaluate = async (expression) =>
   (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
 
 const STATE = `(() => {
-  const surf = document.querySelector('.site-footer-surface');
-  const footer = surf.querySelector('.site-footer');
-  const before = getComputedStyle(surf, '::before');
+  const r = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+  const header = document.querySelector('.site-header-surface');
+  const footer = document.querySelector('.site-footer-surface');
+  const footerInner = footer.querySelector('.site-footer');
   const bd = document.querySelector(${JSON.stringify(BACKDROP)});
-  const bdCs = getComputedStyle(bd);
-  const br = bd.getBoundingClientRect();
-  const rect = footer.getBoundingClientRect();
-  const pictures = [...document.querySelectorAll('picture')]
-    .filter((p) => (p.querySelector('img')?.getAttribute('src') || '').includes('reference-intake/contact/background'));
-  const bgUrlEls = [...document.querySelectorAll('body, body *')]
-    .filter((e) => { const v = getComputedStyle(e).backgroundImage; return v && v !== 'none'; })
-    .map((e) => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''));
+  const bdCs = bd ? getComputedStyle(bd) : null;
+  const box = (els) => { const bs = els.map((e) => e.getBoundingClientRect()); return { left: Math.min(...bs.map((b) => b.left)), right: Math.max(...bs.map((b) => b.right)), top: Math.min(...bs.map((b) => b.top)), bottom: Math.max(...bs.map((b) => b.bottom)) }; };
+  const targets = [...footer.querySelectorAll('.footer-icons a, .footer-legal a, .footer-brand')].map((e) => { const b = e.getBoundingClientRect(); return Math.min(b.width, b.height); });
+  const footerLayout = {
+    bar: box([footer.querySelector('.footer-bar')]),
+    star: box([footer.querySelector('.footer-brand')]),
+    contact: box([...footer.querySelectorAll('.footer-icons__group:first-child a')]),
+    social: box([...footer.querySelectorAll('.footer-icons__group:last-child a')]),
+    legal: box([footer.querySelector('.footer-legal')]),
+    minTarget: Math.round(Math.min(...targets) * 10) / 10,
+  };
   return {
+    footerLayout,
+    appliedTheme: document.documentElement.dataset.chromeTheme,
     scrollY: Math.round(window.scrollY),
     distance: Math.round(document.documentElement.scrollHeight - innerHeight - window.scrollY),
     maxY: document.documentElement.scrollHeight - innerHeight,
-    chromeState: surf.dataset.chromeState,
-    chromeAppearance: surf.dataset.chromeAppearance,
-    isScrolledClass: surf.classList.contains('is-scrolled'),
-    beforeOpacity: before.opacity,
-    beforeBackground: before.backgroundColor,
-    footerColor: getComputedStyle(footer).color,
-    footerRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-    backdrop: { count: document.querySelectorAll(${JSON.stringify(BACKDROP)}).length, position: bdCs.position, zIndex: bdCs.zIndex, rect: [br.left, br.top, br.width, br.height].map(Math.round), viewport: [innerWidth, innerHeight] },
-    photoPictureCount: pictures.length,
-    backgroundImageElements: bgUrlEls,
+    footerInView: document.body.classList.contains('chrome-footer-in-view'),
+    headerBg: getComputedStyle(header).backgroundColor,
+    footerBg: getComputedStyle(footer).backgroundColor,
+    headerColor: getComputedStyle(header).color,
+    footerColor: getComputedStyle(footerInner).color,
+    footerLinkColor: getComputedStyle(footer.querySelector('.footer-legal a')).color,
+    header: r(header),
+    footer: r(footer),
+    chromeHeightVar: getComputedStyle(document.documentElement).getPropertyValue('--chrome-header-height').trim(),
+    backdrop: bd ? { count: document.querySelectorAll(${JSON.stringify(BACKDROP)}).length, position: bdCs.position, zIndex: bdCs.zIndex, rect: r(bd) } : { count: 0 },
   };
 })()`;
 
-const CONTRAST = (b64, rect) => new Promise((res) => {
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement('canvas');
-    c.width = img.width; c.height = img.height;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    const sx = Math.max(0, Math.floor(rect.left));
-    const sy = Math.max(0, Math.floor(rect.top));
-    const sw = Math.min(c.width - sx, Math.ceil(rect.width));
-    const sh = Math.min(c.height - sy, Math.ceil(rect.height));
-    const data = ctx.getImageData(sx, sy, sw, sh).data;
-    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-    const L = [];
-    for (let i = 0; i < data.length; i += 4 * 5) L.push(0.2126 * lin(data[i]) + 0.7152 * lin(data[i + 1]) + 0.0722 * lin(data[i + 2]));
-    L.sort((a, b) => a - b);
-    res({ medianLuminance: L[Math.floor(L.length / 2)], sampled: L.length, w: c.width, h: c.height });
-  };
-  img.src = 'data:image/png;base64,' + b64;
-});
-
+// Relative luminance and WCAG contrast ratio for rgb()/rgba() strings. Used on the footer text against its solid surface.
 const parseRgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
 const relLum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
   .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
 const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+const EXPECTED = {
+  light: { bg: 'rgb(255, 255, 255)', fg: 'rgb(31, 41, 55)' },
+  dark: { bg: 'rgb(13, 13, 13)', fg: 'rgb(255, 255, 255)' },
+};
 
 async function waitReady() {
   for (let i = 0; i < 100; i++) {
@@ -113,18 +106,14 @@ async function waitReady() {
   await sleep(800);
 }
 
-async function sample(name, shotPath, results, combo) {
-  const state = await evaluate(STATE);
-  const shot = await send('Page.captureScreenshot', { format: 'png' });
-  writeFileSync(shotPath, Buffer.from(shot.data, 'base64'));
-  const bg = await evaluate(`(${CONTRAST.toString()})(${JSON.stringify(shot.data)}, ${JSON.stringify(state.footerRect)})`);
-  const fg = parseRgb(state.footerColor);
-  const contrast = ratio(relLum(fg), bg.medianLuminance);
-  results.push({ ...combo, step: name, ...state, screenshot: shotPath, footerTextVsSampledBackground: Number(contrast.toFixed(2)) });
+async function setTheme(theme) {
+  await evaluate(`localStorage.setItem('senshac-theme', ${JSON.stringify(theme)})`);
 }
 
 const LOCALES = ['es', 'ca', 'en'];
+const THEMES = ['light', 'dark'];
 const VIEWPORTS = [
+  { name: 'mobile320', width: 320, height: 640, mobile: true },
   { name: 'mobile', width: 390, height: 844, mobile: true },
   { name: 'desktop', width: 1440, height: 900, mobile: false },
 ];
@@ -134,37 +123,61 @@ await send('Runtime.enable');
 for (const locale of LOCALES) {
   for (const vp of VIEWPORTS) {
     await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
-    await send('Page.navigate', { url: `http://127.0.0.1:${SRV}/${locale}/${ROUTE}/` });
-    await waitReady();
-    const combo = { locale, viewport: vp.name };
-    const scrollTo = async (y) => { await evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(700); };
-    const maxY = await evaluate(`document.documentElement.scrollHeight - innerHeight`);
-    await scrollTo(0);
-    await sample('top', `${OUT}/shots/${locale}-${vp.name}-top.png`, results, combo);
-    await scrollTo(maxY - 80);
-    await sample('down-80', `${OUT}/shots/${locale}-${vp.name}-down-80.png`, results, combo);
-    await scrollTo(maxY);
-    await sample('down-0', `${OUT}/shots/${locale}-${vp.name}-down-0.png`, results, combo);
-    await scrollTo(maxY - 80);
-    await sample('up-80', `${OUT}/shots/${locale}-${vp.name}-up-80.png`, results, combo);
-    await scrollTo(maxY);
-    await sample('up-0', `${OUT}/shots/${locale}-${vp.name}-up-0.png`, results, combo);
+    for (const theme of THEMES) {
+      await send('Page.navigate', { url: `http://127.0.0.1:${SRV}/${locale}/${ROUTE ? ROUTE + '/' : ''}` });
+      await waitReady();
+      await setTheme(theme);
+      await send('Page.navigate', { url: `http://127.0.0.1:${SRV}/${locale}/${ROUTE ? ROUTE + '/' : ''}` });
+      await waitReady();
+      const combo = { locale, viewport: vp.name, theme };
+      const scrollTo = async (y) => { await evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(700); };
+      const maxY = await evaluate(`document.documentElement.scrollHeight - innerHeight`);
+      const steps = [['top', 0], ['mid', Math.round(maxY / 2)], ['down-80', maxY - 80], ['down-0', maxY], ['up-80', maxY - 80], ['up-0', 0]];
+      for (const [name, y] of steps) {
+        await scrollTo(Math.max(0, y));
+        const state = await evaluate(STATE);
+        const shot = await send('Page.captureScreenshot', { format: 'png' });
+        const shotPath = `${OUT}/shots/${locale}-${vp.name}-${theme}-${name}.png`;
+        writeFileSync(shotPath, Buffer.from(shot.data, 'base64'));
+        const contrast = ratio(relLum(parseRgb(state.footerLinkColor)), relLum(parseRgb(state.footerBg)));
+        results.push({ ...combo, step: name, ...state, screenshot: shotPath, footerLinkContrast: Number(contrast.toFixed(2)) });
+      }
+    }
   }
 }
 
 const failures = [];
 for (const r of results) {
-  if (r.step === 'top') continue; // footer off-screen: contrast sample invalid, only state is checked
-  const expectOpaque = r.step.endsWith('-80');
-  const expectTransparent = r.step.endsWith('-0');
-  if (expectOpaque && (r.chromeAppearance !== 'opaque' || r.beforeOpacity !== '1' || !r.isScrolledClass)) failures.push(`${r.locale} ${r.viewport} ${r.step}: expected opaque`);
-  if (expectTransparent && (r.chromeAppearance !== 'transparent' || r.beforeOpacity !== '0' || r.isScrolledClass)) failures.push(`${r.locale} ${r.viewport} ${r.step}: expected transparent`);
-  if (r.step !== 'top' && r.photoPictureCount !== 1) failures.push(`${r.locale} ${r.viewport} ${r.step}: photo picture count ${r.photoPictureCount}`);
-  if (r.backdrop.count !== 1 || r.backdrop.position !== 'fixed' || r.backdrop.zIndex !== '-1') failures.push(`${r.locale} ${r.viewport}: backdrop not single fixed z-1`);
+  const label = `${r.locale} ${r.viewport} ${r.theme} ${r.step}`;
+  const expected = EXPECTED[r.theme];
+  if (r.appliedTheme !== r.theme) failures.push(`${label}: applied theme ${r.appliedTheme}`);
+  if (r.headerBg !== expected.bg) failures.push(`${label}: header background ${r.headerBg}, expected opaque ${expected.bg}`);
+  if (r.footerBg !== expected.bg) failures.push(`${label}: footer background ${r.footerBg}, expected opaque ${expected.bg}`);
+  if (r.headerColor !== expected.fg) failures.push(`${label}: header colour ${r.headerColor}`);
+  if (r.footerColor !== expected.fg) failures.push(`${label}: footer colour ${r.footerColor}`);
+  if (r.footerLinkContrast < 4.5) failures.push(`${label}: footer link contrast ${r.footerLinkContrast} < 4.5`);
+  if (r.viewport.startsWith('mobile')) {
+    const { bar, star, contact, social, legal, minTarget } = r.footerLayout;
+    const center = (b) => (b.left + b.right) / 2;
+    if (Math.abs(center(star) - center(bar)) > 1) failures.push(`${label}: star not centred (${center(star)} vs ${center(bar)})`);
+    if (contact.right > star.left || social.left < star.right) failures.push(`${label}: icon groups overlap the star`);
+    if (contact.left < bar.left - 0.5 || social.right > bar.right + 0.5) failures.push(`${label}: icon groups outside the bar`);
+    if (Math.abs(contact.top - star.top) > 4 || Math.abs(social.top - star.top) > 4) failures.push(`${label}: icon row not on one line`);
+    if (legal.top < Math.max(contact.bottom, social.bottom) - 0.5) failures.push(`${label}: legal row overlaps icon row`);
+    if (Math.abs(center(legal) - center(bar)) > 1) failures.push(`${label}: legal row not centred`);
+    if (minTarget < 24) failures.push(`${label}: target ${minTarget}px < 24px`);
+  }
+  if (BACKDROP !== 'none' && (r.backdrop.count !== 1 || r.backdrop.position !== 'fixed' || r.backdrop.zIndex !== '-1')) failures.push(`${label}: backdrop not single fixed z-1`);
+  if (r.backdrop.count === 1) {
+    const [, bdTop, , bdBottom] = r.backdrop.rect;
+    const headerBottom = r.header[3];
+    if (bdTop < headerBottom - 1) failures.push(`${label}: backdrop top ${bdTop} under header bottom ${headerBottom}`);
+    if (r.footerInView && bdBottom > r.footer[1] + 1) failures.push(`${label}: backdrop bottom ${bdBottom} under footer top ${r.footer[1]}`);
+  }
 }
 writeFileSync(`${OUT}/results.json`, JSON.stringify({ results, failures }, null, 2));
 for (const r of results) {
-  console.log([r.locale, r.viewport, r.step, `dist=${r.distance}`, r.chromeAppearance, `before=${r.beforeOpacity}`, `is-scrolled=${r.isScrolledClass}`, `fg=${r.footerColor}`, `contrast=${r.footerTextVsSampledBackground}`, `bgEls=${r.backgroundImageElements.join('|')}`].join(' '));
+  console.log([r.locale, r.viewport, r.theme, r.step, `dist=${r.distance}`, `hdr=${r.headerBg}`, `ftr=${r.footerBg}`, `fg=${r.footerColor}`, `contrast=${r.footerLinkContrast}`].join(' '));
 }
 console.log('FAILURES:', failures.length ? failures : 'none');
 process.exitCode = failures.length ? 1 : 0;

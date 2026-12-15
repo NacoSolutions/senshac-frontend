@@ -33,6 +33,9 @@ const isNotFound = Boolean(page.isNotFound) || /(?:^|\/)404(?:\.html)?$/.test(pa
 const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(pathname);
 const isProjectsPage = /^\/(?:en|es|ca)\/projects\//.test(pathname);
 const isProjectIndex = /^\/(?:en|es|ca)\/projects\/$/.test(pathname);
+const isProjectDetail = /^\/(?:en|es|ca)\/projects\/[^/]+\/$/.test(pathname);
+// Home and project detail keep the footer inside the first viewport, so their backdrops stop above it.
+const footerInFirstViewport = isHomePage || isProjectDetail;
 const hasRevealLifecycle = /\/(?:contact|consultation|privacy-policy|legal-notice)\/$/.test(pathname);
 const photoBackdrop = isHomePage || isNotFound || isLegalPage || isProjectsPage || route === 'contact' || route === 'consultation';
 const HOME_PHOTO = 'redesign/photos/img-9212';
@@ -52,6 +55,7 @@ const bodyClasses = {
   'not-found-backdrop': isNotFound,
   'photo-backdrop': photoBackdrop,
   'body--long-form': hasRevealLifecycle,
+  'chrome-footer-in-view': footerInFirstViewport,
 };
 const canonical = localizedUrl(lang, Astro.url.pathname);
 const metadata = page.metadata
@@ -106,13 +110,13 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
         <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
         <slot />
       </div>
-      <slot name="footer"><Footer lang={lang} photoBackdrop={photoBackdrop} /></slot>
+      <slot name="footer"><Footer lang={lang} /></slot>
     </div>
   ) : (
     <>
       <slot name="header"><Header lang={lang} notFound={isNotFound} isHome={isHomePage} /></slot>
       <slot />
-      <slot name="footer"><Footer lang={lang} photoBackdrop={photoBackdrop} /></slot>
+      <slot name="footer"><Footer lang={lang} /></slot>
     </>
   )}
   <Cursor />
@@ -120,49 +124,19 @@ const fontPreloads = Object.values(fonts).filter((href) => !existingLinks.includ
 </body>
 </html>
 <script>
-  import chrome from '../data/chrome.json';
-
-  const updateChromeAppearance = () => {
-    const header = document.querySelector('.site-header');
-    const headerSurface = header?.closest('.site-header-surface');
-    const footerSurface = document.querySelector('.site-footer-surface');
-    const scrollY = Math.max(0, window.scrollY || 0);
-    const bottomDistance = Math.max(0, document.documentElement.scrollHeight - window.innerHeight - scrollY);
-
-    const setState = (surface, distance, component) => {
-      if (!surface) return;
-      const currentState = surface.dataset.chromeState;
-      const atBoundary = currentState === 'boundary'
-        ? distance <= chrome.thresholds.opaqueBeyondPx
-        : currentState === 'away'
-          ? distance <= chrome.thresholds.transparentWithinPx
-          : distance <= chrome.thresholds.opaqueBeyondPx;
-      const state = atBoundary ? 'boundary' : 'away';
-      const appearance = atBoundary ? component.appearance.atBoundary : component.appearance.away;
-      surface.dataset.chromeState = state;
-      surface.dataset.chromeAppearance = appearance;
-      surface.classList.toggle('is-scrolled', appearance === 'opaque');
-    };
-
-    setState(headerSurface, scrollY, chrome.header);
-    setState(footerSurface, bottomDistance, chrome.footer);
-    header?.classList.toggle('is-scrolled', headerSurface?.dataset.chromeAppearance === 'opaque');
+  // Header and footer are always opaque, so the page publishes their measured heights: backdrops, the story and the
+  // project hero are placed between these bounds with CSS variables. Heights are re-measured when either bar resizes.
+  const root = document.documentElement;
+  const header = document.querySelector<HTMLElement>('.site-header-surface');
+  const footer = document.querySelector<HTMLElement>('.site-footer-surface');
+  const syncChromeHeights = () => {
+    if (header) root.style.setProperty('--chrome-header-height', `${header.getBoundingClientRect().height}px`);
+    if (footer) root.style.setProperty('--chrome-footer-height', `${footer.getBoundingClientRect().height}px`);
   };
-
-  const syncFooterHeight = () => {
-    const footer = document.querySelector('.site-footer-surface');
-    if (footer) document.documentElement.style.setProperty('--chrome-footer-height', `${footer.getBoundingClientRect().height}px`);
-  };
-  syncFooterHeight();
-  const footerEl = document.querySelector('.site-footer-surface');
-  if (footerEl && 'ResizeObserver' in window) new ResizeObserver(syncFooterHeight).observe(footerEl);
-
-  updateChromeAppearance();
-  window.addEventListener('scroll', updateChromeAppearance, { passive: true });
-  window.addEventListener('resize', updateChromeAppearance, { passive: true });
-  window.addEventListener('load', updateChromeAppearance, { once: true });
-  window.addEventListener('pageshow', updateChromeAppearance);
-  document.addEventListener('astro:page-load', updateChromeAppearance);
-  if ('ResizeObserver' in window) new ResizeObserver(updateChromeAppearance).observe(document.documentElement);
-
+  syncChromeHeights();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(syncChromeHeights);
+    if (header) observer.observe(header);
+    if (footer) observer.observe(footer);
+  }
 </script>

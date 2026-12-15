@@ -7,8 +7,12 @@
   /* Compact footer height reserved at the bottom of the first viewport (home, projects); PageLayout replaces it with the measured value. */
   --chrome-footer-height: 5rem;
   --chrome-header-top-inset: var(--chrome-golden-inset);
+  /* Measured header height (PageLayout.astro). Backdrops and the story start below the opaque header. */
+  --chrome-header-height: 0px;
+  /* Bottom edge of imagery: the footer top on pages whose footer is in the first viewport (body.chrome-footer-in-view), else the viewport bottom. */
+  --chrome-stage-bottom: 0px;
+  /* Header and footer are always opaque in both themes. */
   --chrome-opaque-background: #fff;
-  --chrome-header-background: rgb(255 255 255 / 95%);
   --chrome-opaque-foreground: rgb(31 41 55);
   --chrome-opaque-divider: rgb(31 41 55 / 22%);
   --chrome-menu-background: rgb(255 255 255 / 95%);
@@ -16,10 +20,9 @@
   --chrome-menu-foreground: rgb(31 41 55);
   --chrome-menu-muted-foreground: rgb(31 41 55 / 72%);
   --chrome-menu-hover: rgb(31 41 55 / 8%);
-  /* Footer attribution and legal links: muted gray on opaque light; the photo variant is used while the footer is transparent. */
+  /* Footer attribution and legal links: muted gray on opaque light, muted white on opaque dark. */
   --footer-muted-fg: rgb(75 85 99);
   --footer-muted-fg-hover: var(--chrome-opaque-foreground);
-  --footer-muted-fg-photo: rgb(255 255 255 / 74%);
   /* Frosted cards (project info panel and toggle): near-white with dark text; dark theme flips both. */
   --frost-bg: rgb(255 255 255 / 90%);
   --frost-bg-hover: rgb(255 255 255 / 100%);
@@ -54,7 +57,6 @@
 
 :root[data-chrome-theme='dark'] {
   --chrome-opaque-background: #0d0d0d;
-  --chrome-header-background: rgb(13 13 13 / 95%);
   --chrome-opaque-foreground: #fff;
   --chrome-opaque-divider: rgb(255 255 255 / 22%);
   --chrome-menu-background: rgb(13 13 13 / 95%);
@@ -93,6 +95,9 @@
   --frost-error-bg: rgb(127 29 29 / 35%);
 }
 
+/* Backdrop imagery stops at the footer top only where the footer is in the first viewport; elsewhere the footer scrolls in. */
+body.chrome-footer-in-view { --chrome-stage-bottom: var(--chrome-footer-height); }
+
 /* Shared frosted-card surfaces for Contact, Consultation and legal pages. */
 .frost-card {
   background: var(--frost-bg);
@@ -122,11 +127,7 @@
 :where(body.body--long-form) .site-header { justify-content: space-between; gap: 1.25rem; }
 :where(body.body--long-form) .site-header .header-nav a[aria-current="page"] { font-weight: 600; }
 :where(body.body--long-form) .site-header .lang-dropdown { flex: 0 0 auto; }
-:where(body.body--long-form) .site-header .lang-menu a { display: block; color: rgb(255 255 255 / 78%); }
-:where(body.body--long-form) .site-header .lang-menu a[aria-current="page"],
-:where(body.body--long-form) .site-header .lang-menu a[aria-current="true"] { color: #fff; font-weight: 600; }
-:where(body.body--long-form) .site-header .lang-menu a:hover,
-:where(body.body--long-form) .site-header .lang-menu a:focus-visible { background: rgb(255 255 255 / 12%); color: #fff; }
+:where(body.body--long-form) .site-header .lang-menu a { display: block; }
 :where(body.body--long-form) .site-footer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; }
 @media (max-width: 640px) {
 	:where(body.body--long-form) .site-header { flex-wrap: wrap; gap: 0.75rem 1rem; }

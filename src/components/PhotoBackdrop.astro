@@ -43,10 +43,11 @@ const {
     background-color: #0d0d0d;
   }
 
+  /* Strictly between the opaque chrome: below the header, and above the footer where the footer is in the first viewport. */
   .photo-backdrop-layer {
     position: fixed;
     z-index: -1;
-    inset: 0;
+    inset: var(--chrome-header-height) 0 var(--chrome-stage-bottom) 0;
     overflow: hidden;
     pointer-events: none;
     background-color: #0d0d0d;

@@ -13,7 +13,7 @@ const { lang, label, links } = Astro.props;
     <span id="lang-current">{lang.toUpperCase()}</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7" /></svg>
   </button>
-  <div class="lang-menu lang-menu--dark" id="lang-menu" role="menu" aria-label={label} x-ref="menu" hidden :hidden="hidden" :inert="!open" :aria-hidden="open ? null : 'true'" :class="{ 'is-open': visible }" @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.home.prevent="items[0]?.focus()" @keydown.end.prevent="items.at(-1)?.focus()">
+  <div class="lang-menu" id="lang-menu" role="menu" aria-label={label} x-ref="menu" hidden :hidden="hidden" :inert="!open" :aria-hidden="open ? null : 'true'" :class="{ 'is-open': visible }" @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.home.prevent="items[0]?.focus()" @keydown.end.prevent="items.at(-1)?.focus()">
     {links.map(({ locale, href }) => <a href={href} role="menuitem" aria-current={lang === locale ? 'true' : undefined} class="lang-menu__item">{locale.toUpperCase()}</a>)}
   </div>
 </div>
@@ -56,6 +56,9 @@ const { lang, label, links } = Astro.props;
     right: 0;
     width: max-content;
     padding: 0.2rem 0;
+    border: 1px solid var(--chrome-menu-border);
+    background: var(--chrome-menu-background);
+    color: var(--chrome-menu-foreground);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     opacity: 0;
@@ -75,29 +78,11 @@ const { lang, label, links } = Astro.props;
 
   .lang-menu[hidden] { display: none; }
 
-  .lang-menu--dark {
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(13, 13, 13, 0.45);
-    color: #fff;
-  }
-
-  .site-header--light .lang-menu--dark {
-    border-color: rgba(31, 41, 55, 0.16);
-    background: rgba(255, 255, 255, 0.95);
-    color: rgb(31 41 55);
-  }
-
-  .site-header.is-scrolled .lang-menu--dark {
-    border-color: var(--chrome-menu-border);
-    background: var(--chrome-menu-background);
-    color: var(--chrome-menu-foreground);
-  }
-
   .lang-menu__item {
     display: block;
     width: 100%;
     padding: 0.3rem 0.65rem;
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--chrome-menu-muted-foreground);
     font-size: var(--type-label);
     letter-spacing: var(--type-label-tracking);
     text-align: center;
@@ -106,35 +91,17 @@ const { lang, label, links } = Astro.props;
     transition: background-color 280ms var(--site-ease), color 280ms var(--site-ease);
   }
 
-  .site-header--light .lang-menu__item { color: rgba(31, 41, 55, 0.72); }
-  .site-header.is-scrolled .lang-menu__item { color: var(--chrome-menu-muted-foreground); }
-
   .lang-menu__item:hover,
   .lang-menu__item:focus-visible {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    background: var(--chrome-menu-hover);
+    color: var(--chrome-menu-foreground);
     outline: none;
   }
 
-  .site-header--light .lang-menu__item:hover,
-  .site-header--light .lang-menu__item:focus-visible {
-    background: rgba(31, 41, 55, 0.08);
-    color: #111827;
-  }
-
-  .site-header.is-scrolled .lang-menu__item:hover,
-  .site-header.is-scrolled .lang-menu__item:focus-visible {
-    background: var(--chrome-menu-hover);
-    color: var(--chrome-menu-foreground);
-  }
-
   .lang-menu__item[aria-current="true"] {
-    color: #fff;
+    color: var(--chrome-menu-foreground);
     font-weight: 600;
   }
-
-  .site-header--light .lang-menu__item[aria-current="true"] { color: #111827; }
-  .site-header.is-scrolled .lang-menu__item[aria-current="true"] { color: var(--chrome-menu-foreground); }
 
   /* Menu items fill 44px tall targets. */
   .lang-menu__item {

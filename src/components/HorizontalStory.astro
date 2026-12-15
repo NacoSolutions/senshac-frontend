@@ -1,6 +1,6 @@
 ---
 // Continuous horizontal story as one full-viewport strip: the project photo is panel 1, followed by the story panels.
-// A native free-scrolling track (swipe, trackpad, keyboard) sits behind the shared header; the default slot holds the
+// A native free-scrolling track (swipe, trackpad, keyboard) fills the space between the opaque header and footer; the default slot holds the
 // title and info control. Mouse drag, trackpad, Shift+wheel and the plain vertical wheel (only when the page itself does not scroll) move it; touch is never captured. No auto motion.
 import StoryPanel from './story/StoryPanel.astro';
 import R2Picture from './R2Picture.astro';
@@ -129,50 +129,44 @@ const copy = ui[lang];
 </script>
 
 <style is:global>
+  /* The stage between the opaque header and footer: it fills the first viewport, or the 30rem minimum on short screens and
+     the page then scrolls. The footer's top edge is the stage's bottom edge (the progress rail rides on it). */
+  :root {
+    --story-h: max(calc(100svh - var(--chrome-header-height) - var(--chrome-footer-height)), 30rem);
+  }
+
   .story {
     --story-gap: clamp(0.75rem, 2vw, 1.5rem);
-    --story-top: calc(var(--header-offset, 5rem) + 4.5rem); /* header + title row */
-    --story-h: max(100svh, calc(30rem + var(--chrome-footer-height)));
-    --story-bottom: calc(var(--chrome-footer-height) + 0.75rem); /* footer zone + progress line */
+    --story-top: var(--chrome-gutter); /* safe inset under the header edge */
+    --story-bottom: calc(clamp(1rem, 3vh, 2rem) + 3.25rem); /* clears the title and info row at the bottom edge */
     --story-peek: clamp(2.5rem, 7vw, 5.5rem); /* next panel shows past the photo: the only cue to scroll */
     --story-side: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
     position: relative;
     z-index: 1;
-    /* Full viewport behind the transparent header and footer; the footer is pulled over the bottom of the story. */
+    /* Starts below the fixed header and ends at the footer's top edge; panels and photos are placed inside these bounds. */
+    margin-top: var(--chrome-header-height);
     height: var(--story-h);
-    margin-bottom: calc(-1 * var(--chrome-footer-height));
-    /* One dark ground edge to edge (header and footer zones included) in both themes, so the white chrome stays readable; the photo and frosted panels sit on it. */
+    /* One dark ground in both themes; the photo and frosted panels sit on it. */
     background: #0d0d0d;
     color: var(--frost-fg);
   }
 
-  /* Dark top veil keeps the white header, title and info control legible over every panel and theme. */
-  .story::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset: 0 0 auto;
-    height: calc(var(--story-top) + 1rem);
-    pointer-events: none;
-    background: linear-gradient(180deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%));
-  }
-
-  /* Bottom veil keeps the white footer links legible over light text panels and bright photos. */
+  /* Bottom veil keeps the white title and info row legible over light text panels and bright photos. */
   .story::after {
     content: "";
     position: absolute;
     z-index: 1;
     inset: auto 0 0;
-    height: calc(var(--chrome-footer-height) + 1rem);
+    height: calc(var(--story-bottom) + 1rem);
     pointer-events: none;
     background: linear-gradient(0deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%));
   }
 
-  /* Bottom row above the footer divider and progress rail (the story runs to the viewport bottom): title then info, right-aligned. */
+  /* Bottom row above the footer divider and progress rail (the story ends at the footer top edge): title then info, right-aligned. */
   .story__bar {
     position: absolute;
     z-index: 2;
-    bottom: calc(var(--chrome-footer-height) + clamp(1rem, 3vh, 2rem));
+    bottom: clamp(1rem, 3vh, 2rem);
     left: 0;
     right: 0;
     display: flex;
@@ -241,7 +235,7 @@ const copy = ui[lang];
 
   .story-hero-picture, .story-hero-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-  /* Every panel is a full-height canvas that reaches the viewport top and bottom behind the transparent header and
+  /* Every panel is a full-height canvas that reaches the top and bottom edges of the stage, between the header and
      footer (the track's own padding is cancelled), like the photo panel. Photos use intrinsic width at that height
      (cover); text and contained artwork keep safe padding inside their full-height background. */
   .story__track { --story-full: calc(100cqh + var(--story-top) + var(--story-bottom)); }
@@ -382,8 +376,8 @@ const copy = ui[lang];
   /* Position thumb: 3px tall, centered on the footer's 1px divider (1px above and below), same horizontal extent as the divider.
      The footer's divider is the top edge of the footer surface, (footer height) above the viewport bottom, 1px thick: its center is half a pixel lower. */
   .story__progress {
-    /* Anchored to the document like the story itself (story height minus the footer), so it follows the footer on short screens too. */
-    top: calc(max(100svh, calc(30rem + var(--chrome-footer-height))) - var(--chrome-footer-height) - 1px);
+    /* Anchored to the document on the footer's top edge: header, then the stage (--story-h). */
+    top: calc(var(--chrome-header-height) + var(--story-h) - 1px);
     left: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
     right: max(var(--chrome-gutter), calc((100% - var(--page-shell-width)) / 2));
   }
