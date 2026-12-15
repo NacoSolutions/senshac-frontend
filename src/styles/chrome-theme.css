@@ -15,6 +15,10 @@
   --chrome-opaque-background: #fff;
   --chrome-opaque-foreground: rgb(31 41 55);
   --chrome-opaque-divider: rgb(31 41 55 / 22%);
+  /* 3px seam between neighbouring images (home carousel, project story): opaque white in light, opaque black in dark. */
+  --image-divider: #fff;
+  /* Footer scroll indicator (position thumb): dark gray on the light footer, clear of the faint track. */
+  --chrome-indicator: #4b5563;
   --chrome-menu-background: rgb(255 255 255 / 95%);
   --chrome-menu-border: rgb(31 41 55 / 16%);
   --chrome-menu-foreground: rgb(31 41 55);
@@ -59,6 +63,9 @@
   --chrome-opaque-background: #0d0d0d;
   --chrome-opaque-foreground: #fff;
   --chrome-opaque-divider: rgb(255 255 255 / 22%);
+  --image-divider: #000;
+  /* Light gray on the dark footer, clear of the faint track. */
+  --chrome-indicator: #9ca3af;
   --chrome-menu-background: rgb(13 13 13 / 95%);
   --chrome-menu-border: rgb(255 255 255 / 16%);
   --chrome-menu-foreground: #fff;

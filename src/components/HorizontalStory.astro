@@ -353,7 +353,7 @@ const copy = ui[lang];
 
   .story-panel--grid .story-frame { width: 100%; height: 100%; }
 
-  /* 3 CSS px translucent divider between neighbouring images, as on the home carousel: an overlay on the left edge of an
+  /* 3 CSS px opaque divider (--image-divider, theme-resolved) between neighbouring images, as on the home carousel: an overlay on the left edge of an
      image panel that follows another image panel, and between frames inside a group (pair or grid). It is absolutely
      positioned, so panel widths, gaps and scroll math are untouched; text panels and the first image get none. */
   .story-panel--image, .story-panel--group, .story-frame { position: relative; }
@@ -366,7 +366,7 @@ const copy = ui[lang];
     inset-block: 0;
     inset-inline-start: 0;
     width: 3px;
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--image-divider);
     pointer-events: none;
   }
 
@@ -395,7 +395,7 @@ const copy = ui[lang];
     inset-block: 0;
     inset-inline-start: 0;
     width: 3px;
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--image-divider);
     pointer-events: none;
   }
   @media (max-width: 767px) {

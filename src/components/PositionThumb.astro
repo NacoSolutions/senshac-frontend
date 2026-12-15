@@ -28,7 +28,7 @@ const label = labels[kind][lang as 'es'] ?? labels[kind].es;
   /* Generous invisible grab area: 22px above the thumb and 4px below it (to 6px under the divider, well clear of the link text). */
   .position-thumb::before { content: ""; position: absolute; inset: -22px 0 -4px; pointer-events: auto; cursor: grab; }
   .position-thumb[data-dragging]::before { cursor: grabbing; }
-  .position-thumb__bar { display: block; height: 100%; border-radius: 2px; background: #fff; will-change: transform; }
+  .position-thumb__bar { display: block; height: 100%; border-radius: 2px; background: var(--chrome-indicator); will-change: transform; }
   .position-thumb:focus { outline: none; }
-  .position-thumb:focus-visible .position-thumb__bar { outline: 2px solid #fff; outline-offset: 3px; }
+  .position-thumb:focus-visible .position-thumb__bar { outline: 2px solid var(--chrome-indicator); outline-offset: 3px; }
 </style>
