@@ -63,7 +63,7 @@ const STATE = `(() => {
     bar: box([footer.querySelector('.footer-bar')]),
     star: box([footer.querySelector('.footer-brand')]),
     contact: box([...footer.querySelectorAll('.footer-icons__group:first-child a')]),
-    social: box([...footer.querySelectorAll('.footer-icons__group:last-child a')]),
+    socialLinks: footer.querySelectorAll('.footer-icons a[href*="instagram"], .footer-icons a[href*="pinterest"], .footer-icons a[href*="linkedin"]').length,
     legal: box([footer.querySelector('.footer-legal')]),
     minTarget: Math.round(Math.min(...targets) * 10) / 10,
   };
@@ -157,13 +157,14 @@ for (const r of results) {
   if (r.footerColor !== expected.fg) failures.push(`${label}: footer colour ${r.footerColor}`);
   if (r.footerLinkContrast < 4.5) failures.push(`${label}: footer link contrast ${r.footerLinkContrast} < 4.5`);
   if (r.viewport.startsWith('mobile')) {
-    const { bar, star, contact, social, legal, minTarget } = r.footerLayout;
+    const { bar, star, contact, socialLinks, legal, minTarget } = r.footerLayout;
     const center = (b) => (b.left + b.right) / 2;
+    if (socialLinks !== 0) failures.push(`${label}: ${socialLinks} social links in shared footer`);
     if (Math.abs(center(star) - center(bar)) > 1) failures.push(`${label}: star not centred (${center(star)} vs ${center(bar)})`);
-    if (contact.right > star.left || social.left < star.right) failures.push(`${label}: icon groups overlap the star`);
-    if (contact.left < bar.left - 0.5 || social.right > bar.right + 0.5) failures.push(`${label}: icon groups outside the bar`);
-    if (Math.abs(contact.top - star.top) > 4 || Math.abs(social.top - star.top) > 4) failures.push(`${label}: icon row not on one line`);
-    if (legal.top < Math.max(contact.bottom, social.bottom) - 0.5) failures.push(`${label}: legal row overlaps icon row`);
+    if (contact.right > star.left) failures.push(`${label}: contact icons overlap the star`);
+    if (contact.left < bar.left - 0.5 || contact.right > bar.right + 0.5) failures.push(`${label}: contact icons outside the bar`);
+    if (Math.abs(contact.top - star.top) > 4) failures.push(`${label}: icon row not on one line`);
+    if (legal.top < contact.bottom - 0.5) failures.push(`${label}: legal row overlaps icon row`);
     if (Math.abs(center(legal) - center(bar)) > 1) failures.push(`${label}: legal row not centred`);
     if (minTarget < 24) failures.push(`${label}: target ${minTarget}px < 24px`);
   }
