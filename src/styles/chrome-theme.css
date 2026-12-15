@@ -42,7 +42,8 @@
   --frost-legal-shadow: 0 1.5rem 5rem rgb(0 0 0 / 16%);
   --frost-muted: rgb(54 65 83);
   --frost-heading-muted: #525252;
-  --frost-placeholder: #9ca3af;
+  /* Placeholder text on the light frosted card: at least 4.5:1 on the darkest measured backdrop (219 gray). */
+  --frost-placeholder: #565c66;
   --frost-control-border: #555;
   --frost-control-border-focus: #000;
   --frost-dashed-border: #777;
@@ -128,6 +129,8 @@ body.chrome-footer-in-view { --chrome-stage-bottom: var(--chrome-footer-height);
 .frost-status--success { color: var(--frost-success-fg); border-color: var(--frost-success-border); background: var(--frost-success-bg); }
 .frost-status--error { color: var(--frost-error-fg); border-color: var(--frost-error-border); background: var(--frost-error-bg); }
 .frost-card--blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* Shared by the contact and consultation forms (all locales). */
+.frost-card :is(input, textarea)::placeholder { opacity: 1; color: var(--frost-placeholder); }
 .frost-status--plain { background: transparent; }
 
 /* Header/footer layout and language-menu details that contact, consultation and legal pages relied on. */

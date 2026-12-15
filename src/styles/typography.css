@@ -73,13 +73,15 @@ body.body--long-form { font-size: 1.125rem; }
 	vertical-align: text-top;
 	appearance: none;
 	cursor: pointer;
-	border: 1px solid #000;
+	border: 1px solid var(--frost-control-border);
 	border-radius: 50%;
 	outline: none;
 	width: 0.875rem;
 	height: 0.875rem;
 }
-:where(body.body--long-form) :is(input[type="checkbox"], input[type="radio"]):checked { background-color: #000; }
+/* Border and fill use the frost control tokens so they stay at 3:1 or more on both cards. */
+:where(body.body--long-form) :is(input[type="checkbox"], input[type="radio"]):checked { background-color: var(--frost-fg); }
+:where(body.body--long-form) :is(input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--frost-control-border-focus); outline-offset: 2px; }
 :where(body.body--long-form) :is(input[type="submit"], button[type="submit"]) {
 	font-family: var(--site-font-display, "Jozsika", serif);
 	text-transform: var(--site-display-transform, none);
