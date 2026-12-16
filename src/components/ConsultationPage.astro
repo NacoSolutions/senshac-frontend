@@ -33,7 +33,7 @@ const text = consultationPages[lang] ?? consultationPages.es;
           <section class="frost-card frost-card--blur-md rounded-[2rem] p-4 sm:p-6 space-y-4" aria-labelledby="consultation-calendar-heading">
             <h2 id="consultation-calendar-heading" class="m-0 px-2 pt-1 text-xs font-semibold tracking-[var(--type-label-tracking)] uppercase frost-heading-muted">{text.calendarTitle}</h2>
             <div class="overflow-hidden rounded-[1.25rem] frost-inset-border border bg-white">
-              <iframe src={text.calendarUrl} title={text.calendarLabel} loading="lazy" class="min-h-[680px] w-full border-0"></iframe>
+              <iframe id="consultation-calendar" src={text.calendarUrl} data-calendar-base={text.calendarUrl} title={text.calendarLabel} loading="lazy" class="min-h-[680px] w-full border-0"></iframe>
             </div>
           </section>
 
@@ -136,6 +136,27 @@ const text = consultationPages[lang] ?? consultationPages.es;
     success: document.getElementById('consultation-success'),
     error: document.getElementById('consultation-error'),
   });
+
+  // Calendar theme: Cal("ui", {theme}) did not repaint an existing iframe in the isolated check, and any reload would drop a
+  // booking in progress. So the site theme is applied only until the iframe first loads; after that it is never touched.
+  const calendar = document.getElementById('consultation-calendar');
+  if (calendar) {
+    const calendarBase = calendar.dataset.calendarBase;
+    const themeObserver = new MutationObserver(syncCalendarTheme);
+    let calendarLoaded = false;
+    function syncCalendarTheme() {
+      if (calendarLoaded) return;
+      const url = new URL(calendarBase, window.location.href);
+      url.searchParams.set('theme', document.documentElement.dataset.chromeTheme === 'dark' ? 'dark' : 'light');
+      if (calendar.src !== url.href) calendar.src = url.href;
+    }
+    calendar.addEventListener('load', () => {
+      calendarLoaded = true;
+      themeObserver.disconnect();
+    }, { once: true });
+    syncCalendarTheme();
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-chrome-theme'] });
+  }
 
   if (fileInput && fileList && fileInput.dataset.fileListBound !== 'true') {
     fileInput.dataset.fileListBound = 'true';
