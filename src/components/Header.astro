@@ -65,9 +65,8 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     box-sizing: border-box;
     min-height: var(--chrome-header-size);
     margin-inline: auto;
-    padding-block: var(--chrome-vertical-space);
-    padding-top: var(--chrome-header-top-inset);
-    padding-bottom: 0;
+    align-content: center;
+    padding-block: 0;
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
@@ -90,7 +89,7 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 
   .site-header :global(.brand-mark > span:not(.brand-mark__star)) {
     display: inline-block;
-    transform: translateY(-2.4px);
+    transform: translateY(-3.4px);
   }
 
   .site-header :global(.brand-mark__star) {
@@ -130,7 +129,6 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
   .site-header--theme > .header-nav { grid-column: 6 / 11; }
 
   @media (max-width: 900px) {
-    :root { --chrome-header-top-inset: 8px; }
     .site-header { width: var(--page-shell-width); }
     .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0; row-gap: 0; }
     .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
