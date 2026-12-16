@@ -55,7 +55,7 @@ Brand faces, as the site uses them:
 
 - **Dev.** `public/images/senshac-social.{png,svg}`, 1200×630. The reviewed local card remains the fallback; configured builds publish the returned locale-specific image URL in homepage `og:image` metadata.
 - **Dev.** The committed reviewed PNG is validated and copied by `scripts/publish-og.mjs`. The Bun prebuild script then calls the Worker API when both `OG_CARD_API_URL` and `OG_CARD_API_TOKEN` are configured, passing localized copy from `src/data/home-copy.json`; without either variable, it uses the deterministic reviewed-card fallback. The response references content-addressed remote objects, so unchanged copy reuses them.
-- **Dev.** To manually regenerate the reviewed fallback, on an authorised machine with a locally licensed Sinteca Regular OTF/TTF: `OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf bun run og:regenerate`. Nothing is fetched and no font is committed. Review the PNG, then commit it with the meta file.
+- **Dev.** To manually regenerate the reviewed fallback, on an authorised machine with locally licensed Sinteca Regular and Semibold OTF/TTF files: `OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf OG_SINTECA_SEMIBOLD_FILE=/path/to/Sinteca-Semibold.otf bun run og:regenerate`. Nothing is fetched and no font is committed. Review the PNG, then commit it with the meta file.
 - **Dev.** Selected design: white brandmark; tagline and headline on the right two-thirds of the 12-column composition (starting at column 5); no printed domain or divider. Typography is Sinteca Semibold for the tagline and Sinteca Regular for the headline.
 - **Rule.** Do not commit, embed or serve a font or text outlines for the card. Do not add remote inputs.
 
