@@ -12,7 +12,7 @@ Status labels: **Live** (what `senshac.com` serves today), **Dev** (what this br
 
 - **Dev.** Cloudflare Pages build command: `bash build.sh`.
 - **Dev.** `build.sh` is a thin wrapper: `bun install --frozen-lockfile`, then `bun run build`. The command is a wrapper today and is not yet the native Bun command, which is the intended end state.
-- **Dev.** `bun run build` runs, in order: `generate:og` (`bun scripts/generate-og.mjs`), `bun --bun astro build` (output `dist/`), and `bun scripts/flatten-localized-404.mjs`.
+- **Dev.** `bun run build` runs, in order: the Bun `prebuild` script (`publish:og` then `scripts/fetch-og-cards.mjs`), `bun --bun astro build` (output `dist/`), and `bun scripts/flatten-localized-404.mjs`.
 - **Dev.** Pinned Bun: `bun@1.4.4` (`packageManager`). `bun.lock` must be committed and current; `--frozen-lockfile` fails when it is not.
 - **Dev.** Pages Functions in `functions/` deploy with the site. The middleware only negotiates Markdown for `.md` paths and `Accept: text/markdown`.
 
@@ -45,6 +45,7 @@ Status labels: **Live** (what `senshac.com` serves today), **Dev** (what this br
 
 ## Secrets and settings
 
+- **Dev Pages builds only.** Set `OG_CARD_API_URL` and `OG_CARD_API_TOKEN` as server-side build environment values to generate localized cards from `src/data/home-copy.json`; both must be set together. These values are consumed by the Bun prebuild script only and are never exposed to browser code or HTML. When both are unset, builds use the committed reviewed card at `/images/senshac-social.png`. This setup applies to Cloudflare Pages dev builds only; production configuration remains unchanged.
 - Do not commit secrets, tokens, or account identifiers.
 - Build-time variables read by the site: `PUBLIC_MEDIA_BASE_URL` (default `https://media.senshac.com`), `PUBLIC_MEDIA_ASSET_VERSION`, and `PUBLIC_THEME_PICKER` (set to `1` to show the hidden theme picker; off by default).
 - Form configuration (optional; unset or blank keeps production): `PUBLIC_INQUIRY_BACKEND_ORIGIN` (default `https://senshac-backend.estercobles.workers.dev`), `PUBLIC_TURNSTILE_SITEKEY` (default `0x4AAAAAACIMTVvMg1ICqqBc`), and `PUBLIC_INQUIRY_OVERRIDE_HOST` (hostname where the two overrides apply). On any other host the runtime falls back to production action and sitekey, so a branch preview does not use preview credentials. Set all three only in the Pages preview environment, with `PUBLIC_INQUIRY_OVERRIDE_HOST=dev.senshac-frontend.pages.dev`. Caveat: the fallback runs in JavaScript, so a no-JS load on another host still posts to the override origin.
