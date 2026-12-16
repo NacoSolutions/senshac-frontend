@@ -3,7 +3,7 @@ inputs:
   multiverse:
     url: github:fzakaria/nixpkgs-multiverse
   roger-navelsaker:
-    url: github:RogerNavelsaker/nixpkgs/929494d31152559e50e473b03120b86043b18a1e
+    url: github:RogerNavelsaker/nixpkgs/52fba1a7fef6b6f59ed8ae7ac3f1219f3162b5fa
     inputs:
       nixpkgs:
         follows: nixpkgs
