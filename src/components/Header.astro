@@ -60,7 +60,7 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 1.5rem;
-    align-items: center;
+    align-items: baseline;
     width: var(--page-shell-width);
     box-sizing: border-box;
     min-height: var(--chrome-header-size);
@@ -107,14 +107,14 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     grid-column: 6 / 12;
     justify-self: stretch;
     width: 100%;
-    align-items: center;
+    align-items: baseline;
     justify-content: flex-start;
     gap: clamp(0.75rem, 2.2vw, 2.25rem);
   }
 
   .header-nav a {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     min-height: 2.75rem;
     color: inherit;
     font-size: var(--type-label);
@@ -123,11 +123,11 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     white-space: nowrap;
   }
 
-  /* Trim label line boxes to cap height so flex centering centres the glyph ink, not the font's ascent/descent box. */
+  /* Trim labels to their visible cap/alphabetic bounds so baseline alignment tracks glyph ink, not font box metrics. */
   .header-nav a span,
   .site-header :global(#lang-current) { text-box: trim-both cap alphabetic; }
 
-  .header-actions { display: flex; grid-column: 12; justify-self: end; align-items: center; }
+  .header-actions { display: flex; grid-column: 12; justify-self: end; align-items: baseline; }
   .site-header--theme > .header-nav { grid-column: 6 / 11; }
 
   @media (max-width: 900px) {
