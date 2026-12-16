@@ -32,7 +32,7 @@ const text = consultationPages[lang] ?? consultationPages.es;
         <div class="editorial-rail-main space-y-6">
           <section class="frost-card frost-card--blur-md rounded-[2rem] p-4 sm:p-6 space-y-4" aria-labelledby="consultation-calendar-heading">
             <h2 id="consultation-calendar-heading" class="m-0 px-2 pt-1 text-xl font-semibold leading-tight">{text.calendarTitle}</h2>
-            <div class="overflow-hidden rounded-[1.25rem] frost-inset-border border bg-white">
+            <div class="mt-4 overflow-hidden rounded-[1.25rem] frost-inset-border border bg-white">
               <iframe id="consultation-calendar" src={text.calendarUrl} data-calendar-base={text.calendarUrl} title={text.calendarLabel} loading="lazy" class="min-h-[680px] w-full border-0"></iframe>
             </div>
           </section>
@@ -40,7 +40,7 @@ const text = consultationPages[lang] ?? consultationPages.es;
           <section class="frost-card frost-card--blur-md frost-card--soft rounded-[2rem] p-6 sm:p-8 lg:p-10 space-y-8">
             <div class="space-y-4">
               <h2 class="m-0 text-xl font-semibold leading-tight">{text.includesTitle}</h2>
-              <ul class="m-0 list-none p-0 space-y-4">
+              <ul class="m-0 list-none p-0 mt-4 space-y-4">
                 {text.includes.map(([heading, description]) => (
                   <li class="text-sm md:text-base leading-relaxed text-neutral-800">
                     <strong class="block font-semibold frost-strong">{heading}</strong>
@@ -51,7 +51,7 @@ const text = consultationPages[lang] ?? consultationPages.es;
             </div>
             <div class="frost-divider border-t pt-6 space-y-4">
               <h2 class="m-0 text-xl font-semibold leading-tight">{text.needsTitle}</h2>
-              <ul class="m-0 list-none p-0 space-y-4">
+              <ul class="m-0 list-none p-0 mt-4 space-y-4">
                 {text.needs.map(([heading, description]) => (
                   <li class="text-sm md:text-base leading-relaxed text-neutral-800">
                     <strong class="block font-semibold frost-strong">{heading}</strong>
