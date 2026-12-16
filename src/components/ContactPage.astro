@@ -1,6 +1,8 @@
 ---
 import ContactLinks from './ContactLinks.astro';
+import SharedContactForm from './SharedContactForm.astro';
 import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
+const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
 const { lang = 'es' } = Astro.props;
 const inquiry = inquiryFormConfig(lang, import.meta.env);
 const copy = {
@@ -92,6 +94,7 @@ const text = copy[lang] ?? copy.es;
             </div>
             <div class="contact-block__card frost-card rounded-[2rem] p-6 sm:p-8 lg:p-10">
               <div id="contact-form-container" class="contact-form contact-form--direct" data-contact-mode="direct">
+                {showContactPreview ? <SharedContactForm lang={lang} /> : <>
                 <div id="contact-success" class="frost-status--success frost-status--plain border p-6" role="status" hidden>
                   <p class="m-0 text-lg font-medium">{text.success}</p>
                 </div>
@@ -128,6 +131,7 @@ const text = copy[lang] ?? copy.es;
                     <button type="submit" class="frost-action px-8 py-4 text-sm tracking-wider transition-colors cursor-pointer">{text.submit}</button>
                   </div>
                 </form>
+                </>}
               </div>
             </div>
             <div class="contact-block__channels contact-block__channels--below mt-8 text-white"><ContactLinks lang={lang} /></div>

@@ -1,0 +1,68 @@
+---
+import { SERVICE_VALUES, STAGE_VALUES } from '../utils/contact-form-model.mjs';
+const { lang = 'es' } = Astro.props;
+const copy = {
+  es: { title: '¿Con qué necesitas ayuda?', stage: '¿En qué punto estás?', name: 'Nombre*', email: 'Mail de contacto*', website: 'Web de tu empresa', phone: 'Teléfono habitual', message: 'Si quieres puedes contarnos más sobre tu negocio y proyecto', placeholder: 'Háblanos del tipo de negocio, los metros aproximados de tu local, la ubicación o los objetivos que quieres lograr.', privacyPrefix: 'Acepto la', privacyLink: 'política de privacidad', nameRequired: 'Escribe tu nombre.', emailRequired: 'Escribe tu correo electrónico.', emailInvalid: 'Introduce un correo electrónico válido.', websiteInvalid: 'Introduce una URL válida.', privacyRequired: 'Acepta la política de privacidad para continuar.', newsletter: 'En esta vista previa: indicar que quieres recibir novedades por email (opcional; no se realiza ninguna suscripción)', submit: 'Enviar consulta de prueba', notice: 'Formulario de vista previa: esta prueba no envía ni guarda tus datos. No se contactará con nadie.', success: 'Prueba local completada. No se han enviado datos.', validation: 'Revisa los campos marcados antes de continuar.', services: ['Branding espacial', 'Distribución y flujos operativos', 'Impacto visual', 'Experiencia de cliente', 'Selección de materiales y acabados', 'Mobiliario', 'Iluminación', 'Acompañamiento de obra y montaje', 'Otros'], stages: ['Abriendo mi primer espacio', 'Buscando o validando local', 'Con local para reformar', 'Restyling sin cambios de distribución', 'Escalando o abriendo nuevo punto', 'Necesito cambiar algo concreto', 'Quiero asesoramiento rápido', 'Otro'] },
+  ca: { title: 'Amb què et podem ajudar?', stage: 'En quin punt ets?', name: 'Nom*', email: 'Correu electrònic*', website: 'Web de la teva empresa', phone: 'Telèfon habitual', message: 'Si vols, explica’ns més sobre el teu negoci i projecte', placeholder: 'Parla’ns del tipus de negoci, els metres aproximats del local, la ubicació o els objectius que vols assolir.', privacyPrefix: 'Accepto la', privacyLink: 'política de privacitat', nameRequired: 'Escriu el teu nom.', emailRequired: 'Escriu el teu correu electrònic.', emailInvalid: 'Introdueix una adreça electrònica vàlida.', websiteInvalid: 'Introdueix una URL vàlida.', privacyRequired: 'Accepta la política de privacitat per continuar.', newsletter: 'A la previsualització: indicar que vols rebre novetats per correu electrònic (opcional; no se’n crea cap subscripció)', submit: 'Enviar consulta de prova', notice: 'Formulari de previsualització: aquesta prova no envia ni desa les teves dades. No contactarem ningú.', success: 'Prova local completada. No s’han enviat dades.', validation: 'Revisa els camps marcats abans de continuar.', services: ['Branding espacial', 'Distribució i fluxos operatius', 'Impacte visual', 'Experiència de client', 'Selecció de materials i acabats', 'Mobiliari', 'Il·luminació', 'Acompanyament d’obra i muntatge', 'Altres'], stages: ['Obro el meu primer espai', 'Busco o valido un local', 'Local per reformar', 'Restyling sense canvis de distribució', 'Escalo o obro un nou punt', 'Necessito canviar una cosa concreta', 'Vull assessorament ràpid', 'Altres'] },
+  en: { title: 'What do you need help with?', stage: 'Where are you in the process?', name: 'Name*', email: 'Email*', website: 'Your business website', phone: 'Phone', message: 'Tell us more about your business and project (optional)', placeholder: 'Tell us about your business, approximate floor area, location, or goals.', privacyPrefix: 'I accept the', privacyLink: 'privacy policy', nameRequired: 'Enter your name.', emailRequired: 'Enter your email address.', emailInvalid: 'Enter a valid email address.', websiteInvalid: 'Enter a valid URL.', privacyRequired: 'Accept the privacy policy to continue.', newsletter: 'Preview preference only: request email updates and news (optional; no subscription is created)', submit: 'Send test enquiry', notice: 'Preview form: this test does not send or store your data. No one will be contacted.', success: 'Local test complete. No data was sent.', validation: 'Check the marked fields before continuing.', services: ['Spatial branding', 'Layout and operational flows', 'Visual impact', 'Customer experience', 'Materials and finishes', 'Furniture', 'Lighting', 'Site coordination and installation', 'Other'], stages: ['Opening my first space', 'Looking for or validating a location', 'Premises to renovate', 'Restyling without layout changes', 'Expanding or opening a new location', 'Need to change something specific', 'Looking for quick advice', 'Other'] },
+};
+const text = copy[lang] ?? copy.es;
+const fieldId = (field) => `contact-preview-${field}-${lang}`;
+---
+<section class="shared-contact" aria-labelledby="shared-contact-title">
+  <h2 id="shared-contact-title">{text.title}</h2>
+  <p class="shared-contact__notice" role="note">{text.notice}</p>
+  <form data-contact-preview novalidate x-data="contactPreviewForm" x-init="init()" @submit.prevent="submit()" @input="handleFieldChange($event.target)" @change="handleFieldChange($event.target)" data-success-message={text.success} data-validation-message={text.validation} data-name-required={text.nameRequired} data-email-required={text.emailRequired} data-email-invalid={text.emailInvalid} data-website-invalid={text.websiteInvalid} data-privacy-required={text.privacyRequired}>
+    <fieldset disabled data-contact-controls x-ref="controls">
+      <legend class="shared-contact__sr-only">{text.title}</legend>
+      <fieldset><legend>{text.title}</legend><div class="shared-contact__chips">
+        {text.services.map((label, index) => <label class="shared-chip"><input type="checkbox" name="services" value={SERVICE_VALUES[index]} /><span>{label}</span></label>)}
+      </div></fieldset>
+      <fieldset><legend>{text.stage}</legend><input type="hidden" name="stage" value="" :value="stage" data-stage-value /><div class="shared-contact__chips shared-contact__stage-chips" data-has-selection="false" :data-has-selection="stage !== ''">
+        {text.stages.map((label, index) => <button type="button" class="shared-chip" data-stage-option={STAGE_VALUES[index]} aria-pressed="false" :aria-pressed={`stage === '${STAGE_VALUES[index]}'`} @click={`toggleStage('${STAGE_VALUES[index]}')`}><span>{label}</span></button>)}
+      </div></fieldset>
+      <div class="shared-contact__fields">
+        <label>{text.name}<input x-ref="name" id={fieldId('name')} name="name" autocomplete="name" maxlength="200" required aria-invalid="false" :aria-invalid="errors.name ? 'true' : 'false'" aria-describedby={`${fieldId('name')}-error`} /><span class="shared-contact__error" id={`${fieldId('name')}-error`} role="alert" hidden :hidden="!errors.name" x-text="errors.name"></span></label>
+        <label>{text.email}<input x-ref="email" id={fieldId('email')} name="email" type="email" autocomplete="email" maxlength="254" required aria-invalid="false" :aria-invalid="errors.email ? 'true' : 'false'" aria-describedby={`${fieldId('email')}-error`} /><span class="shared-contact__error" id={`${fieldId('email')}-error`} role="alert" hidden :hidden="!errors.email" x-text="errors.email"></span></label>
+        <label>{text.website}<input x-ref="website" id={fieldId('website')} name="website" type="url" autocomplete="url" maxlength="500" aria-invalid="false" :aria-invalid="errors.website ? 'true' : 'false'" aria-describedby={`${fieldId('website')}-error`} /><span class="shared-contact__error" id={`${fieldId('website')}-error`} role="alert" hidden :hidden="!errors.website" x-text="errors.website"></span></label>
+        <label>{text.phone}<input name="phone" type="tel" autocomplete="tel" maxlength="80" /></label>
+      </div>
+      <label class="shared-contact__message">{text.message}<textarea name="message" rows="4" maxlength="4000" placeholder={text.placeholder}></textarea></label>
+      <label class="shared-contact__consent"><input x-ref="privacy" id={fieldId('privacy')} type="checkbox" name="privacy" value="accepted" required aria-invalid="false" :aria-invalid="errors.privacy ? 'true' : 'false'" aria-describedby={fieldId('privacy-error')} /><span>{text.privacyPrefix} <a href={`/${lang}/privacy-policy/`}>{text.privacyLink}</a></span></label>
+      <span class="shared-contact__error" id={fieldId('privacy-error')} role="alert" hidden :hidden="!errors.privacy" x-text="errors.privacy"></span>
+      <input type="hidden" name="newsletter_opt_in" value="false" :value="newsletterOptIn ? 'true' : 'false'" data-newsletter-value />
+      <label class="shared-contact__consent"><input type="checkbox" x-model="newsletterOptIn" data-newsletter-checkbox /><span>{text.newsletter}</span></label>
+      <button class="shared-contact__submit" type="submit" disabled data-contact-submit x-ref="submit">{text.submit}</button>
+    </fieldset>
+    <p data-contact-status role="status" aria-live="polite" hidden x-ref="status"></p>
+    <pre data-contact-payload hidden x-ref="payload"></pre>
+  </form>
+</section>
+<style>
+  .shared-contact { padding: clamp(1.25rem, 3vw, 2.5rem); color: #24231f; background: #e8e4dc; border-radius: 1.5rem; }
+  .shared-contact h2 { margin-top: 0; }
+  .shared-contact__notice { padding: .8rem 1rem; border-inline-start: 3px solid #8a4c30; background: #f7f4ed; }
+  .shared-contact fieldset { margin: 1.5rem 0; padding: 0; border: 0; }
+  .shared-contact fieldset[data-contact-controls] { margin: 0; }
+  .shared-contact legend { margin-bottom: .75rem; font-weight: 600; }
+  .shared-contact__sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .shared-contact__chips { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .shared-chip { display: inline-flex; cursor: pointer; }
+  .shared-chip input { position: absolute; opacity: 0; }
+  .shared-chip span { display: block; padding: .5rem .85rem; border: 1px solid #48443f; border-radius: 999px; background: transparent; }
+  .shared-chip input:checked + span, button.shared-chip[aria-pressed="true"] span { color: #fff; background: #34312d; }
+  .shared-chip input:focus-visible + span, button.shared-chip:focus-visible { outline: 3px solid #8a4c30; outline-offset: 3px; }
+  button.shared-chip { padding: 0; border: 0; background: transparent; font: inherit; }
+  .shared-contact__stage-chips[data-has-selection="true"] button.shared-chip[aria-pressed="false"] { opacity: .8; }
+  .shared-contact__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .shared-contact__fields label, .shared-contact__message { display: grid; gap: .4rem; }
+  .shared-contact input:not([type="checkbox"]), .shared-contact textarea { box-sizing: border-box; width: 100%; padding: .75rem; border: 1px solid #6b665f; border-radius: .45rem; color: inherit; background: #f7f4ed; font: inherit; }
+  .shared-contact__error { grid-column: 1 / -1; color: #7b241c; font-weight: 600; }
+  .shared-contact [aria-invalid="true"] { border: 2px solid #7b241c !important; }
+  .shared-contact__message { margin-top: 1rem; }
+  .shared-contact__consent { display: flex; gap: .7rem; align-items: flex-start; margin-top: 1rem; }
+  .shared-contact__consent input { margin-top: .25rem; }
+  .shared-contact__submit { margin-top: 1.5rem; padding: .8rem 1.2rem; border: 1px solid currentColor; border-radius: 999px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+  .shared-contact :focus-visible { outline: 3px solid #8a4c30; outline-offset: 3px; }
+  @media (max-width: 600px) { .shared-contact__fields { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -8,6 +8,7 @@
     "build": "bun --bun astro build && bun scripts/flatten-localized-404.mjs",
     "prebuild": "bun run publish:og && bun scripts/fetch-og-cards.mjs",
     "dev": "astro dev",
+    "dev:local-preview": "bun scripts/dev-local-preview.mjs",
     "preview": "astro preview",
     "publish:og": "bun scripts/publish-og.mjs",
     "og:regenerate": "bun scripts/generate-og.mjs"
