@@ -9,6 +9,7 @@ interface Props {
   position?: string;
   mobilePosition?: string;
   version?: string;
+  blur?: number;
 }
 
 const {
@@ -19,11 +20,12 @@ const {
   position = 'center',
   mobilePosition = position,
   version,
+  blur = 0,
 } = Astro.props;
 ---
 <div
   class="photo-backdrop-layer"
-  style={`--photo-backdrop-scrim: ${scrim}; --photo-backdrop-position: ${position}; --photo-backdrop-position-mobile: ${mobilePosition};`}
+  style={`--photo-backdrop-scrim: ${scrim}; --photo-backdrop-position: ${position}; --photo-backdrop-position-mobile: ${mobilePosition}; --photo-backdrop-blur: ${blur}px; --photo-backdrop-scale: ${blur ? 1.04 : 1};`}
   aria-hidden="true"
 >
   <R2Picture
@@ -62,6 +64,8 @@ const {
     height: 100%;
     object-fit: cover;
     object-position: var(--photo-backdrop-position, center);
+    filter: blur(var(--photo-backdrop-blur, 0px));
+    transform: scale(var(--photo-backdrop-scale, 1));
   }
 
   @media (max-width: 640px) {
