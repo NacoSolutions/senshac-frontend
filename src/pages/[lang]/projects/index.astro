@@ -30,7 +30,7 @@ const columns = [
 <PageLayout page={page}>
   <main id="main" class="project-index">
     <h1 class="sr-only">{indexCopy.title[lang]}</h1>
-    <table class="project-index__table" data-project-index data-asc={indexCopy.sorted.asc[lang]} data-desc={indexCopy.sorted.desc[lang]} data-neutral={indexCopy.sorted.neutral[lang]}>
+    <table class="project-index__table" data-project-index data-asc={indexCopy.sorted.asc[lang]} data-desc={indexCopy.sorted.desc[lang]} data-neutral={indexCopy.sorted.neutral[lang]} data-area-asc={indexCopy.sorted.areaAsc[lang]} data-area-desc={indexCopy.sorted.areaDesc[lang]} data-area-neutral={indexCopy.sorted.areaNeutral[lang]} data-location-first-asc={indexCopy.sorted.locationFirstAsc[lang]} data-location-first-desc={indexCopy.sorted.locationFirstDesc[lang]} data-location-second-asc={indexCopy.sorted.locationSecondAsc[lang]} data-location-second-desc={indexCopy.sorted.locationSecondDesc[lang]} data-location-neutral={indexCopy.sorted.locationNeutral[lang]}>
       <caption class="sr-only">{indexCopy.caption[lang]}</caption>
       <colgroup><col class="project-index__col-project" /><col class="project-index__col-location" /><col class="project-index__col-type" /><col class="project-index__col-area" /></colgroup>
       <thead>
@@ -77,8 +77,20 @@ const columns = [
     const body = table.tBodies[0];
     const original = [...body.rows];
     let activeKey: string | null = null;
-    let direction: 'ascending' | 'descending' | 'none' | null = null;
+    let activeState: string | null = null;
     const value = (row: HTMLTableRowElement, key: string) => row.querySelector<HTMLElement>(`[data-column="${key}"]`)?.dataset.value ?? '';
+    const announcement = (key: string, state: string) => {
+      if (key === 'area') return state === 'ascending' ? table.dataset.areaAsc : state === 'descending' ? table.dataset.areaDesc : table.dataset.areaNeutral;
+      if (key !== 'location') return state === 'ascending' ? table.dataset.asc : state === 'descending' ? table.dataset.desc : table.dataset.neutral;
+      const messages: Record<string, string | undefined> = {
+        'location-first-asc': table.dataset.locationFirstAsc,
+        'location-first-desc': table.dataset.locationFirstDesc,
+        'location-second-asc': table.dataset.locationSecondAsc,
+        'location-second-desc': table.dataset.locationSecondDesc,
+        'location-neutral': table.dataset.locationNeutral,
+      };
+      return messages[state];
+    };
     // Table cells cannot be covered by one stretched link in every browser, so clicks on any cell forward to its row link.
     body.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
@@ -90,25 +102,45 @@ const columns = [
       button.addEventListener('click', () => {
         const header = button.closest('th')!;
         const key = button.dataset.sort!;
-        direction = activeKey !== key ? 'ascending' : direction === null ? 'ascending' : direction === 'ascending' ? 'descending' : direction === 'descending' ? 'none' : 'ascending';
+        const cycle = key === 'location'
+          ? ['location-first-asc', 'location-first-desc', 'location-second-asc', 'location-second-desc', 'location-neutral']
+          : ['ascending', 'descending', 'none'];
+        const previousIndex = activeKey === key ? cycle.indexOf(activeState ?? '') : -1;
+        const state = cycle[(previousIndex + 1) % cycle.length];
         activeKey = key;
-        table.querySelectorAll('thead th').forEach((th) => th.removeAttribute('aria-sort'));
-        header.setAttribute('aria-sort', direction);
-        if (direction === 'none') {
+        activeState = state;
+        table.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((control) => {
+          control.closest('th')?.removeAttribute('aria-sort');
+          control.removeAttribute('aria-label');
+        });
+        const neutral = state === 'none' || state === 'location-neutral';
+        const descending = state === 'descending' || state.endsWith('-desc');
+        header.setAttribute('aria-sort', neutral ? 'none' : descending ? 'descending' : 'ascending');
+        const stateText = announcement(key, state) ?? '';
+        button.setAttribute('aria-label', `${button.querySelector('span')?.textContent?.trim()}: ${stateText}`);
+        if (neutral) {
           original.forEach((row) => body.append(row));
         } else {
-          const sign = direction === 'ascending' ? 1 : -1;
+          const sign = descending ? -1 : 1;
           [...original].sort((a, b) => {
             const [x, y] = [value(a, key), value(b, key)];
             if (!x !== !y) return x ? -1 : 1;
             if (!x && !y) return original.indexOf(a) - original.indexOf(b);
-            const comparison = key === 'area'
-              ? Number(x.match(/[\d.,]+/u)?.[0]?.replace(',', '.')) - Number(y.match(/[\d.,]+/u)?.[0]?.replace(',', '.'))
-              : collator.compare(x, y);
+            let comparison: number;
+            if (key === 'area') {
+              comparison = Number(x.match(/[\d.,]+/u)?.[0]?.replace(',', '.')) - Number(y.match(/[\d.,]+/u)?.[0]?.replace(',', '.'));
+            } else if (key === 'location') {
+              const segment = state.includes('second') ? -1 : 0;
+              const first = x.split(',').map((part) => part.trim());
+              const second = y.split(',').map((part) => part.trim());
+              comparison = collator.compare(first.at(segment) ?? '', second.at(segment) ?? '');
+            } else {
+              comparison = collator.compare(x, y);
+            }
             return (comparison * sign) || original.indexOf(a) - original.indexOf(b);
           }).forEach((row) => body.append(row));
         }
-        if (status) status.textContent = `${button.textContent?.trim()}: ${direction === 'ascending' ? table.dataset.asc : direction === 'descending' ? table.dataset.desc : table.dataset.neutral}`;
+        if (status) status.textContent = `${button.querySelector('span')?.textContent?.trim()}: ${stateText}`;
       });
     });
   }

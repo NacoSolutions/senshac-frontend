@@ -57,6 +57,46 @@
         "es": "orden original",
         "ca": "ordre original",
         "en": "original order"
+      },
+      "locationFirstAsc": {
+        "es": "orden A–Z por la primera localidad",
+        "ca": "ordre A–Z per la primera localitat",
+        "en": "A–Z by the first place"
+      },
+      "locationFirstDesc": {
+        "es": "orden Z–A por la primera localidad",
+        "ca": "ordre Z–A per la primera localitat",
+        "en": "Z–A by the first place"
+      },
+      "locationSecondAsc": {
+        "es": "orden A–Z por la segunda localidad",
+        "ca": "ordre A–Z per la segona localitat",
+        "en": "A–Z by the second place"
+      },
+      "locationSecondDesc": {
+        "es": "orden Z–A por la segunda localidad",
+        "ca": "ordre Z–A per la segona localitat",
+        "en": "Z–A by the second place"
+      },
+      "locationNeutral": {
+        "es": "orden original",
+        "ca": "ordre original",
+        "en": "original order"
+      },
+      "areaAsc": {
+        "es": "de menor a mayor",
+        "ca": "de menor a major",
+        "en": "small to large"
+      },
+      "areaDesc": {
+        "es": "de mayor a menor",
+        "ca": "de major a menor",
+        "en": "large to small"
+      },
+      "areaNeutral": {
+        "es": "orden original",
+        "ca": "ordre original",
+        "en": "original order"
       }
     },
     "caption": {
