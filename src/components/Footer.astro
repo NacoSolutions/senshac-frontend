@@ -41,6 +41,8 @@ const text = copy[lang] || copy.es;
   .site-footer {
     position: relative;
     width: var(--page-shell-width);
+    box-sizing: border-box;
+    min-height: var(--chrome-footer-size);
     margin-inline: auto;
     border-top: 0;
     color: inherit;
@@ -63,6 +65,8 @@ const text = copy[lang] || copy.es;
     align-items: center;
     column-gap: 1rem;
     width: 100%;
+    flex: 1;
+    align-content: center;
     border-top: 1px solid var(--chrome-opaque-divider);
   }
 

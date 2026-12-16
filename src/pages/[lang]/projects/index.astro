@@ -108,7 +108,7 @@ const columns = [
     z-index: 1;
     box-sizing: border-box;
     width: var(--page-shell-width);
-    min-height: 100svh;
+    min-height: calc(100svh - var(--chrome-footer-height));
     margin-inline: auto;
     padding-top: clamp(8rem, 22vh, 14rem);
     padding-bottom: clamp(2rem, 5vh, 4rem);
