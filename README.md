@@ -40,7 +40,7 @@ bun tests/build-artifacts.mjs   # OG PNG/SVG and localized 404 checks
 | `src/data/` | Locale copy and structured data (see [docs/content-boundary.md](docs/content-boundary.md)) |
 | `functions/_middleware.js` | Pages Functions: Markdown negotiation for `.md` and `Accept: text/markdown` |
 | `public/` | Static files copied into `dist/`, including Pages admin config and `_redirects` |
-| `scripts/` | Build helpers: `publish-og.mjs` (build), `generate-og.mjs` (manual regeneration), `flatten-localized-404.mjs`, and `og-assets/` |
+| `scripts/` | Build helpers: `publish-og.mjs` and `fetch-og-cards.mjs` (build), `generate-og.mjs` (manual regeneration), `flatten-localized-404.mjs`, and `og-assets/` |
 | `tests/` | Browser (CDP) and artifact checks |
 
 ## Runtime notes

@@ -53,11 +53,10 @@ Brand faces, as the site uses them:
 
 ## Social card
 
-- **Dev.** `public/images/senshac-social.{png,svg}`, 1200×630. Paths and `og:image` metadata are unchanged.
-- **Dev.** The card is a static raster. The reviewed PNG is committed as `scripts/og-assets/senshac-social.png` with `senshac-social.meta.json`. `bun run build` runs `scripts/publish-og.mjs`, which validates and copies it to `public/images/`. The SVG URL is a wrapper around the same PNG (no outlines, no text, no fonts). No network, no font, no rendering at build.
-- **Dev.** Copy comes from `src/data/home-copy.json`, shared with the homepage. This automates publication, not rendering: if the copy changes, the build and `tests/build-artifacts.mjs` warn that the card is stale but do not fail, and CI does not re-render it.
-- **Dev.** To regenerate, on an authorised machine with a locally licensed Sinteca Regular OTF/TTF: `OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf bun run og:regenerate`. Nothing is fetched and no font is committed. Review the PNG, then commit it with the meta file.
-- **Dev.** Layout: wordmark top left; tagline and headline left-aligned from column 5 of the 12-column grid, centred about two-thirds down; headline : tagline : wordmark ratios as on the homepage. No printed domain, no divider.
+- **Dev.** `public/images/senshac-social.{png,svg}`, 1200×630. The reviewed local card remains the fallback; configured builds publish the returned locale-specific image URL in homepage `og:image` metadata.
+- **Dev.** The committed reviewed PNG is validated and copied by `scripts/publish-og.mjs`. The Bun prebuild script then calls the Worker API when both `OG_CARD_API_URL` and `OG_CARD_API_TOKEN` are configured, passing localized copy from `src/data/home-copy.json`; without either variable, it uses the deterministic reviewed-card fallback. The response references content-addressed remote objects, so unchanged copy reuses them.
+- **Dev.** To manually regenerate the reviewed fallback, on an authorised machine with a locally licensed Sinteca Regular OTF/TTF: `OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf bun run og:regenerate`. Nothing is fetched and no font is committed. Review the PNG, then commit it with the meta file.
+- **Dev.** Selected design: white brandmark; tagline and headline on the right two-thirds of the 12-column composition (starting at column 5); no printed domain or divider. Typography is Sinteca Semibold for the tagline and Sinteca Regular for the headline.
 - **Rule.** Do not commit, embed or serve a font or text outlines for the card. Do not add remote inputs.
 
 ## Planned scope

@@ -1,4 +1,5 @@
 ---
+import { readFile } from 'node:fs/promises';
 import '../styles/typography.css';
 import '../styles/chrome-theme.css';
 import '../styles/mobile-shells.css';
@@ -20,6 +21,7 @@ interface PageData {
   route?: string;
   lang: string;
   metadata: HeadTag[];
+  ogImageUrl?: string;
   structuredData?: Record<string, unknown>;
   isNotFound?: boolean;
 }
@@ -30,6 +32,15 @@ const pathname = Astro.url.pathname;
 const route = pathname.split('/').filter(Boolean).at(-1) ?? 'home';
 const isHomePage = pathname === '/' || /^\/(?:en|es|ca)\/?$/.test(pathname);
 const isNotFound = Boolean(page.isNotFound) || /(?:^|\/)404(?:\.html)?$/.test(pathname);
+let socialImageUrl = page.ogImageUrl;
+if (isHomePage) {
+  try {
+    const generatedCards = JSON.parse(await readFile(new URL('../../.astro/generated-og-cards.json', import.meta.url), 'utf8'));
+    socialImageUrl = generatedCards[lang]?.url ?? '/images/senshac-social.png';
+  } catch {
+    socialImageUrl ??= '/images/senshac-social.png';
+  }
+}
 const isLegalPage = /\/(?:privacy-policy|legal-notice)\/$/.test(pathname);
 const isProjectsPage = /^\/(?:en|es|ca)\/projects\//.test(pathname);
 const isProjectIndex = /^\/(?:en|es|ca)\/projects\/$/.test(pathname);
@@ -63,7 +74,9 @@ const metadata = page.metadata
   .filter((entry) => !(isNotFound && entry.tag === 'meta' && (entry.attributes?.name === 'robots' || entry.attributes?.property === 'og:url')))
   .map((entry) => entry.tag === 'meta' && entry.attributes?.property === 'og:url'
     ? { ...entry, attributes: { ...entry.attributes, content: canonical } }
-    : entry);
+    : entry.tag === 'meta' && entry.attributes?.property === 'og:image' && isHomePage
+      ? { ...entry, attributes: { ...entry.attributes, content: socialImageUrl } }
+      : entry);
 const fonts = getFontAssets();
 const fontFaceCss = getFontFaceCss(fonts);
 const existingLinks = metadata
