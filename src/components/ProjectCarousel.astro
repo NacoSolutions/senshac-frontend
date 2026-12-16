@@ -54,7 +54,6 @@ const sizesFor = (project) => `${(ratioOf(project) * 100).toFixed(2)}vh`;
       </div>
     ))}
   </div>
-  <div class="project-carousel__scrim"></div>
 </div>
 
 <style is:global>
@@ -132,9 +131,4 @@ const sizesFor = (project) => `${(ratioOf(project) * 100).toFixed(2)}vh`;
     to { transform: translate3d(calc(var(--carousel-travel) - var(--carousel-start)), 0, 0); }
   }
 
-  .project-carousel__scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%);
-  }
 </style>
