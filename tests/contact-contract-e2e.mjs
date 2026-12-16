@@ -263,6 +263,8 @@ try {
   for (const [index, scenario] of scenarios.entries()) {
     await sendCdp('Page.navigate', { url: `${origin}${scenario.page}` });
     assert.ok(await waitFor(`(() => { const f=document.querySelector('[data-contact-preview]'); return f && !f.querySelector('[data-contact-controls]').disabled && !f.querySelector('[data-contact-submit]').disabled })()`), `${scenario.page} preview form did not initialize`);
+    const liveForms = await evaluate(`({ direct: !!document.getElementById('direct-contact-form'), consultation: !!document.getElementById('consultation-form') })`);
+    assert.deepEqual(liveForms, { direct: false, consultation: false }, `${scenario.page} no-send preview exposed a live production form`);
     await evaluate(testInstall);
     const website = `https://fixture-${scenario.lang}-${scenario.page.includes('/about/') ? 'about' : 'contact'}.example.test`;
     const email = `fictional-${scenario.lang}-${scenario.page.includes('/about/') ? 'about' : 'contact'}@example.test`;
@@ -321,6 +323,12 @@ try {
     ]) assert.ok(mail.includes(expected), `${scenario.page} delivered message missing ${expected}\n${mail}`);
     console.log(`PASS ${scenario.page} -> /${scenario.lang}/contact: multipart contract and mock delivery verified`);
   }
+
+  await sendCdp('Page.navigate', { url: `${origin}/en/consultation/` });
+  assert.ok(await waitFor(`document.querySelector('[data-contact-preview]')`), 'consultation no-send preview form did not initialize');
+  const consultationForms = await evaluate(`({ direct: !!document.getElementById('direct-contact-form'), consultation: !!document.getElementById('consultation-form'), preview: !!document.querySelector('[data-contact-preview]') })`);
+  assert.deepEqual(consultationForms, { direct: false, consultation: false, preview: true }, 'local preview must not expose production submission forms on consultation');
+  console.log('PASS /en/consultation/ uses the no-send preview and exposes no production form.');
 
   assert.equal(captures.length, scenarios.length);
   assert.equal(deliveries.length, scenarios.length);
