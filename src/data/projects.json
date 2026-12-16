@@ -297,6 +297,14 @@
             {
               "label": "",
               "value": "HABITACIÓN FAMILIAR DE HOTEL / 50 m²"
+            },
+            {
+              "label": "CATEGORÍA",
+              "value": "Concurso"
+            },
+            {
+              "label": "UBICACIÓN",
+              "value": "Intercidec (2026)"
             }
           ]
         },
@@ -305,7 +313,11 @@
           "facts": [
             {
               "label": "CATEGORIA",
-              "value": "CONCURS INTERCIDEC 2026"
+              "value": "Concurs"
+            },
+            {
+              "label": "UBICACIÓ",
+              "value": "Intercidec (2026)"
             },
             {
               "label": "SERVEIS",
@@ -322,7 +334,11 @@
           "facts": [
             {
               "label": "CATEGORY",
-              "value": "INTERCIDEC 2026 COMPETITION"
+              "value": "Competition"
+            },
+            {
+              "label": "LOCATION",
+              "value": "Intercidec (2026)"
             },
             {
               "label": "SERVICES",
