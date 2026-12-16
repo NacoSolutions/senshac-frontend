@@ -5,7 +5,8 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "build": "bun run publish:og && bun --bun astro build && bun scripts/flatten-localized-404.mjs",
+    "build": "bun --bun astro build && bun scripts/flatten-localized-404.mjs",
+    "prebuild": "bun run publish:og && bun scripts/fetch-og-cards.mjs",
     "dev": "astro dev",
     "preview": "astro preview",
     "publish:og": "bun scripts/publish-og.mjs",
