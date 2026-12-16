@@ -1,0 +1,94 @@
+---
+import { SERVICE_VALUES, STAGE_VALUES } from '../utils/contact-form-model.mjs';
+const { lang = 'es' } = Astro.props;
+const copy = {
+  es: { title: '¿Con qué necesitas ayuda?', stage: '¿En qué punto estás?', name: 'Nombre*', email: 'Mail de contacto*', website: 'Web de tu empresa', phone: 'Teléfono habitual', message: 'Si quieres puedes contarnos más sobre tu negocio y proyecto', placeholder: 'Háblanos del tipo de negocio, los metros aproximados de tu local, la ubicación o los objetivos que quieres lograr.', privacy: 'Acepto la política de privacidad', newsletter: 'Quiero recibir comunicaciones y novedades por email (opcional)', submit: 'Enviar consulta de prueba', notice: 'Formulario de vista previa: esta prueba no envía ni guarda tus datos. No se contactará con nadie.', success: 'Prueba local completada. No se han enviado datos.', services: ['Branding espacial', 'Distribución y flujos operativos', 'Impacto visual', 'Experiencia de cliente', 'Selección de materiales y acabados', 'Mobiliario', 'Iluminación', 'Acompañamiento de obra y montaje', 'Otros'], stages: ['Abriendo mi primer espacio', 'Buscando o validando local', 'Con local para reformar', 'Restyling sin cambios de distribución', 'Escalando o abriendo nuevo punto', 'Necesito cambiar algo concreto', 'Quiero asesoramiento rápido', 'Otro'] },
+  ca: { title: 'Amb què et podem ajudar?', stage: 'En quin punt ets?', name: 'Nom*', email: 'Correu electrònic*', website: 'Web de la teva empresa', phone: 'Telèfon habitual', message: 'Si vols, explica’ns més sobre el teu negoci i projecte', placeholder: 'Parla’ns del tipus de negoci, els metres aproximats del local, la ubicació o els objectius que vols assolir.', privacy: 'Accepto la política de privacitat', newsletter: 'Vull rebre comunicacions i novetats per correu electrònic (opcional)', submit: 'Enviar consulta de prova', notice: 'Formulari de previsualització: aquesta prova no envia ni desa les teves dades. No contactarem ningú.', success: 'Prova local completada. No s’han enviat dades.', services: ['Branding espacial', 'Distribució i fluxos operatius', 'Impacte visual', 'Experiència de client', 'Selecció de materials i acabats', 'Mobiliari', 'Il·luminació', 'Acompanyament d’obra i muntatge', 'Altres'], stages: ['Obro el meu primer espai', 'Busco o valido un local', 'Local per reformar', 'Restyling sense canvis de distribució', 'Escalo o obro un nou punt', 'Necessito canviar una cosa concreta', 'Vull assessorament ràpid', 'Altres'] },
+  en: { title: 'What do you need help with?', stage: 'Where are you in the process?', name: 'Name*', email: 'Email*', website: 'Your business website', phone: 'Phone', message: 'Tell us more about your business and project (optional)', placeholder: 'Tell us about your business, approximate floor area, location, or goals.', privacy: 'I accept the privacy policy', newsletter: 'I’d like to receive email updates and news (optional)', submit: 'Send test enquiry', notice: 'Preview form: this test does not send or store your data. No one will be contacted.', success: 'Local test complete. No data was sent.', services: ['Spatial branding', 'Layout and operational flows', 'Visual impact', 'Customer experience', 'Materials and finishes', 'Furniture', 'Lighting', 'Site coordination and installation', 'Other'], stages: ['Opening my first space', 'Looking for or validating a location', 'Premises to renovate', 'Restyling without layout changes', 'Expanding or opening a new location', 'Need to change something specific', 'Looking for quick advice', 'Other'] },
+};
+const text = copy[lang] ?? copy.es;
+---
+<section class="shared-contact" aria-labelledby="shared-contact-title">
+  <h2 id="shared-contact-title">{text.title}</h2>
+  <p class="shared-contact__notice" role="note">{text.notice}</p>
+  <form data-contact-preview novalidate data-success-message={text.success} data-validation-message={lang === 'ca' ? 'Revisa el nom obligatori, un correu vàlid i l’acceptació de privacitat.' : lang === 'en' ? 'Please check the required name, valid email, and privacy acceptance.' : 'Revisa el nombre obligatorio, un email válido y la aceptación de privacidad.'}>
+    <fieldset><legend>{text.title}</legend><div class="shared-contact__chips">
+      {text.services.map((label, index) => <label class="shared-chip"><input type="checkbox" name="services" value={SERVICE_VALUES[index]} /><span>{label}</span></label>)}
+    </div></fieldset>
+    <fieldset><legend>{text.stage}</legend><input type="hidden" name="stage" value="" data-stage-value /><div class="shared-contact__chips">
+      {text.stages.map((label, index) => <button type="button" class="shared-chip" data-stage-option={STAGE_VALUES[index]} aria-pressed="false"><span>{label}</span></button>)}
+    </div></fieldset>
+    <div class="shared-contact__fields">
+      <label>{text.name}<input name="name" autocomplete="name" maxlength="200" required /></label>
+      <label>{text.email}<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+      <label>{text.website}<input name="website" type="url" autocomplete="url" maxlength="500" /></label>
+      <label>{text.phone}<input name="phone" type="tel" autocomplete="tel" maxlength="80" /></label>
+    </div>
+    <label class="shared-contact__message">{text.message}<textarea name="message" rows="4" maxlength="4000" placeholder={text.placeholder}></textarea></label>
+    <label class="shared-contact__consent"><input type="checkbox" name="privacy" value="accepted" required /><span>{text.privacy}</span></label>
+    <input type="hidden" name="newsletter_opt_in" value="false" data-newsletter-value />
+    <label class="shared-contact__consent"><input type="checkbox" data-newsletter-checkbox /><span>{text.newsletter}</span></label>
+    <button class="shared-contact__submit" type="submit">{text.submit}</button>
+    <p data-contact-status role="status" aria-live="polite" hidden></p>
+    <pre data-contact-payload hidden></pre>
+  </form>
+</section>
+<script>
+  import { contactPayload, validateContactPayload, toggleStage } from '../utils/contact-form-model.mjs';
+  document.querySelectorAll<HTMLFormElement>('[data-contact-preview]').forEach((form) => {
+    let selectedStage = '';
+    const stageInput = form.querySelector<HTMLInputElement>('[data-stage-value]');
+    const newsletterCheckbox = form.querySelector<HTMLInputElement>('[data-newsletter-checkbox]');
+    const newsletterValue = form.querySelector<HTMLInputElement>('[data-newsletter-value]');
+    form.querySelectorAll<HTMLButtonElement>('[data-stage-option]').forEach((button) => button.addEventListener('click', () => {
+      selectedStage = toggleStage(selectedStage, button.dataset.stageOption || '');
+      if (stageInput) stageInput.value = selectedStage;
+      form.querySelectorAll<HTMLButtonElement>('[data-stage-option]').forEach((option) => {
+        const active = option.dataset.stageOption === selectedStage;
+        option.setAttribute('aria-pressed', String(active));
+        option.dataset.selected = String(active);
+      });
+    }));
+    newsletterCheckbox?.addEventListener('change', () => { if (newsletterValue) newsletterValue.value = String(Boolean(newsletterCheckbox.checked)); });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-contact-status]');
+      const output = form.querySelector<HTMLElement>('[data-contact-payload]');
+      const payload = contactPayload(new FormData(form));
+      const invalid = form.querySelector<HTMLElement>(':invalid');
+      if (invalid || !validateContactPayload(payload)) {
+        status?.removeAttribute('hidden');
+        if (status) status.textContent = form.dataset.validationMessage || 'Please check the required name, valid email, and privacy acceptance.';
+        invalid?.focus();
+        return;
+      }
+      if (status) status.textContent = form.dataset.successMessage || 'Local test complete. No data was sent.';
+      status?.removeAttribute('hidden');
+      if (output) { output.textContent = JSON.stringify(payload, null, 2); output.hidden = false; }
+    });
+  });
+</script>
+<style>
+  .shared-contact { padding: clamp(1.25rem, 3vw, 2.5rem); color: #24231f; background: #e8e4dc; border-radius: 1.5rem; }
+  .shared-contact h2 { margin-top: 0; }
+  .shared-contact__notice { padding: .8rem 1rem; border-inline-start: 3px solid #8a4c30; background: #f7f4ed; }
+  .shared-contact fieldset { margin: 1.5rem 0; padding: 0; border: 0; }
+  .shared-contact legend { margin-bottom: .75rem; font-weight: 600; }
+  .shared-contact__chips { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .shared-chip { display: inline-flex; cursor: pointer; }
+  .shared-chip input { position: absolute; opacity: 0; }
+  .shared-chip span { display: block; padding: .5rem .85rem; border: 1px solid #48443f; border-radius: 999px; background: transparent; }
+  .shared-chip input:checked + span, button.shared-chip[aria-pressed="true"] span { color: #fff; background: #34312d; }
+  .shared-chip input:focus-visible + span, button.shared-chip:focus-visible { outline: 3px solid #8a4c30; outline-offset: 3px; }
+  button.shared-chip { padding: 0; border: 0; background: transparent; font: inherit; }
+  button.shared-chip[aria-pressed="false"] { opacity: .8; }
+  .shared-contact__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .shared-contact__fields label, .shared-contact__message { display: grid; gap: .4rem; }
+  .shared-contact input:not([type="checkbox"]), .shared-contact textarea { box-sizing: border-box; width: 100%; padding: .75rem; border: 1px solid #6b665f; border-radius: .45rem; color: inherit; background: #f7f4ed; font: inherit; }
+  .shared-contact__message { margin-top: 1rem; }
+  .shared-contact__consent { display: flex; gap: .7rem; align-items: flex-start; margin-top: 1rem; }
+  .shared-contact__consent input { margin-top: .25rem; }
+  .shared-contact__submit { margin-top: 1.5rem; padding: .8rem 1.2rem; border: 1px solid currentColor; border-radius: 999px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+  .shared-contact :focus-visible { outline: 3px solid #8a4c30; outline-offset: 3px; }
+  @media (max-width: 600px) { .shared-contact__fields { grid-template-columns: minmax(0, 1fr); } }
+</style>
