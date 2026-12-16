@@ -48,7 +48,7 @@ const photoLayer = isHomePage
       : route === 'contact' || route === 'consultation'
         ? {}
         : isProjectIndex
-          ? { scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%)' }
+          ? { scrim: 'transparent', blur: 8 }
           : null;
 const bodyClasses = {
   'homepage-backdrop': isHomePage,

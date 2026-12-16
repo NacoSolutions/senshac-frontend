@@ -8,9 +8,7 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params;
-// Only facts already published on the project cards are used: location and category by label; nothing is derived.
-// A stored ALL-CAPS location is shown capitalized by word; categories stay as stored (the label style uppercases them anyway).
-// Missing facts show a dash (and "not available" for assistive tech) and always sort last; there is no year column because the content has no verified years.
+// Only localized facts are used; missing values are never inferred from project prose.
 const calm = (value) => (value && value === value.toUpperCase()
   ? value.toLocaleLowerCase(lang).replace(/(^|[\s,/-])(\p{L})/gu, (_, sep, ch) => sep + ch.toLocaleUpperCase(lang))
   : value);
@@ -18,21 +16,23 @@ const factFor = (project, pattern) => project.details[lang].facts.find((fact) =>
 const rows = projectList.map((project) => ({
   project,
   location: calm(factFor(project, /^(LOCATION|UBICACI[ÓO]N?|UBICACIÓ)$/i)),
-  type: factFor(project, /^CATEGOR/i),
+  type: calm(factFor(project, /^CATEGOR/i)),
+  area: factFor(project, /^(AREA|ÀREA|ÁREA)$/i),
 }));
 const page = pageFor({ lang, route: `/${lang}/projects/`, title: indexCopy.title[lang], description: indexCopy.description[lang] });
 const columns = [
   { key: 'project', label: indexCopy.columns.project[lang] },
   { key: 'location', label: indexCopy.columns.location[lang] },
   { key: 'type', label: indexCopy.columns.type[lang] },
+  { key: 'area', label: indexCopy.columns.area[lang] },
 ];
 ---
 <PageLayout page={page}>
   <main id="main" class="project-index">
     <h1 class="sr-only">{indexCopy.title[lang]}</h1>
-    <table class="project-index__table" data-project-index data-asc={indexCopy.sorted.asc[lang]} data-desc={indexCopy.sorted.desc[lang]}>
+    <table class="project-index__table" data-project-index data-asc={indexCopy.sorted.asc[lang]} data-desc={indexCopy.sorted.desc[lang]} data-neutral={indexCopy.sorted.neutral[lang]}>
       <caption class="sr-only">{indexCopy.caption[lang]}</caption>
-      <colgroup><col class="project-index__col-project" /><col class="project-index__col-location" /><col class="project-index__col-type" /></colgroup>
+      <colgroup><col class="project-index__col-project" /><col class="project-index__col-location" /><col class="project-index__col-type" /><col class="project-index__col-area" /></colgroup>
       <thead>
         <tr>
           {columns.map(({ key, label }) => (
@@ -40,7 +40,7 @@ const columns = [
               <button type="button" class="project-index__sort" data-sort={key}>
                 <span>{label}</span>
                 <svg class="project-index__sort-icon" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path class="up" d="M6 13.5V3M2.5 6.5L6 3l3.5 3.5" /><path class="down" d="M6 2.5V13M2.5 9.5L6 13l3.5-3.5" />
+                  <path class="up" d="M6 13.5V3M2.5 6.5L6 3l3.5 3.5" /><path class="down" d="M6 2.5V13M2.5 9.5L6 13l3.5-3.5" /><path class="neutral" d="M2.5 8h7" />
                 </svg>
               </button>
             </th>
@@ -48,7 +48,7 @@ const columns = [
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ project, location, type }) => (
+        {rows.map(({ project, location, type, area }) => (
           <tr class="project-index__row">
             <th scope="row" data-column="project" data-value={project.title}>
               <a class="project-index__link" href={`/${lang}/projects/${project.slug}/`}>
@@ -56,7 +56,7 @@ const columns = [
               </a>
               <svg class="project-index__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M7 7h10v10" /></svg>
             </th>
-            {[['location', location], ['type', type]].map(([key, value]) => (
+            {[['location', location], ['type', type], ['area', area]].map(([key, value]) => (
               <td data-column={key} data-value={value ?? ''} data-missing={value ? undefined : ''}>
                 {value ?? (<><span aria-hidden="true">—</span><span class="sr-only">{indexCopy.missing[lang]}</span></>)}
               </td>
@@ -65,19 +65,21 @@ const columns = [
         ))}
       </tbody>
     </table>
-    <p class="sr-only" role="status" data-project-index-status></p>
+    <p class="sr-only" role="status" aria-live="polite" data-project-index-status></p>
   </main>
 </PageLayout>
 <script>
-  // Progressive enhancement: the table is complete and navigable without script; this only reorders rows.
+  // Progressive enhancement: the complete table remains available without script.
   const table = document.querySelector<HTMLTableElement>('[data-project-index]');
   if (table) {
     const status = document.querySelector('[data-project-index-status]');
     const collator = new Intl.Collator(document.documentElement.lang || undefined, { sensitivity: 'base', numeric: true });
     const body = table.tBodies[0];
     const original = [...body.rows];
+    let activeKey: string | null = null;
+    let direction: 'ascending' | 'descending' | 'none' | null = null;
     const value = (row: HTMLTableRowElement, key: string) => row.querySelector<HTMLElement>(`[data-column="${key}"]`)?.dataset.value ?? '';
-    // Table cells cannot be covered by one stretched link in every browser, so a click on any cell forwards (with modifiers) to the row link.
+    // Table cells cannot be covered by one stretched link in every browser, so clicks on any cell forward to its row link.
     body.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
       const link = target.closest('tr')?.querySelector<HTMLAnchorElement>('.project-index__link');
@@ -88,16 +90,25 @@ const columns = [
       button.addEventListener('click', () => {
         const header = button.closest('th')!;
         const key = button.dataset.sort!;
-        const direction = header.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        direction = activeKey !== key ? 'ascending' : direction === null ? 'ascending' : direction === 'ascending' ? 'descending' : direction === 'descending' ? 'none' : 'ascending';
+        activeKey = key;
         table.querySelectorAll('thead th').forEach((th) => th.removeAttribute('aria-sort'));
         header.setAttribute('aria-sort', direction);
-        const sign = direction === 'ascending' ? 1 : -1;
-        [...original].sort((a, b) => {
-          const [x, y] = [value(a, key), value(b, key)];
-          if (!x !== !y) return x ? -1 : 1; // missing values always last
-          return (collator.compare(x, y) * sign) || collator.compare(value(a, 'project'), value(b, 'project')) || original.indexOf(a) - original.indexOf(b);
-        }).forEach((row) => body.append(row));
-        if (status) status.textContent = `${button.textContent?.trim()}: ${direction === 'ascending' ? table.dataset.asc : table.dataset.desc}`;
+        if (direction === 'none') {
+          original.forEach((row) => body.append(row));
+        } else {
+          const sign = direction === 'ascending' ? 1 : -1;
+          [...original].sort((a, b) => {
+            const [x, y] = [value(a, key), value(b, key)];
+            if (!x !== !y) return x ? -1 : 1;
+            if (!x && !y) return original.indexOf(a) - original.indexOf(b);
+            const comparison = key === 'area'
+              ? Number(x.match(/[\d.,]+/u)?.[0]?.replace(',', '.')) - Number(y.match(/[\d.,]+/u)?.[0]?.replace(',', '.'))
+              : collator.compare(x, y);
+            return (comparison * sign) || original.indexOf(a) - original.indexOf(b);
+          }).forEach((row) => body.append(row));
+        }
+        if (status) status.textContent = `${button.textContent?.trim()}: ${direction === 'ascending' ? table.dataset.asc : direction === 'descending' ? table.dataset.desc : table.dataset.neutral}`;
       });
     });
   }
@@ -116,14 +127,14 @@ const columns = [
   }
 
   .project-index__table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-  .project-index__col-project { width: 38%; }
-  .project-index__col-location { width: 31%; }
-  .project-index__col-type { width: 31%; }
+  .project-index__col-project { width: 34%; }
+  .project-index__col-location { width: 25%; }
+  .project-index__col-type { width: 25%; }
+  .project-index__col-area { width: 16%; }
 
   .project-index__table th,
-  .project-index__table td { padding: 0; text-align: start; font-weight: 400; vertical-align: baseline; overflow-wrap: break-word; }
+  .project-index__table td { padding: 0; text-align: start; font-weight: 400; vertical-align: baseline; overflow-wrap: anywhere; }
 
-  /* Column headers: real buttons with a visible sort affordance; the active column is fully opaque and shows one arrow. */
   .project-index__table thead th { padding-block: 0 0.25rem; border-bottom: 1px solid rgb(255 255 255 / 30%); }
   .project-index__sort {
     display: inline-flex;
@@ -149,11 +160,11 @@ const columns = [
   .project-index__sort:hover { opacity: 1; }
   .project-index__sort:focus-visible { outline: 2px solid #fff; outline-offset: 2px; opacity: 1; }
   .project-index__sort:hover span { text-decoration: underline; text-underline-offset: 0.25em; }
-  /* One directional arrow, only on the active column; the slot stays reserved so labels do not shift. */
+  .project-index__table thead th[data-column="type"] .project-index__sort { text-transform: none; letter-spacing: normal; }
   .project-index__sort-icon { flex: none; width: 0.6rem; height: 0.8rem; }
   .project-index__sort-icon path { display: none; }
   [aria-sort] .project-index__sort { opacity: 1; }
-  [aria-sort="ascending"] .up, [aria-sort="descending"] .down { display: inline; }
+  [aria-sort="ascending"] .up, [aria-sort="descending"] .down, [aria-sort="none"] .neutral { display: inline; }
 
   .project-index__row { position: relative; cursor: pointer; border-bottom: 1px solid rgb(255 255 255 / 20%); transition: background-color 200ms var(--site-ease); }
   .project-index__row:hover,
@@ -161,10 +172,8 @@ const columns = [
   .project-index__table tbody th,
   .project-index__table tbody td { padding-block: 0.8125rem; padding-inline-end: 0.5rem; font-size: 0.875rem; line-height: var(--type-leading-compact); }
   .project-index__table tbody td { opacity: 0.85; }
-  .project-index__table tbody td[data-column="type"] { text-transform: uppercase; letter-spacing: 0.02em; }
   .project-index__table tbody td[data-missing] { opacity: 0.55; }
 
-  /* The project link covers its own cell; clicks on the other cells are forwarded to it by the script. */
   .project-index__link { color: inherit; text-decoration: none; }
   .project-index__link::after { content: ""; position: absolute; inset: 0; }
   .project-index__link:focus-visible { outline: none; }
@@ -180,11 +189,25 @@ const columns = [
 
   .project-index__arrow { display: none; }
 
+  @media (max-width: 480px) {
+    .project-index__col-project { width: 31%; }
+    .project-index__col-location { width: 23%; }
+    .project-index__col-type { width: 25%; }
+    .project-index__col-area { width: 21%; }
+    .project-index__table thead th { padding-block-end: 0.125rem; }
+    .project-index__sort { gap: 0.125rem; min-height: 2rem; padding-inline: 0.125rem; margin-inline-start: -0.125rem; font-size: 0.6rem; letter-spacing: 0.02em; }
+    .project-index__sort-icon { width: 0.45rem; height: 0.65rem; }
+    .project-index__table tbody th,
+    .project-index__table tbody td { padding-block: 0.625rem; padding-inline-end: 0.25rem; font-size: 0.7rem; line-height: 1.25; }
+    .project-index__name { font-size: 0.78rem; }
+  }
+
   @media (min-width: 768px) {
+    .project-index__col-project { width: 36%; }
+    .project-index__col-location { width: 26%; }
+    .project-index__col-type { width: 24%; }
+    .project-index__col-area { width: 14%; }
     .project-index__table tbody th, .project-index__table tbody td { padding-inline-end: 0.75rem; }
-    .project-index__col-project { width: 40%; }
-    .project-index__col-location { width: 32%; }
-    .project-index__col-type { width: 28%; }
     .project-index__arrow { display: block; position: absolute; inset-inline-end: 1rem; top: 50%; pointer-events: none; width: 1rem; height: 1rem; margin-top: -0.5rem; opacity: 0.6; transition: transform 200ms var(--site-ease), opacity 200ms var(--site-ease); }
     .project-index__row:hover .project-index__arrow,
     .project-index__row:focus-within .project-index__arrow { opacity: 1; transform: translate(0.15rem, -0.15rem); }

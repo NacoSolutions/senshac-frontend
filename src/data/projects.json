@@ -30,6 +30,11 @@
         "es": "Tipo",
         "ca": "Tipus",
         "en": "Type"
+      },
+      "area": {
+        "es": "Superficie (m²)",
+        "ca": "Superfície (m²)",
+        "en": "Area (m²)"
       }
     },
     "missing": {
@@ -47,12 +52,17 @@
         "es": "orden descendente",
         "ca": "ordre descendent",
         "en": "sorted descending"
+      },
+      "neutral": {
+        "es": "orden original",
+        "ca": "ordre original",
+        "en": "original order"
       }
     },
     "caption": {
-      "es": "Proyectos de Sens*hac. Ordena por proyecto, ubicación o tipo.",
-      "ca": "Projectes de Sens*hac. Ordena per projecte, ubicació o tipus.",
-      "en": "Sens*hac projects. Sort by project, location or type."
+      "es": "Proyectos de Sens*hac. Ordena por proyecto, ubicación, tipo o superficie.",
+      "ca": "Projectes de Sens*hac. Ordena per projecte, ubicació, tipus o superfície.",
+      "en": "Sens*hac projects. Sort by project, location, type or area."
     }
   },
   "projects": [
