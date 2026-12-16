@@ -2,6 +2,7 @@
 interface Props {
   id: string;
   class?: string;
+  ariaLabel?: string;
   poster?: string;
   autoplay?: boolean;
   controls?: boolean;
@@ -13,6 +14,7 @@ interface Props {
 const {
   id,
   class: className,
+  ariaLabel,
   poster,
   autoplay = false,
   controls = false,
@@ -32,6 +34,7 @@ const manifest = `${baseUrl}/videos/${cleanId}/master.m3u8`;
 <video
   data-hls-manifest={manifest}
   class={className}
+  aria-label={ariaLabel}
   poster={poster}
   autoplay={autoplay}
   controls={controls}

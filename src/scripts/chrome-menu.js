@@ -1,6 +1,7 @@
 // Single Alpine runtime for chrome controls: language menu and Auto/Light/Dark theme.
 // Imported once from Header.astro; do not import 'alpinejs' anywhere else.
 import Alpine from 'alpinejs';
+import { contactPreviewForm } from './contact-preview-form.js';
 
 const THEME_KEY = 'senshac-theme';
 const THEME_ATTRIBUTE = 'data-chrome-theme';
@@ -104,6 +105,7 @@ Alpine.data('chromeMenu', () => ({
   },
 }));
 
+Alpine.data('contactPreviewForm', contactPreviewForm);
 if (!window.Alpine) {
   window.Alpine = Alpine;
   Alpine.start();

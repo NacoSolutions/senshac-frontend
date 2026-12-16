@@ -1,0 +1,127 @@
+---
+import R2Video from './R2Video.astro';
+import copyByLocale from '../data/about-copy.json';
+import SharedContactForm from './SharedContactForm.astro';
+const { lang = 'es' } = Astro.props;
+const text = copyByLocale[lang] ?? copyByLocale.es;
+const contactUrl = `/${lang}/contact/`;
+const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
+
+---
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:text-white focus:px-4 focus:py-2">{lang === 'ca' ? 'Ves al contingut' : lang === 'en' ? 'Skip to content' : 'Saltar al contenido'}</a>
+<main class="about-page" id="main">
+  <section class="about-hero editorial-shell-wide" aria-labelledby="about-title">
+    <div class="about-hero__rail">
+      <p class="about-eyebrow">{text.eyebrow}</p>
+      <h1 id="about-title">{text.title}</h1>
+    </div>
+    <div class="about-hero__copy">
+      <p class="about-lead">{text.lead}</p>
+      <p>{text.intro}</p>
+    </div>
+  </section>
+
+  <div class="about-media editorial-shell-wide">
+    <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={true} preload="none" class="about-video" />
+    <span class="about-media__caption">{text.videoLabel}</span>
+  </div>
+
+  <section class="about-section editorial-shell-wide" aria-labelledby="mission-title">
+    <div class="about-rail"><h2 id="mission-title">{text.missionTitle}</h2></div>
+    <div class="about-content"><p class="about-lead">{text.mission}</p></div>
+  </section>
+
+  <section class="about-section editorial-shell-wide" aria-labelledby="objectives-title">
+    <div class="about-rail"><h2 id="objectives-title">{text.objectivesTitle}</h2></div>
+    <div class="about-content about-objectives">
+      {text.objectives.map((item, index) => <article class="about-objective"><span class="about-index">0{index + 1}</span><div><h3>{item.title}</h3><p>{item.body}</p></div></article>)}
+    </div>
+  </section>
+
+  <section class="about-bio editorial-shell-wide" aria-labelledby="bio-title">
+    <div class="about-rail about-bio__aside"><p class="about-index">Sens*hac</p><p>{text.founder}</p></div>
+    <div class="about-content"><h2 id="bio-title">{text.bioTitle}</h2>{text.bio.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<h3>{text.trajectoryTitle}</h3>{text.trajectory.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<aside class="about-note"><h3>{text.bioNoteTitle}</h3><p>{text.bioNote}</p></aside></div>
+  </section>
+
+  <section class="about-section editorial-shell-wide" aria-labelledby="awards-title">
+    <div class="about-rail"><h2 id="awards-title">{text.awardsTitle}</h2></div>
+    <div class="about-content about-awards">{text.awards.map((award, index) => <p><span class="about-index">0{index + 1}</span>{award}</p>)}</div>
+  </section>
+
+  <section class="about-process editorial-shell-wide" aria-labelledby="process-title">
+    <div class="about-process__heading"><p class="about-index">01 / 05</p><h2 id="process-title">{text.processTitle}</h2><p>{text.processIntro}</p></div>
+    <div class="about-process__track" data-process-carousel>
+      {text.phases.map((phase, index) => <article class="about-phase" data-phase={index} aria-current={index === 0 ? 'step' : undefined}><p class="about-index">{phase.number}</p><h3>{phase.title}</h3><p>{phase.body}</p></article>)}
+    </div>
+    <div class="about-process__controls" aria-label={lang === 'ca' ? 'Controls del procés' : lang === 'en' ? 'Process controls' : 'Controles del proceso'}>
+      <button type="button" data-phase-prev aria-label={lang === 'ca' ? 'Pas anterior' : lang === 'en' ? 'Previous phase' : 'Fase anterior'}>←</button>
+      <span data-phase-counter>01 / 05</span>
+      <button type="button" data-phase-next aria-label={lang === 'ca' ? 'Pas següent' : lang === 'en' ? 'Next phase' : 'Fase siguiente'}>→</button>
+    </div>
+  </section>
+
+  <section class="about-closing editorial-shell-wide">
+    <div class="about-rail"><p class="about-index">Sens*hac</p></div>
+    <div class="about-content"><h2>{text.closingTitle}</h2><p>{text.closing}</p><a class="about-contact-link" href={contactUrl}>{text.contact} ↗</a></div>
+  </section>
+  {showContactPreview && <div class="editorial-shell-wide about-preview-contact"><SharedContactForm lang={lang} /></div>}
+</main>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-process-carousel]').forEach((track) => {
+    const cards = [...track.querySelectorAll<HTMLElement>('[data-phase]')];
+    const root = track.closest('.about-process');
+    const counter = root?.querySelector<HTMLElement>('[data-phase-counter]');
+    let active = 0;
+    const show = (next: number) => {
+      active = (next + cards.length) % cards.length;
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      track.scrollTo({ left: cards[active]?.offsetLeft ?? 0, behavior });
+      cards.forEach((card, index) => { card.dataset.active = String(index === active); card.toggleAttribute('aria-current', index === active); if (index === active) card.setAttribute('aria-current', 'step'); else card.removeAttribute('aria-current'); });
+      if (counter) counter.textContent = `${String(active + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+    };
+    root?.querySelector('[data-phase-prev]')?.addEventListener('click', () => show(active - 1));
+    root?.querySelector('[data-phase-next]')?.addEventListener('click', () => show(active + 1));
+    show(0);
+  });
+</script>
+<style>
+  .about-page { color: #24231f; background: #f5f3ee; padding: clamp(4rem, 9vw, 8rem) 0; }
+  .about-hero, .about-section, .about-bio, .about-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(3rem, 7vw, 7rem); border-bottom: 1px solid rgba(36,35,31,.24); }
+  .about-hero { padding-top: 1rem; }
+  .about-hero__rail h1 { margin: .5rem 0 0; font-size: clamp(2.4rem, 5vw, 5rem); }
+  .about-eyebrow, .about-index, .about-media__caption { font: 500 .75rem/1.5 var(--font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; }
+  .about-eyebrow { margin: 0; }
+  .about-lead { font-size: clamp(1.3rem, 2.4vw, 2.1rem); line-height: 1.28; }
+  .about-hero__copy p, .about-content p, .about-bio p { max-width: 62ch; line-height: 1.75; }
+  .about-media { padding-block: 0 3rem; }
+  .about-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #d7d2ca; object-fit: cover; border-radius: 1.25rem; }
+  .about-media__caption { display: block; padding-top: .75rem; }
+  .about-rail h2, .about-process h2, .about-bio h2, .about-closing h2 { margin: 0; font-size: clamp(1.35rem, 2vw, 2rem); text-transform: uppercase; }
+  .about-objectives { display: grid; gap: 1.5rem; }
+  .about-objective { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(36,35,31,.18); }
+  .about-objective h3, .about-phase h3 { margin: 0 0 .75rem; font-size: 1.2rem; }
+  .about-objective p, .about-phase p { margin: 0; }
+  .about-bio__aside p { max-width: 15rem; }
+  .about-note { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(36,35,31,.3); }
+  .about-note h3 { font-size: 1rem; }
+  .about-awards > p { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding-block: .9rem; border-bottom: 1px solid rgba(36,35,31,.18); }
+  .about-process { padding-block: clamp(3rem, 7vw, 7rem); }
+  .about-process__heading { max-width: 48rem; margin-bottom: 2rem; }
+  .about-process__heading h2 { margin-block: .75rem; }
+  .about-process__track { display: grid; grid-template-columns: repeat(5, minmax(13rem, 1fr)); gap: 1rem; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; padding: .5rem 0 1.5rem; }
+  .about-phase { min-height: 14rem; padding: 1.5rem; background: #e8e4dc; border-radius: 1.25rem; scroll-snap-align: start; opacity: .58; transition: opacity .2s ease, transform .2s ease; }
+  .about-phase[data-active="true"] { opacity: 1; transform: translateY(-.25rem); }
+  .about-phase .about-index { margin: 0 0 2.5rem; }
+  .about-process__controls { display: flex; align-items: center; gap: 1.5rem; }
+  .about-process__controls button { width: 2.75rem; height: 2.75rem; border: 1px solid currentColor; border-radius: 50%; background: transparent; cursor: pointer; }
+  .about-process__controls button:focus-visible, .about-contact-link:focus-visible { outline: 3px solid #8a4c30; outline-offset: 4px; }
+  .about-closing { border-bottom: 0; }
+  .about-contact-link { display: inline-block; margin-top: 1rem; padding: .85rem 1.2rem; border: 1px solid currentColor; border-radius: 999px; color: inherit; text-decoration: none; }
+  @media (max-width: 767px) {
+    .about-page { padding-top: 3rem; }
+    .about-hero, .about-section, .about-bio, .about-closing { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .about-process__track { grid-template-columns: repeat(5, minmax(80vw, 1fr)); }
+    .about-phase { min-height: 12rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .about-phase { transition: none; } }
+</style>
