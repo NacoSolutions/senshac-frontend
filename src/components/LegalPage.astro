@@ -28,7 +28,7 @@ const { title, titleId } = Astro.props;
   }
 
   .legal-page__section {
-    padding: clamp(7rem, 12vh, 9rem) 0 clamp(2rem, 5vh, 4rem);
+    padding: clamp(7rem, 12vh, 9rem) 0 3rem;
   }
 
   .legal-page__shell {
@@ -91,6 +91,7 @@ const { title, titleId } = Astro.props;
   }
 
   @media (max-width: 640px) {
+    .legal-page__section { padding-bottom: 2.5rem; }
     .legal-page__card { border-radius: 1.25rem; }
   }
 </style>
