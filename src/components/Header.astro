@@ -67,6 +67,7 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     margin-inline: auto;
     align-content: center;
     padding-block: 0;
+    top: 10px;
     color: inherit;
     font: 400 1rem/1.5 "Sinteca", system-ui, sans-serif;
     transition: color var(--chrome-transition-duration, 400ms) var(--site-ease);
@@ -75,13 +76,13 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
   .site-header .brand-mark {
     grid-column: 1 / 4;
     justify-self: start;
-    display: inline;
+    display: block;
     flex-shrink: 0;
     font-family: "Sinteca", sans-serif;
     font-size: var(--type-wordmark-size);
     font-weight: 700;
     letter-spacing: var(--type-wordmark-tracking);
-    line-height: 0.62;
+    line-height: 1;
     color: inherit;
     white-space: nowrap;
     vertical-align: middle;
@@ -89,7 +90,7 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
 
   .site-header :global(.brand-mark > span:not(.brand-mark__star)) {
     display: inline-block;
-    transform: translateY(-3.4px);
+    transform: translateY(var(--wordmark-baseline-shift, -0.28em));
   }
 
   .site-header :global(.brand-mark__star) {
@@ -129,7 +130,7 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
   .site-header--theme > .header-nav { grid-column: 6 / 11; }
 
   @media (max-width: 900px) {
-    .site-header { width: var(--page-shell-width); }
+    .site-header { width: var(--page-shell-width); top: 9px; }
     .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0; row-gap: 0; }
     .site-header > .brand-mark { grid-column: 1; grid-row: 1; }
     .site-header > .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin-bottom: 0; }
@@ -138,23 +139,7 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
     .site-header--theme > .header-nav { grid-column: 1 / -1; }
     .header-nav { justify-content: space-evenly; gap: 0; }
     .header-nav a { min-height: 2.75rem; font-size: clamp(0.625rem, 2.8vw, 0.72rem); letter-spacing: 0.035em; }
-    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.1px); }
     .header-nav a span { transform: none; }
-  }
-
-  /* Two-row wordmark baseline follows its clamped font size; tiers match measured
-     offsets to the language label baseline. */
-  @media (max-width: 413px) {
-    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(0.6px); }
-  }
-
-  @media (max-width: 374px) {
-    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(1.2px); }
-    .header-nav a span { transform: none; }
-  }
-
-  @media (max-width: 340px) {
-    .site-header :global(.brand-mark > span:not(.brand-mark__star)) { transform: translateY(2.6px); }
   }
 
   @media (prefers-reduced-motion: reduce) {
