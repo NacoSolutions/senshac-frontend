@@ -17,7 +17,7 @@
 	--type-accordion-title: clamp(1.2rem, 1.8vw, 1.625rem);
 	--type-service-card-title: clamp(1.2rem, 1.75vw, 1.625rem);
 	--type-faq: clamp(1.05rem, 1.35vw, 1.25rem);
-	--type-form-page-title: clamp(2.25rem, 3.6vw, 3.75rem);
+	--type-form-page-title: clamp(1.875rem, 3.333vw, 3rem);
 	--type-form-control-size: 1rem;
 	--type-caption: 0.875rem;
 	--type-label: 0.8125rem;
