@@ -20,10 +20,6 @@ const { lang, label, links } = Astro.props;
 
 <style>
   .lang-dropdown { position: relative; }
-  .lang-trigger > span,
-  .lang-trigger svg { transform: translateY(9px); }
-  .lang-trigger[aria-expanded="true"] svg { transform: translateY(9px) rotate(180deg); }
-
   .lang-trigger {
     display: inline-flex;
     align-items: center;
@@ -113,9 +109,6 @@ const { lang, label, links } = Astro.props;
 
   @media (max-width: 900px) {
     .lang-trigger { font-size: 0.75rem; letter-spacing: 0.04em; }
-    .lang-trigger > span,
-    .lang-trigger svg { transform: translateY(12px); }
-    .lang-trigger[aria-expanded="true"] svg { transform: translateY(12px) rotate(180deg); }
   }
 
   @media (prefers-reduced-motion: reduce) {
