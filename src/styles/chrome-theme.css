@@ -4,8 +4,11 @@
   /* Top inset for header and footer: base spacing scaled by the golden ratio (~1.618). */
   --chrome-golden-ratio: 1.618;
   --chrome-golden-inset: calc(var(--chrome-vertical-space) * var(--chrome-golden-ratio));
+  /* Shared outer chrome sizes; footer derives from the header at every breakpoint. */
+  --chrome-header-size: 5rem;
+  --chrome-footer-size: calc(var(--chrome-header-size) / var(--chrome-golden-ratio));
   /* Compact footer height reserved at the bottom of the first viewport (home, projects); PageLayout replaces it with the measured value. */
-  --chrome-footer-height: 5rem;
+  --chrome-footer-height: var(--chrome-footer-size);
   --chrome-header-top-inset: var(--chrome-golden-inset);
   /* Measured header height (PageLayout.astro). Backdrops and the story start below the opaque header. */
   --chrome-header-height: 0px;
@@ -57,6 +60,10 @@
   --frost-error-fg: rgb(130 24 26);
   --frost-error-border: rgb(255 162 162);
   --frost-error-bg: rgb(254 242 242 / 80%);
+}
+
+@media (max-width: 900px) {
+  :root { --chrome-header-size: 7.5rem; }
 }
 
 :root[data-chrome-theme='dark'] {
