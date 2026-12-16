@@ -10,7 +10,7 @@ interface Props {
   mobilePosition?: string;
   version?: string;
   blur?: number;
-  treatment?: 'contact';
+  treatment?: 'content';
 }
 
 const {
@@ -25,7 +25,7 @@ const {
   treatment,
 } = Astro.props;
 
-const resolvedBlur = blur ?? (treatment === 'contact' ? 4 : 0);
+const resolvedBlur = blur ?? (treatment === 'content' ? 4 : 0);
 ---
 <div
   class="photo-backdrop-layer"
