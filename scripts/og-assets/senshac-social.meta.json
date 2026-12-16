@@ -1,9 +1,9 @@
 {
-  "note": "Rendered by scripts/generate-og.mjs from a locally licensed Sinteca file. Static raster; no font data or outlines are published.",
+  "note": "Rendered by scripts/generate-og.mjs from locally licensed Sinteca Regular and Semibold files (tagline Semibold, headline Regular). Static raster; no font data or outlines are published.",
   "copy": {
-    "eyebrow": "Space, Brand Identity & Strategy.",
-    "headline": "We design spaces for brands with something to say."
+    "eyebrow": "We translate your brand into space.",
+    "headline": "Interiors that speak, captivate, and work."
   },
-  "copySha256": "7b3c1cc8fc14372bd1331d3e5f746b5617814c41065f887d154f8039ceb84153",
-  "pngSha256": "3a6283a33cf9f611bf25634d46b79ee452287d10c6f98281b14e725ad1aa0cde"
+  "copySha256": "388d1efefd877d0881e32e82ce843ade9d16a1e1b210de623b9b1b7240dcb7fe",
+  "pngSha256": "2ff1748a314d398f8914e0fe8fb607ce110e7400ed37b58fac779483b7a2ce13"
 }
