@@ -55,11 +55,11 @@ const photoLayer = isHomePage
   : isNotFound
     ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.58) 52%, rgba(0, 0, 0, 0.76) 100%)', position: 'center 54%', mobilePosition: '58% center' }
     : isLegalPage
-      ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgb(0 0 0 / 46%) 0%, rgb(0 0 0 / 56%) 52%, rgb(0 0 0 / 76%) 100%)', mobilePosition: '58% center' }
+      ? { image: HOME_PHOTO, width: 1280, height: 1920, treatment: 'contact', mobilePosition: '58% center' }
       : route === 'contact' || route === 'consultation'
-        ? { blur: 4 }
+        ? { treatment: 'contact' }
         : isProjectIndex
-          ? { scrim: 'transparent', blur: 8 }
+          ? { treatment: 'contact' }
           : null;
 const bodyClasses = {
   'homepage-backdrop': isHomePage,
