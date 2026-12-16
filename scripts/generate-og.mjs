@@ -1,25 +1,32 @@
 // EXPLICIT, MANUAL regeneration of the social card. Not part of `bun run build`, and not run in CI.
 //
-//   OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf bun run og:regenerate
+//   OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf OG_SINTECA_SEMIBOLD_FILE=/path/to/Sinteca-Semibold.otf bun run og:regenerate
 //
-// Requires a locally installed, licensed Sinteca Regular OTF/TTF. There is no auto-fetch, no network
-// and no committed font binary. The text is rendered straight to PNG; no outlines or font data are
-// written. Output: scripts/og-assets/senshac-social.png + senshac-social.meta.json. Review the PNG,
-// then commit both. The wordmark is composited from the existing scripts/og-assets/brand-artwork.inc.svg.
+// Requires locally licensed Sinteca Regular and Semibold OTF/TTF files. No fonts are fetched or
+// committed. The tagline uses Semibold; the headline uses Regular. Text is rasterized directly, so
+// no font data or outlines are published. Review the PNG and metadata before committing both.
 import { readFile, writeFile } from 'node:fs/promises';
 import { Resvg } from '@resvg/resvg-js';
 import { create } from 'fontkitten';
 import { WIDTH, HEIGHT, copyHash, currentCopy, pngProblems, sha256Hex } from './og-card.mjs';
 
-const fontPath = process.env.OG_SINTECA_FILE;
-if (!fontPath) throw new Error('OG card: set OG_SINTECA_FILE to a local licensed Sinteca Regular .otf/.ttf. Nothing is fetched.');
-if (!/\.(otf|ttf)$/i.test(fontPath)) throw new Error('OG card: OG_SINTECA_FILE must be an .otf or .ttf file.');
+const regularFontPath = process.env.OG_SINTECA_FILE;
+const semiboldFontPath = process.env.OG_SINTECA_SEMIBOLD_FILE;
+if (!regularFontPath || !semiboldFontPath) {
+  throw new Error('OG card: set OG_SINTECA_FILE and OG_SINTECA_SEMIBOLD_FILE to locally licensed Sinteca Regular and Semibold .otf/.ttf files. Nothing is fetched.');
+}
+for (const fontPath of [regularFontPath, semiboldFontPath]) {
+  if (!/\.(otf|ttf)$/i.test(fontPath)) throw new Error('OG card: Sinteca font files must be .otf or .ttf files.');
+}
 
 const assets = new URL('./og-assets/', import.meta.url);
-const fontBytes = await readFile(fontPath);
-const font = create(fontBytes);
-const family = font.familyName;
-if (!family) throw new Error('OG card: font has no family name.');
+const regularFont = create(await readFile(regularFontPath));
+const semiboldFont = create(await readFile(semiboldFontPath));
+const family = regularFont.familyName;
+const semiboldFamily = semiboldFont.familyName;
+if (!family?.startsWith('Sinteca') || !semiboldFamily?.startsWith('Sinteca')) {
+  throw new Error('OG card: supplied font files must be Sinteca Regular and Semibold.');
+}
 
 const PHOTO_Y = -492; // 1200px-wide photo; centres the band with the tiles and the cup
 const MARGIN = WIDTH * 0.06; // shared 88% shell
@@ -35,7 +42,7 @@ const TAGLINE_SIZE = 22, TAGLINE_GAP = 22;
 const round = (v) => Math.round(v * 100) / 100;
 const measure = (text, size, tracking) => {
   let width = 0;
-  for (const char of text) width += (font.glyphForCodePoint(char.codePointAt(0)).advanceWidth / font.unitsPerEm) * size + tracking * size;
+  for (const char of text) width += (regularFont.glyphForCodePoint(char.codePointAt(0)).advanceWidth / regularFont.unitsPerEm) * size + tracking * size;
   return width;
 };
 function wrap(text, maxWidth) {
@@ -53,7 +60,7 @@ const escape = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const copy = currentCopy();
 const lines = wrap(copy.headline, COPY_WIDTH);
 const leading = HEADLINE_SIZE * HEADLINE_LEADING;
-const cap = font.capHeight / font.unitsPerEm;
+const cap = regularFont.capHeight / regularFont.unitsPerEm;
 const groupHeight = TAGLINE_SIZE * cap + TAGLINE_GAP + cap * HEADLINE_SIZE + (lines.length - 1) * leading;
 const taglineY = COPY_CENTER_Y - groupHeight / 2 + TAGLINE_SIZE * cap;
 const headlineY = taglineY + TAGLINE_GAP + HEADLINE_SIZE * cap;
@@ -70,21 +77,21 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-x)"/>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#scrim-y)"/>
   ${brandArtwork.trim()}
-  <text x="${round(COPY_X)}" y="${round(taglineY)}" font-family="${escape(family)}" font-size="${TAGLINE_SIZE}" fill="#ffffff" fill-opacity="0.9">${escape(copy.eyebrow)}</text>
-  ${lines.map((line, i) => `<text x="${round(COPY_X)}" y="${round(headlineY + i * leading)}" font-family="${escape(family)}" font-size="${HEADLINE_SIZE}" letter-spacing="${round(HEADLINE_TRACKING * HEADLINE_SIZE)}" fill="#ffffff">${escape(line)}</text>`).join('\n  ')}
+  <text x="${round(COPY_X)}" y="${round(taglineY)}" font-family="${escape(semiboldFamily)}" font-weight="600" font-size="${TAGLINE_SIZE}" fill="#ffffff" fill-opacity="0.9">${escape(copy.eyebrow)}</text>
+  ${lines.map((line, i) => `<text x="${round(COPY_X)}" y="${round(headlineY + i * leading)}" font-family="${escape(family)}" font-weight="400" font-size="${HEADLINE_SIZE}" letter-spacing="${round(HEADLINE_TRACKING * HEADLINE_SIZE)}" fill="#ffffff">${escape(line)}</text>`).join('\n  ')}
 </svg>`;
 
 const png = new Resvg(svg, {
   background: '#0d0d0d',
   fitTo: { mode: 'width', value: WIDTH },
-  font: { loadSystemFonts: false, fontFiles: [fontPath], defaultFontFamily: family },
+  font: { loadSystemFonts: false, fontFiles: [regularFontPath, semiboldFontPath], defaultFontFamily: family },
 }).render().asPng();
 const problems = pngProblems(png);
 if (problems.length) throw new Error(`OG card: ${problems.join('; ')}`);
 
 await writeFile(new URL('senshac-social.png', assets), png);
 await writeFile(new URL('senshac-social.meta.json', assets), `${JSON.stringify({
-  note: 'Rendered by scripts/generate-og.mjs from a locally licensed Sinteca file. Static raster; no font data or outlines are published.',
+  note: 'Rendered by scripts/generate-og.mjs from locally licensed Sinteca Regular and Semibold files (tagline Semibold, headline Regular). Static raster; no font data or outlines are published.',
   copy,
   copySha256: copyHash(copy),
   pngSha256: sha256Hex(png),
