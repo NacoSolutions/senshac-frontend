@@ -4,9 +4,9 @@
   /* Top inset for header and footer: base spacing scaled by the golden ratio (~1.618). */
   --chrome-golden-ratio: 1.618;
   --chrome-golden-inset: calc(var(--chrome-vertical-space) * var(--chrome-golden-ratio));
-  /* Shared outer chrome sizes; footer derives from the header at every breakpoint. */
-  --chrome-header-size: 5rem;
-  --chrome-footer-size: calc(var(--chrome-header-size) / var(--chrome-golden-ratio));
+  /* Explicit outer chrome minimums; the spacing ratio remains an independent token. */
+  --chrome-header-size: 64px;
+  --chrome-footer-size: 40px;
   /* Compact footer height reserved at the bottom of the first viewport (home, projects); PageLayout replaces it with the measured value. */
   --chrome-footer-height: var(--chrome-footer-size);
   --chrome-header-top-inset: var(--chrome-golden-inset);
@@ -63,7 +63,10 @@
 }
 
 @media (max-width: 900px) {
-  :root { --chrome-header-size: 7.5rem; }
+  :root {
+    --chrome-header-size: 96px;
+    --chrome-footer-size: 60px;
+  }
 }
 
 :root[data-chrome-theme='dark'] {
