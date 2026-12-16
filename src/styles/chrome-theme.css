@@ -145,7 +145,6 @@ body.chrome-footer-in-view { --chrome-stage-bottom: var(--chrome-footer-height);
 
 /* Header/footer layout and language-menu details that contact, consultation and legal pages relied on. */
 :where(body.body--long-form) .site-header { justify-content: space-between; gap: 1.25rem; }
-:where(body.body--long-form) .site-header .header-nav a[aria-current="page"] { font-weight: 600; }
 :where(body.body--long-form) .site-header .lang-dropdown { flex: 0 0 auto; }
 :where(body.body--long-form) .site-header .lang-menu a { display: block; }
 :where(body.body--long-form) .site-footer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; }
