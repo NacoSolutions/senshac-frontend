@@ -57,7 +57,7 @@ const photoLayer = isHomePage
     : isLegalPage
       ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgb(0 0 0 / 46%) 0%, rgb(0 0 0 / 56%) 52%, rgb(0 0 0 / 76%) 100%)', mobilePosition: '58% center' }
       : route === 'contact' || route === 'consultation'
-        ? {}
+        ? { blur: 4 }
         : isProjectIndex
           ? { scrim: 'transparent', blur: 8 }
           : null;
