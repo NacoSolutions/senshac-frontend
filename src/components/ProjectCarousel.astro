@@ -11,37 +11,36 @@ const slides = [
   ...projectList.map((project) => ({ project, duplicate: false })),
   ...projectList.slice(0, PEEK_COPIES).map((project) => ({ project, duplicate: true })),
 ];
-const trackWidth = slides.length * 100;
-const travel = (projectList.length / slides.length) * 100;
 
-// Mobile (<768px): each slide keeps its photo's natural width at full carousel height (never narrower than the
-// viewport) and the strip extends offscreen, so slide widths vary. Travel is the summed width of the originals,
-// written as a calc() over container units (cqw/cqh resolve against .project-carousel); `ratio` is width / height.
+// Every photo keeps its natural width at the full carousel height, on every viewport, so nothing is cover-cropped.
+// The strip extends offscreen and slide widths vary. Travel is the summed width of the originals, written as a calc()
+// over container units (cqw/cqh resolve against .project-carousel); `ratio` is width / height.
 const ratioOf = (project) => project.width / project.height;
-const wideWidth = (project) => `max(100cqw, ${ratioOf(project).toFixed(4)} * 100cqh)`;
-const wideTravel = `calc(-1 * (${projectList.map(wideWidth).join(' + ')}))`;
-// Start frame sits at the right end of the first photo plus the desktop peek (--carousel-peek), so a sliver of the
-// next photo and the divider hint at horizontal scrolling. Start and end frames share the offset (the trailing copies
-// cover it), so the loop still wraps seamlessly; image sizes are unchanged.
-const wideStart = `calc(${wideWidth(projectList[0])} - 100cqw + var(--carousel-peek))`;
-// Keep the same px/s as the desktop feel on a reference 390x844 phone (SECONDS_PER_SLIDE per 100vw of travel).
-const REF_W = 390;
-const REF_H = 844;
-const mobileSeconds = (SECONDS_PER_SLIDE * projectList.reduce((sum, project) => sum + Math.max(REF_W, ratioOf(project) * REF_H), 0)) / REF_W;
-const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project) * 100).toFixed(2)}vh), 100vw`;
+const slideWidth = (project) => `calc(${ratioOf(project).toFixed(4)} * 100cqh)`;
+const travel = `calc(-1 * (${projectList.map(slideWidth).join(' + ')}))`;
+// Start frame sits at the right end of the first photo minus the viewport, plus the peek (--carousel-peek), so a sliver
+// of the next photo and the divider hint at horizontal scrolling. Start and end frames share the offset (the trailing
+// copies cover it), so the loop still wraps seamlessly. Clamped at 0 so a short, wide viewport never shows blank space.
+const start = `max(0px, calc(${slideWidth(projectList[0])} - 100cqw + var(--carousel-peek)))`;
+// Autoplay pace: SECONDS_PER_SLIDE per one reference viewport width of travel. Desktop references 1440 wide at the
+// carousel height of a 1440x900 window (788px); the phone reference is 390x844.
+const loopSeconds = (refW, refH) => (SECONDS_PER_SLIDE * projectList.reduce((sum, project) => sum + ratioOf(project) * refH, 0)) / refW;
+const desktopSeconds = loopSeconds(1440, 788).toFixed(1);
+const phoneSeconds = loopSeconds(390, 844).toFixed(1);
+const sizesFor = (project) => `${(ratioOf(project) * 100).toFixed(2)}vh`;
 ---
 <div class="project-carousel" aria-hidden="true">
-  <!-- Linear river: the track translates left at constant speed. The whole loop is offset left by the peek width so the
-       next image shows at the right edge on the first frame; start and end share that offset, and the trailing copies
+  <!-- Linear river: the track translates left at constant speed. The loop starts offset by --carousel-start so the next
+       image shows at the right edge on the first frame; start and end share that offset, and the trailing copies
        make the end frame identical to the start frame, so the loop wraps without a jump. -->
   <div
     class="project-carousel__track"
     data-carousel-track
     data-loop-slides={projectList.length}
-    style={`--carousel-width: ${trackWidth}%; --carousel-travel: -${travel}%; --carousel-duration: ${SECONDS_PER_SLIDE * projectList.length}s; --carousel-travel-wide: ${wideTravel}; --carousel-start-wide: ${wideStart}; --carousel-duration-wide: ${mobileSeconds.toFixed(1)}s;`}
+    style={`--carousel-travel: ${travel}; --carousel-start: ${start}; --carousel-duration: ${desktopSeconds}s; --carousel-duration-phone: ${phoneSeconds}s;`}
   >
     {slides.map(({ project, duplicate }, index) => (
-      <div class="project-carousel__slide" inert={duplicate} data-carousel-slide style={`--slide-width-wide: ${wideWidth(project)};`} data-href={`/${lang}/projects/${project.slug}/`} data-carousel-duplicate={duplicate ? '' : undefined}>
+      <div class="project-carousel__slide" inert={duplicate} data-carousel-slide style={`--slide-width: ${slideWidth(project)};`} data-href={`/${lang}/projects/${project.slug}/`} data-carousel-duplicate={duplicate ? '' : undefined}>
         <R2Picture
           id={project.mediaId}
           alt=""
@@ -77,10 +76,14 @@ const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project)
 
   .project-carousel__track {
     display: flex;
-    width: var(--carousel-width);
+    width: max-content;
     height: 100%;
     will-change: transform;
     animation: project-carousel-flow var(--carousel-duration) linear infinite;
+  }
+
+  @media (max-width: 767px) {
+    .project-carousel__track { animation-duration: var(--carousel-duration-phone); }
   }
 
   /* Autoplay is opt-in per state: the track holds its first frame (also without JS) and only runs while the control
@@ -96,8 +99,8 @@ const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project)
 
   .project-carousel__slide {
     position: relative;
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 0 0 auto;
+    width: var(--slide-width);
     height: 100%;
     overflow: hidden;
   }
@@ -125,28 +128,8 @@ const sizesFor = (project) => `(max-width: 767px) max(100vw, ${(ratioOf(project)
   }
 
   @keyframes project-carousel-flow {
-    from { transform: translate3d(calc(-1 * var(--carousel-peek)), 0, 0); }
-    to { transform: translate3d(calc(var(--carousel-travel) - var(--carousel-peek)), 0, 0); }
-  }
-
-  @keyframes project-carousel-flow-wide {
-    from { transform: translate3d(calc(-1 * var(--carousel-start-wide)), 0, 0); }
-    to { transform: translate3d(calc(var(--carousel-travel-wide) - var(--carousel-start-wide)), 0, 0); }
-  }
-
-  /* Mobile: natural-width, full-height photos extend offscreen; the first frame is offset (--carousel-start-wide)
-     so the next photo peeks in at the right edge without changing any slide width. */
-  @media (max-width: 767px) {
-    .project-carousel__track {
-      width: max-content;
-      animation-name: project-carousel-flow-wide;
-      animation-duration: var(--carousel-duration-wide);
-    }
-
-    .project-carousel__slide {
-      flex: 0 0 auto;
-      width: var(--slide-width-wide);
-    }
+    from { transform: translate3d(calc(-1 * var(--carousel-start)), 0, 0); }
+    to { transform: translate3d(calc(var(--carousel-travel) - var(--carousel-start)), 0, 0); }
   }
 
   .project-carousel__scrim {
