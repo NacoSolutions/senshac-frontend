@@ -1,7 +1,6 @@
 {
   "es": {
     "title": "Conócenos",
-    "eyebrow": "Sens*hac — diseño de espacios con intención",
     "lead": "Diseñamos interiores con lenguaje visual propio, integrados en el universo de tu marca y pensados para funcionar como una parte real de tu negocio.",
     "intro": "Analizamos cómo se mueve tu cliente, cómo trabaja tu equipo y qué necesita el espacio para que marca, experiencia y operativa trabajen juntas.",
     "missionTitle": "Misión",
@@ -14,15 +13,12 @@
     ],
     "bioTitle": "Hola, soy Ester... sin hache. Y este es mi estudio.",
     "bio": "Me he pasado media vida repitiendo la misma frase: «Ester, sin hache» hasta que llegó a ser parte de mí. Porque no es lo mismo con que sin. Esa reivindicación de la identidad es precisamente lo que impulsa mi estudio.\n\nSens*hac empezó tras varios años colaborando con otros diseñadores. Fue tras este periodo cuando realmente nació este proyecto: el estudio desde donde ayudo a pequeños y medianos empresarios a materializar sus espacios y convertirlos en herramientas de venta y crecimiento.",
-    "trajectoryTitle": "Trayectoria",
-    "trajectory": "Antes de graduarme en la Massana, estudié Geología entre Barcelona y Noruega. Una etapa que forjó mi mirada analítica y que acabó por fortalecer y madurar mi creatividad.\n\nSens*hac empezó tras varios años colaborando con otros diseñadores. Fue con la llegada de mi segundo hijo cuando realmente nació este proyecto de vida: el estudio desde donde ayudo a empresarios con ideas e ilusión a materializar sus espacios y convertirlos en herramientas de venta y crecimiento.",
     "bioNoteTitle": "La coletilla",
     "bioNote": "*sens*hac es la contracción fonética de sense hac, «sin hache» en catalán.",
     "founder": "Ester Cobles · Fundadora & Directora Creativa",
     "awardsTitle": "Reconocimientos",
-    "awards": ["2.º accésit en INTERCIDEC 2026 — Calma. La convivencia en equilibrio.", "1.er Premio Argo Awards (UAB), 2021 — Agua, una dosis de realidad.", "Finalista en la 23.ª edición de los Premios CODIC, 2021 — Agua, una dosis de realidad."],
+    "awards": [{ "text": "2.º accésit en INTERCIDEC 2026 — Calma. La convivencia en equilibrio.", "year": "2026" }, { "text": "1.er Premio Argo Awards (UAB) — Proyecto: Agua, una dosis de realidad.", "year": "2021" }, { "text": "Finalista en la 23.ª edición de los Premios CODIC, por Agua, una dosis de realidad.", "year": "2021" }],
     "processTitle": "El proceso",
-    "processIntro": "Un proceso compartido para transformar una idea en un espacio que trabaja para tu negocio.",
     "phases": [
       { "number": "01", "title": "Nos conocemos", "body": "Hablamos de tu marca, de lo que quieres conseguir y de tu inversión." },
       { "number": "02", "title": "Análisis y medidas", "body": "Si hacemos match, voy a tu local, tomo medidas y estudio a fondo tu marca y lo que ofreces." },
@@ -31,15 +27,11 @@
       { "number": "05", "title": "Presupuesto transparente", "body": "Calculamos el coste de cada partida y cerramos los números para que no haya sorpresas." }
     ],
     "closingTitle": "¿Empezamos?",
-    "closing": "Cuéntanos qué tienes en mente y hablemos de cómo podemos dar forma a tu proyecto.",
-    "contact": "Cuéntanos tu proyecto",
     "videoLabel": "Sens*hac — vídeo de estudio",
-    "videoUnavailable": "El vídeo no está disponible en este momento.",
-    "selectedProjects": "Proyectos seleccionados"
+    "videoUnavailable": "El vídeo no está disponible en este momento."
   },
   "ca": {
     "title": "Coneix-nos",
-    "eyebrow": "Sens*hac — disseny d’espais amb intenció",
     "lead": "Dissenyem interiors amb un llenguatge visual propi, integrats en l’univers de la teva marca i pensats per funcionar com una part real del teu negoci.",
     "intro": "Analitzem com es mou el teu client, com treballa el teu equip i què necessita l’espai perquè marca, experiència i operativa treballin juntes.",
     "missionTitle": "Missió",
@@ -52,15 +44,12 @@
     ],
     "bioTitle": "Hola, sóc l’Ester... sense hac. I aquest és el meu estudi.",
     "bio": "M’he passat mitja vida repetint la mateixa frase: «Ester, sense hac» fins que va arribar a ser part de mi. Perquè no és el mateix amb hac que sense. Aquesta reivindicació de la identitat és precisament el que impulsa el meu estudi.\n\nSens*hac va començar després de diversos anys col·laborant amb altres dissenyadors. Va ser després d’aquest període quan realment va néixer aquest projecte: l’estudi des d’on ajudo petits i mitjans empresaris a materialitzar els seus espais i convertir-los en eines de venda i creixement.",
-    "trajectoryTitle": "Trajectòria",
-    "trajectory": "Abans de graduar-me a la Massana, vaig estudiar Geologia entre Barcelona i Noruega. Una etapa que va forjar la meva mirada analítica i va acabar enfortint i madurant la meva creativitat.\n\nSens*hac va començar després de diversos anys col·laborant amb altres dissenyadors. Amb l’arribada del meu segon fill va néixer realment aquest projecte de vida: l’estudi des d’on ajudo empresaris amb idees i il·lusió a materialitzar els seus espais i convertir-los en eines de venda i creixement.",
     "bioNoteTitle": "L’origen del nom",
     "bioNote": "*sens*hac és la contracció fonètica de sense hac, «sense hac» en català.",
     "founder": "Ester Cobles · Fundadora i directora creativa",
     "awardsTitle": "Reconeixements",
-    "awards": ["2n accèssit a INTERCIDEC 2026 — Calma. La convivència en equilibri.", "1r Premi Argo Awards (UAB), 2021 — Agua, una dosis de realidad.", "Finalista a la 23a edició dels Premis CODIC, 2021 — Agua, una dosis de realidad."],
+    "awards": [{ "text": "2n accèssit a INTERCIDEC 2026 — Calma. La convivència en equilibri.", "year": "2026" }, { "text": "1r Premi Argo Awards (UAB) — Projecte: Agua, una dosis de realidad.", "year": "2021" }, { "text": "Finalista a la 23a edició dels Premis CODIC, per Agua, una dosis de realidad.", "year": "2021" }],
     "processTitle": "El procés",
-    "processIntro": "Un procés compartit per transformar una idea en un espai que treballa per al teu negoci.",
     "phases": [
       { "number": "01", "title": "Ens coneixem", "body": "Parlem de la teva marca, del que vols aconseguir i de la teva inversió." },
       { "number": "02", "title": "Anàlisi i mesures", "body": "Si fem match, vaig al teu local, en prenc les mesures i estudio a fons la teva marca i què ofereixes." },
@@ -69,15 +58,11 @@
       { "number": "05", "title": "Pressupost transparent", "body": "Calculem el cost de cada partida i tanquem els números perquè no hi hagi sorpreses." }
     ],
     "closingTitle": "Comencem?",
-    "closing": "Explica’ns què tens al cap i parlem de com podem donar forma al teu projecte.",
-    "contact": "Explica’ns el teu projecte",
     "videoLabel": "Sens*hac — vídeo d’estudi",
-    "videoUnavailable": "El vídeo no està disponible en aquest moment.",
-    "selectedProjects": "Projectes seleccionats"
+    "videoUnavailable": "El vídeo no està disponible en aquest moment."
   },
   "en": {
     "title": "About",
-    "eyebrow": "Sens*hac — spaces designed with intention",
     "lead": "We design interiors with a visual language of their own, integrated into your brand universe and made to work as a real part of your business.",
     "intro": "We look at how your customers move, how your team works, and what your space needs so brand, experience, and operations work together.",
     "missionTitle": "Mission",
@@ -90,15 +75,12 @@
     ],
     "bioTitle": "Hello, I’m Ester… no H. And this is my studio.",
     "bio": "I’ve spent half my life repeating the same phrase: “Ester, no H” until it became part of who I am. Because with or without an H is not the same. That insistence on identity is exactly what drives my studio.\n\nSens*hac began after several years of collaborating with other designers. It was after that period that this project truly came to life: a studio where I help small and medium-sized businesses bring their spaces to life and turn them into tools for sales and growth.",
-    "trajectoryTitle": "Background",
-    "trajectory": "Before graduating from Massana, I studied Geology in Barcelona and Norway. That period shaped my analytical perspective and ultimately strengthened and matured my creativity.\n\nSens*hac began after several years of collaborating with other designers. With the arrival of my second child, this life project truly came to be: a studio where I help business owners with ideas and ambition bring their spaces to life and turn them into tools for sales and growth.",
     "bioNoteTitle": "The expression",
     "bioNote": "*sens*hac is a phonetic contraction of sense hac, “without an H” in Catalan.",
     "founder": "Ester Cobles · Founder & Creative Director",
     "awardsTitle": "Recognition",
-    "awards": ["2nd runner-up, INTERCIDEC 2026 — Calma. Living together in balance.", "1st prize, Argo Awards (UAB), 2021 — Agua, una dosis de realidad.", "Finalist, 23rd CODIC Awards, 2021 — Agua, una dosis de realidad."],
+    "awards": [{ "text": "2nd runner-up, INTERCIDEC 2026 — Calma. Living together in balance.", "year": "2026" }, { "text": "1st prize, Argo Awards (UAB) — Project: Agua, una dosis de realidad.", "year": "2021" }, { "text": "Finalist, 23rd CODIC Awards, for Agua, una dosis de realidad.", "year": "2021" }],
     "processTitle": "The process",
-    "processIntro": "A shared process for turning an idea into a space that works for your business.",
     "phases": [
       { "number": "01", "title": "Getting to know you", "body": "We talk about your brand, what you want to achieve, and your investment." },
       { "number": "02", "title": "Analysis and measurements", "body": "If we’re a match, I visit your premises, take measurements, and study your brand and offer in depth." },
@@ -107,10 +89,7 @@
       { "number": "05", "title": "Transparent budget", "body": "We calculate the cost of each item and agree the numbers, with no surprises." }
     ],
     "closingTitle": "Shall we begin?",
-    "closing": "Tell us what you have in mind and let’s talk about shaping your project.",
-    "contact": "Tell us about your project",
     "videoLabel": "Sens*hac — studio video",
-    "videoUnavailable": "The video is temporarily unavailable.",
-    "selectedProjects": "Selected projects"
+    "videoUnavailable": "The video is temporarily unavailable."
   }
 }
