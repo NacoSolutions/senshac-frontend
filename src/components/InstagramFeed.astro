@@ -36,20 +36,25 @@ try {
   if (!response.ok) throw new Error(`Instagram feed returned HTTP ${response.status}`);
   const feed = await response.json() as InstagramPost[];
   posts = (Array.isArray(feed) ? feed : []).flatMap((post) => {
-    const imageId = imageIdFromUrl(
-      post.media_type === 'VIDEO' ? post.thumbnail_url :
-      post.media_type === 'CAROUSEL_ALBUM' ? post.children?.[0] : post.media_url,
-    );
+    const imageId = imageIdFromUrl(post.media_type === 'VIDEO' ? post.thumbnail_url : post.media_url);
     const permalink = post.permalink;
     if (!imageId || !permalink || !/^https:\/\/www\.instagram\.com\/(?:p|reel)\//.test(permalink)) return [];
-    return [{ ...post, imageId }];
-  }).slice(0, 3);
+    const mediaUrl = post.media_url;
+    if (post.media_type === 'VIDEO' && (!mediaUrl || !/^https:\/\/media\.senshac\.com\/videos\/instagram\/[\w-]+\/master\.m3u8$/.test(mediaUrl))) return [];
+    const children = (post.children ?? []).filter((url) => imageIdFromUrl(url));
+    return [{ ...post, children, imageId }];
+  }).slice(0, 12);
 } catch (error) {
   console.error('Unable to load the first-party Instagram feed for About:', error);
 }
 
 const title = lang === 'ca' ? 'Segueix-nos a Instagram' : lang === 'en' ? 'Follow us on Instagram' : 'Síguenos en Instagram';
 const followLabel = lang === 'ca' ? 'Veure Instagram' : lang === 'en' ? 'Visit Instagram' : 'Ver Instagram';
+const playLabel = lang === 'ca' ? 'Reprodueix el vídeo' : lang === 'en' ? 'Play video' : 'Reproducir vídeo';
+const pauseLabel = lang === 'ca' ? 'Pausa el vídeo' : lang === 'en' ? 'Pause video' : 'Pausar vídeo';
+const previousLabel = lang === 'ca' ? 'Publicació anterior' : lang === 'en' ? 'Previous posts' : 'Publicaciones anteriores';
+const nextLabel = lang === 'ca' ? 'Publicació següent' : lang === 'en' ? 'Next posts' : 'Publicaciones siguientes';
+const isCarousel = posts.length > 4;
 ---
 
 {posts.length > 0 && (
@@ -58,33 +63,181 @@ const followLabel = lang === 'ca' ? 'Veure Instagram' : lang === 'en' ? 'Visit I
       <h2 id="about-instagram-title">{title}</h2>
       <a href="https://www.instagram.com/sens_hac/" target="_blank" rel="noopener noreferrer">{followLabel} ↗</a>
     </div>
-    <div class="about-instagram__grid">
-      {posts.map((post) => (
-        <a class="about-instagram__card" href={post.permalink} target="_blank" rel="noopener noreferrer" aria-label={`${post.caption?.slice(0, 100) || title} — ${followLabel}`}>
-          <R2Picture id={post.imageId} alt={post.caption?.slice(0, 120) || title} mediaSlot="grid" width={1280} height={1600} version={version} />
-          <span class="about-instagram__caption">{post.caption}</span>
-        </a>
-      ))}
+    <div class="about-instagram__carousel" data-instagram-feed data-carousel={String(isCarousel)}>
+      {isCarousel && <button class="about-instagram__arrow" type="button" data-instagram-prev aria-label={previousLabel} disabled>←</button>}
+      <div class="about-instagram__grid" data-instagram-track tabindex="0" aria-label={title}>
+        {posts.map((post) => (
+          <article class="about-instagram__card" data-instagram-card>
+            <R2Picture id={post.imageId} alt={post.caption?.slice(0, 120) || title} mediaSlot="grid" width={1280} height={1600} version={version} />
+            {post.media_type === 'VIDEO' && (
+              <video class="about-instagram__video" data-instagram-video data-src={post.media_url} muted loop playsinline preload="none" aria-label={post.caption?.slice(0, 120) || title} />
+            )}
+            <a class="about-instagram__link" href={post.permalink} target="_blank" rel="noopener noreferrer" aria-label={`${post.caption?.slice(0, 100) || title} — ${followLabel}`}>
+              <span class="about-instagram__caption">{post.caption}</span>
+              <span class="about-instagram__external" aria-hidden="true">↗</span>
+            </a>
+            {post.media_type === 'VIDEO' && (
+              <button class="about-instagram__play" type="button" data-instagram-toggle data-play-label={playLabel} data-pause-label={pauseLabel} aria-label={playLabel} aria-pressed="false">
+                <span aria-hidden="true">▶</span>
+              </button>
+            )}
+          </article>
+        ))}
+      </div>
+      {isCarousel && <button class="about-instagram__arrow" type="button" data-instagram-next aria-label={nextLabel}>→</button>}
     </div>
   </section>
 )}
 
+<script>
+  const initializeInstagramFeed = () => {
+    document.querySelectorAll<HTMLElement>('[data-instagram-feed]:not([data-instagram-ready])').forEach((feed) => {
+      feed.dataset.instagramReady = 'true';
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const track = feed.querySelector<HTMLElement>('[data-instagram-track]');
+      const cards = [...feed.querySelectorAll<HTMLElement>('[data-instagram-card]')];
+      const previous = feed.querySelector<HTMLButtonElement>('[data-instagram-prev]');
+      const next = feed.querySelector<HTMLButtonElement>('[data-instagram-next]');
+      const updateControls = () => {
+        if (!track || !previous || !next) return;
+        previous.disabled = track.scrollLeft <= 1;
+        next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+      };
+      const move = (direction: number) => {
+        if (!track) return;
+        const card = cards[0];
+        const distance = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0') : track.clientWidth;
+        track.scrollBy({ left: direction * distance, behavior: reducedMotion ? 'auto' : 'smooth' });
+      };
+      previous?.addEventListener('click', () => move(-1));
+      next?.addEventListener('click', () => move(1));
+      track?.addEventListener('scroll', updateControls, { passive: true });
+      window.addEventListener('resize', updateControls);
+      updateControls();
+
+      const videos = cards.flatMap((card) => {
+        const video = card.querySelector<HTMLVideoElement>('[data-instagram-video]');
+        const toggle = card.querySelector<HTMLButtonElement>('[data-instagram-toggle]');
+        return video && toggle ? [{ card, video, toggle }] : [];
+      });
+      let hlsModule: Promise<typeof import('hls.js')> | undefined;
+      const updateToggle = (video: HTMLVideoElement, toggle: HTMLButtonElement, playing: boolean) => {
+        toggle.setAttribute('aria-pressed', String(playing));
+        toggle.setAttribute('aria-label', playing ? toggle.dataset.pauseLabel || 'Pause video' : toggle.dataset.playLabel || 'Play video');
+        const icon = toggle.querySelector('span');
+        if (icon) icon.textContent = playing ? 'Ⅱ' : '▶';
+      };
+      const load = async (video: HTMLVideoElement) => {
+        if (video.dataset.loaded === 'true') return;
+        video.dataset.loaded = 'true';
+        const src = video.dataset.src;
+        if (!src) return;
+        if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          return;
+        }
+        hlsModule ??= import('hls.js');
+        const { default: Hls } = await hlsModule;
+        if (!video.isConnected) return;
+        if (!Hls.isSupported()) throw new Error('HLS playback is not supported');
+        const hls = new Hls({ enableWorker: true });
+        video.addEventListener('astro:before-swap', () => hls.destroy(), { once: true });
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal) video.dispatchEvent(new Event('error'));
+        });
+        hls.loadSource(src);
+        hls.attachMedia(video);
+      };
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting }) => {
+          const item = videos.find(({ video }) => video === target);
+          if (!item) return;
+          const { video, toggle } = item;
+          video.dataset.inViewport = String(isIntersecting);
+          if (!isIntersecting) {
+            video.pause();
+            updateToggle(video, toggle, false);
+            return;
+          }
+          void load(video).then(() => {
+            if (!reducedMotion && toggle.dataset.userPaused !== 'true' && video.dataset.inViewport === 'true' && video.isConnected) {
+              video.play().then(() => updateToggle(video, toggle, true)).catch(() => {
+                video.dataset.playbackFailed = 'true';
+                video.pause();
+                updateToggle(video, toggle, false);
+              });
+            }
+          }).catch(() => {
+            video.dataset.playbackFailed = 'true';
+            updateToggle(video, toggle, false);
+          });
+        });
+      }, { threshold: 0.1, rootMargin: '100px' });
+      videos.forEach(({ video, toggle }) => {
+        video.addEventListener('error', () => {
+          video.dataset.playbackFailed = 'true';
+          video.pause();
+          updateToggle(video, toggle, false);
+        });
+        video.addEventListener('playing', () => updateToggle(video, toggle, true));
+        video.addEventListener('pause', () => updateToggle(video, toggle, false));
+        toggle.addEventListener('click', async () => {
+          if (video.paused) {
+            toggle.dataset.userPaused = 'false';
+            try {
+              await load(video);
+              await video.play();
+              updateToggle(video, toggle, true);
+            } catch {
+              video.dataset.playbackFailed = 'true';
+              updateToggle(video, toggle, false);
+            }
+          } else {
+            toggle.dataset.userPaused = 'true';
+            video.pause();
+            updateToggle(video, toggle, false);
+          }
+        });
+        toggle.dataset.userPaused = 'false';
+        observer.observe(video);
+      });
+    });
+  };
+  initializeInstagramFeed();
+  document.addEventListener('astro:page-load', initializeInstagramFeed);
+</script>
+
 <style>
-  .about-instagram { width: var(--page-shell-width); max-width: none; margin-inline: auto; box-sizing: border-box; padding-block: 2rem 1rem; color: var(--frost-fg); background: var(--frost-bg); backdrop-filter: var(--frost-blur); }
+  .about-instagram { width: var(--page-shell-width); max-width: none; margin-inline: auto; padding-block: 2rem 1rem; box-sizing: border-box; color: var(--frost-fg); background: var(--frost-bg); backdrop-filter: var(--frost-blur); }
   .about-instagram__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
   .about-instagram__heading h2 { margin: 0; font-size: var(--type-h3); }
   .about-instagram__heading a { color: inherit; text-underline-offset: .2em; }
-  .about-instagram__heading a:focus-visible, .about-instagram__card:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .about-instagram__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .about-instagram__card { position: relative; display: block; min-width: 0; overflow: hidden; aspect-ratio: 4 / 5; color: white; background: var(--chrome-opaque-background); }
+  .about-instagram__carousel { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+  .about-instagram__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; min-width: 0; width: 100%; }
+  .about-instagram__card { position: relative; min-width: 0; overflow: hidden; aspect-ratio: 4 / 5; color: white; background: var(--chrome-opaque-background); }
+  .about-instagram__carousel[data-carousel='true'] .about-instagram__grid { grid-auto-columns: calc((100% - 3rem) / 4); grid-auto-flow: column; grid-template-columns: none; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; }
+  .about-instagram__carousel[data-carousel='true'] .about-instagram__card { scroll-snap-align: start; }
   .about-instagram__card :global(picture), .about-instagram__card :global(img) { display: block; width: 100%; height: 100%; }
-  .about-instagram__card :global(img) { object-fit: cover; transition: transform .3s ease; }
-  .about-instagram__card::after { position: absolute; inset: 35% 0 0; content: ''; background: linear-gradient(transparent, rgb(0 0 0 / .72)); pointer-events: none; }
-  .about-instagram__caption { position: absolute; z-index: 1; inset: auto 1rem 1rem; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; font-size: var(--type-label); line-height: 1.4; }
-  .about-instagram__card:hover :global(img) { transform: scale(1.025); }
+  .about-instagram__card :global(img) { object-fit: cover; }
+  .about-instagram__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .about-instagram__video[data-playback-failed='true'] { display: none; }
+  .about-instagram__card :global(img) { transition: transform .3s ease; }
+  .about-instagram__link { position: absolute; z-index: 1; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; padding: 1rem; color: inherit; text-decoration: none; background: linear-gradient(transparent 40%, rgb(0 0 0 / .72)); opacity: 0; transition: opacity .25s ease; }
+  .about-instagram__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; font-size: var(--type-label); line-height: 1.4; }
+  .about-instagram__external { flex: 0 0 auto; }
+  .about-instagram__play { position: absolute; z-index: 2; right: .75rem; bottom: .75rem; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 1px solid rgb(255 255 255 / .75); border-radius: 50%; color: white; background: rgb(0 0 0 / .65); cursor: pointer; }
+  .about-instagram__arrow { flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border: 1px solid currentColor; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; }
+  .about-instagram__arrow:disabled { opacity: .4; cursor: default; }
+  .about-instagram__card:focus-within .about-instagram__link, .about-instagram__card:hover .about-instagram__link { opacity: 1; }
+  .about-instagram__link:focus-visible, .about-instagram__play:focus-visible, .about-instagram__heading a:focus-visible, .about-instagram__arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   @media (max-width: 767px) {
     .about-instagram__heading { align-items: flex-start; }
-    .about-instagram__grid { grid-template-columns: minmax(0, 1fr); }
+    .about-instagram__carousel { position: relative; }
+    .about-instagram__grid { grid-auto-columns: minmax(min(80vw, 22rem), 1fr); grid-auto-flow: column; grid-template-columns: none; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: .25rem .25rem 1rem; }
+    .about-instagram__grid::-webkit-scrollbar { display: none; }
+    .about-instagram__card { scroll-snap-align: start; }
+    .about-instagram__arrow { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .about-instagram__card :global(img) { transition: none; } .about-instagram__card:hover :global(img) { transform: none; } }
+  @media (hover: hover) { .about-instagram__card:hover :global(img) { transform: scale(1.025); } }
+  @media (prefers-reduced-motion: reduce) { .about-instagram__card :global(img), .about-instagram__link { transition: none; } .about-instagram__card:hover :global(img) { transform: none; } }
 </style>
