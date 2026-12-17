@@ -1,68 +1,38 @@
-# Design
+# Design system and visual QA
 
-Status labels: **Live** (on `main` today), **Dev** (this branch), **Planned** (not shipped).
+This guide separates shipped implementation from recommendations. “Current” describes code on this branch; “Guideline” is a direction for new work, not a claim that every route or size already conforms. Check code and screenshots before extending either.
 
-## Grid and gutters
+## Composition and brand
 
-- **Dev.** Header and homepage use a shared 12-column grid: `repeat(12, minmax(0, 1fr))` (`Header.astro`, `HomePage.astro`, `mobile-shells.css`). Homepage headline starts at column 5.
-- **Dev.** Chrome gutter is `--chrome-gutter` (`src/styles/chrome-theme.css`).
+- **Current:** the site shell shares one responsive content rail: header and footer use `--page-shell-width` in `src/styles/mobile-shells.css`; the wide editorial pages use that same rail. At desktop, editorial pages use a 12-column grid with a 4-column left rail, a 1-column gap, and a 7-column main rail. At narrow widths these rails stack. Align content edges with the header/footer, not the viewport edge.
+- **Current:** the homepage and project stories are image-led stages between opaque header/footer chrome. Contact, Consultation and legal pages use photo/frosted surfaces. Do not copy their backdrop treatment onto unrelated routes or redesign them while changing another route.
+- **Current brand roles:** body, nav and form UI use `--site-font-body` (Sinteca); display headings use `--site-font-display` (Jozsika) and `--site-display-transform` (normally uppercase); labels use Space Mono via `--font-mono`. Font assets are served from the media host, not committed. These preset variables may change roles; use the variables, not font literals.
+- **Guideline:** keep content hierarchy clear, use a small number of consistent type and spacing roles, and preserve the Sens*hac wordmark and restrained image-led presentation. Avoid decorative ratios, palette overrides and novel typography without a brief.
 
-## Spacing
+## Layout and spacing
 
-- **Dev.** `--chrome-golden-ratio: 1.618`.
-- **Dev.** `--chrome-golden-inset = --chrome-vertical-space × 1.618`. The header top inset and footer top padding use this token.
-- **Dev.** Example: with a vertical space of `16px`, the golden inset is about `25.9px`. Use the token, not a literal.
-- **Dev.** Consultation intro spacing uses scoped gap tokens in `ConsultationPage.astro` (title, offer, summary gaps), not margin overrides on children.
+- **Current:** `--chrome-gutter` is the horizontal chrome spacing token; the shared shell is `--page-shell-width` (defined in `mobile-shells.css`) and automatically adapts. Desktop editorial grid columns begin at 768px; page breakpoint values are documented in `src/lib/breakpoints.mjs`. Header/footer and page content should share shell edges.
+- **Current:** `--chrome-vertical-space` is half `--chrome-gutter`. `--chrome-golden-ratio: 1.618` and `--chrome-golden-inset` are used for the header top inset and footer top padding. This is a specific chrome rhythm implementation, not a universal layout formula. The legal title token also uses 1.618 times its body token. Do not derive every size or column from the golden ratio.
+- **Guideline:** use a 4px base rhythm for new spacing and sizing, with responsive `clamp()`/breakpoint adjustments where readability or fit requires it. A Fibonacci-derived, rounded-to-4px reference sequence is 4, 8, 12, 20, 32, 52, 84 CSS px. Useful roles: fine separation 4/8; compact control or label gaps 12; component/paragraph spacing 20; section starts 32; large section separation 52; exceptional hero separation 84. These are recommendations, not a shipped global token set. Existing CSS uses many rem, clamp, utility, and route-specific values; do not mechanically change them to match this list.
+- Keep text measures readable, use min-width: 0 in grid children, and stack rails in logical reading order on mobile. Horizontal carousels may scroll; their controls must remain reachable and stateful.
 
-## Typography
+## Type, controls and accessibility
 
-Brand faces, as the site uses them:
+- **Current:** responsive type tokens (`--type-h1`, `--type-h2`, `--type-h3`, `--type-body`, `--type-body-compact`, `--type-label`, etc.) are in `src/styles/typography.css`. Legal copy has dedicated body, leading and measure tokens. Use existing role tokens before introducing route-specific sizes.
+- **Guideline:** interactive targets should be at least 44×44 CSS px, including icon-only controls; preserve visible focus, meaningful labels, semantic headings, keyboard operation and adequate text contrast. Avoid relying on color alone for active states.
+- **Current:** chrome can be light or dark (`data-chrome-theme`); chrome and frosted surfaces have paired tokens in `chrome-theme.css`. The theme picker is build-flag gated. Check both theme states where enabled and ensure route backgrounds, text, rules, media and focus indicators remain legible.
+- **Current:** use `prefers-reduced-motion` to disable or simplify nonessential animation. Scrolling and carousel interaction must continue to work without smooth motion; avoid continuous decorative motion.
 
-| Role | Face | Token |
-| --- | --- | --- |
-| Body, nav, forms | Sinteca | `--site-font-body` |
-| Display headlines | Jozsika | `--site-font-display` |
-| Star (`*`) and mono labels | Space Mono Bold | `.brand-mark__star` |
+## Media and visual QA
 
-- **Dev.** Type scale tokens live in `src/styles/typography.css`: `--type-h1`, `--type-hero-title`, `--type-body`, `--type-label`, `--type-legal-*`.
-- **Dev.** Legal pages: body `1.125rem`, title `1.125rem × 1.618`, measure `68ch` (`LegalPage.astro`).
-- **Licence.** Sinteca is proprietary. The site serves it from the media host. The repository commits no font binary. The social card is a static raster (see Social card).
+- Use `R2Picture`/`R2Video` and established media IDs; do not invent URLs, add unverified imagery, or use unrelated stock. A video should retain a stable aspect ratio, not autoplay unless specifically approved, and expose native controls. Only set a poster when it is verified to match the approved source. Note missing owner-supplied assets rather than substituting.
+- Before review, check representative desktop and mobile widths, all supported locales, light/dark when available, keyboard/focus, reduced-motion, horizontal overflow, shell alignment, carousel scrolling/state, media dimensions and playback. Compare screenshots to the approved brief/mockup and note any unavailable assets, remote-media/CORS limits, or unverified playback. HTTP success alone is not visual approval; owner/admin sign-off is required before merge.
 
-## Backdrop and chrome states
+## Current implementation notes
 
-- **Dev.** Photo backdrop (`PhotoBackdrop.astro`) on the homepage, 404, legal pages, contact, and consultation. Each route has its own scrim strength (`PageLayout.astro`).
-- **Dev.** Header and footer are always opaque in both themes and at every scroll position (`--chrome-opaque-background`, `--chrome-opaque-foreground`). No transparent or scroll-state variant exists.
-- **Dev.** Imagery sits strictly between the chrome bounds: `PageLayout.astro` measures the header and footer into `--chrome-header-height` and `--chrome-footer-height`; the photo backdrop and homepage carousel start at the header bottom, and stop at the footer top only where the footer is in the first viewport (`body.chrome-footer-in-view`: homepage and project pages). Stories and the single-photo project hero fill the same stage.
-- **Dev.** Chrome theme: `data-chrome-theme` on `<html>`, set by an inline pre-paint script from `localStorage` key `senshac-theme`. Default is **light**.
-- **Dev.** Language menu (`LanguagePicker.astro`) is the Alpine `chromeMenu` component.
-- **Dev, hidden.** Theme picker (`ThemePicker.astro`) is mounted only when the build sets `PUBLIC_THEME_PICKER=1`. Default builds omit it. Its cycle is light → dark → system.
-
-## Footer
-
-- **Dev.** The shared footer is two lines on desktop: a divider, then one compact row with the Privacy and Legal links and a small brand star to their right. On narrow screens (up to 767px) the row is contact icons left, the star centred, social icons right; Privacy and Legal sit centred on a second row. Visuals are small; each link and the star keep a 44px tap area.
-- **Dev.** On the homepage and project pages the footer sits at the bottom of the first viewport (hero height is `100svh - --chrome-footer-height`, measured in `PageLayout.astro`; fallback `5rem`). Very short viewports keep a minimum hero height and scroll. The footer is opaque in both themes.
-- **Dev.** Contact and social entries live in `ContactLinks.astro` and render in the Contact page left rail (two groups side by side on mobile).
-- **Dev.** Design/development attribution copy is kept in `src/data/attribution.json`, unused until the About page exists.
-
-## Accessibility and motion
-
-- **Dev.** Menus support keyboard navigation: open, move between items, close with focus restore.
-- **Dev.** Touch targets are at least 44px in the menus.
-- **Dev.** Reduced motion: menu fades, reveal animations, and the cursor respect `prefers-reduced-motion`.
-- **Dev.** Forms are protected by Turnstile. A failed or blocked challenge shows an error and does not leave submit silently dead.
-
-## Social card
-
-- **Dev.** `public/images/senshac-social.{png,svg}`, 1200×630. The reviewed local card remains the fallback; configured builds publish the returned locale-specific image URL in homepage `og:image` metadata.
-- **Dev.** The committed reviewed PNG is validated and copied by `scripts/publish-og.mjs`. The Bun prebuild script then calls the Worker API when both `OG_CARD_API_URL` and `OG_CARD_API_TOKEN` are configured, passing localized copy from `src/data/home-copy.json`; without either variable, it uses the deterministic reviewed-card fallback. The response references content-addressed remote objects, so unchanged copy reuses them.
-- **Dev.** To manually regenerate the reviewed fallback, on an authorised machine with locally licensed Sinteca Regular and Semibold OTF/TTF files: `OG_SINTECA_FILE=/path/to/Sinteca-Regular.otf OG_SINTECA_SEMIBOLD_FILE=/path/to/Sinteca-Semibold.otf bun run og:regenerate`. Nothing is fetched and no font is committed. Review the PNG, then commit it with the meta file.
-- **Dev.** Selected design: white brandmark; tagline and headline on the right two-thirds of the 12-column composition (starting at column 5); no printed domain or divider. Typography is Sinteca Semibold for the tagline and Sinteca Regular for the headline.
-- **Rule.** Do not commit, embed or serve a font or text outlines for the card. Do not add remote inputs.
-
-## Planned scope
-
-Not shipped. Do not describe these as current.
-
-- **Planned.** HTMX and hyperscript. Neither is in `package.json` or `src/`.
-- **Planned.** Editable content through a CMS (see [docs/content-boundary.md](docs/content-boundary.md)).
-- **Planned.** Theme picker placement in the header grid. The picker is hidden until a layout is designed.
+- Shared header/footer are opaque in both chrome themes. `PageLayout.astro` measures their heights for backdrop/story placement; do not assume fixed measurements except the CSS fallback tokens.
+- Contact and Consultation share frosted form tokens and their current form safety behavior. About's contact-preview form is build-flag gated and is no-send; do not change production form behavior or contact copy as part of visual work.
+- Language menu is the Alpine `chromeMenu` component. Theme picker (`ThemePicker.astro`) is included only with `PUBLIC_THEME_PICKER=1`; default builds omit it.
+- The footer has different compact arrangements at mobile and desktop; its actual implementation in `Footer.astro` is authoritative. Attribution content in `src/data/attribution.json` may be unused on routes.
+- Social-card generation and its licensing constraints are in `scripts/publish-og.mjs`; do not commit font binaries or text outlines. Remote inputs belong in `flake.lock`-pinned published sources, never local workspace paths.
+- HTMX, hyperscript, and CMS editing remain planned only; see `docs/content-boundary.md` for the content boundary.
