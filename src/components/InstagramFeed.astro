@@ -68,7 +68,7 @@ const isCarousel = posts.length > 4;
           <article class="about-instagram__card" data-instagram-card>
             <R2Picture id={post.imageId} alt={post.caption?.slice(0, 120) || title} mediaSlot="grid" width={1280} height={1600} version={version} />
             {post.media_type === 'VIDEO' && (
-              <video class="about-instagram__video" data-instagram-video data-src={post.media_url} poster={post.thumbnail_url} muted playsinline preload="none" aria-hidden="true" tabindex="-1" />
+              <video class="about-instagram__video" data-instagram-video data-src={post.media_url} poster={post.thumbnail_url} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />
             )}
             <a class="about-instagram__link" href={post.permalink} target="_blank" rel="noopener noreferrer" aria-label={`${post.caption?.slice(0, 100) || title} — ${followLabel}`}>
               <span class="about-instagram__caption">{post.caption}</span>
@@ -86,7 +86,7 @@ const isCarousel = posts.length > 4;
   const initializeInstagramFeed = () => {
     document.querySelectorAll<HTMLElement>('[data-instagram-feed]:not([data-instagram-ready])').forEach((feed) => {
       feed.dataset.instagramReady = 'true';
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const track = feed.querySelector<HTMLElement>('[data-instagram-track]');
       const cards = [...feed.querySelectorAll<HTMLElement>('[data-instagram-card]')];
       const previous = feed.querySelector<HTMLButtonElement>('[data-instagram-prev]');
@@ -100,7 +100,7 @@ const isCarousel = posts.length > 4;
         if (!track) return;
         const card = cards[0];
         const distance = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0') : track.clientWidth;
-        track.scrollBy({ left: direction * distance, behavior: reducedMotion ? 'auto' : 'smooth' });
+        track.scrollBy({ left: direction * distance, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
       };
       previous?.addEventListener('click', () => move(-1));
       next?.addEventListener('click', () => move(1));
@@ -110,7 +110,6 @@ const isCarousel = posts.length > 4;
 
       const videos = [...feed.querySelectorAll<HTMLVideoElement>('[data-instagram-video]')];
       let hlsModule: Promise<typeof import('hls.js')> | undefined;
-      const playbackTimers = new Map<HTMLVideoElement, number>();
       const load = async (video: HTMLVideoElement) => {
         if (video.dataset.loaded === 'true') return;
         video.dataset.loaded = 'true';
@@ -134,51 +133,61 @@ const isCarousel = posts.length > 4;
       };
       const fail = (video: HTMLVideoElement) => {
         video.dataset.playbackFailed = 'true';
-        const timer = playbackTimers.get(video);
-        if (timer !== undefined) window.clearTimeout(timer);
-        playbackTimers.delete(video);
         video.pause();
       };
+      const canPlay = (video: HTMLVideoElement) => video.dataset.inViewport === 'true' && document.visibilityState === 'visible' && !reducedMotion.matches && video.dataset.playbackFailed !== 'true';
+      const play = (video: HTMLVideoElement) => {
+        if (!canPlay(video)) return;
+        video.muted = true;
+        void load(video).then(async () => {
+          if (!video.isConnected || !canPlay(video)) return;
+          try {
+            await video.play();
+          } catch {
+            fail(video);
+          }
+        }).catch(() => fail(video));
+      };
+      const isMeaningfullyVisible = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        const area = rect.width * rect.height;
+        if (!area) return false;
+        const width = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+        const height = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+        return (width * height) / area >= 0.25;
+      };
+      const setVisibility = (video: HTMLVideoElement, visible: boolean) => {
+        const changed = video.dataset.inViewport !== String(visible);
+        video.dataset.inViewport = String(visible);
+        if (visible && (changed || video.paused)) play(video);
+        else if (!visible) video.pause();
+      };
+      videos.forEach((video) => video.addEventListener('error', () => fail(video)));
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, intersectionRatio }) => setVisibility(target as HTMLVideoElement, intersectionRatio >= 0.25));
+      }, { threshold: 0.25 });
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+      const updateVisibility = () => videos.forEach((video) => setVisibility(video, isMeaningfullyVisible(video)));
       videos.forEach((video) => {
-        video.addEventListener('error', () => fail(video));
-        video.addEventListener('pause', () => {
-          const timer = playbackTimers.get(video);
-          if (timer !== undefined) window.clearTimeout(timer);
-          playbackTimers.delete(video);
+        observer.observe(video);
+        setVisibility(video, isMeaningfullyVisible(video));
+      });
+      window.addEventListener('scroll', updateVisibility, { passive: true });
+      window.addEventListener('resize', updateVisibility);
+      document.addEventListener('visibilitychange', () => {
+        videos.forEach((video) => {
+          if (document.visibilityState === 'visible' && canPlay(video)) play(video);
+          else video.pause();
         });
       });
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(({ target, isIntersecting }) => {
-          const video = target as HTMLVideoElement;
-          video.dataset.inViewport = String(isIntersecting);
-          if (!isIntersecting) {
-            if (video.dataset.previewStarted === 'true') video.dataset.previewFinished = 'true';
+      reducedMotion.addEventListener('change', () => {
+        videos.forEach((video) => {
+          if (reducedMotion.matches) {
             video.pause();
-            return;
-          }
-          if (reducedMotion || video.dataset.previewStarted === 'true' || video.dataset.playbackFailed === 'true') return;
-          void load(video).then(async () => {
-            if (!video.isConnected || video.dataset.inViewport !== 'true' || video.dataset.previewStarted === 'true') return;
-            video.dataset.previewStarted = 'true';
-            try {
-              await video.play();
-              if (video.dataset.inViewport !== 'true') {
-                video.dataset.previewFinished = 'true';
-                video.pause();
-                return;
-              }
-              const timer = window.setTimeout(() => {
-                video.dataset.previewFinished = 'true';
-                video.pause();
-              }, 5000);
-              playbackTimers.set(video, timer);
-            } catch {
-              fail(video);
-            }
-          }).catch(() => fail(video));
+            if (video.readyState > 0) video.currentTime = 0;
+          } else if (canPlay(video)) play(video);
         });
-      }, { threshold: 0.1 });
-      videos.forEach((video) => observer.observe(video));
+      });
     });
   };
   initializeInstagramFeed();
@@ -216,5 +225,5 @@ const isCarousel = posts.length > 4;
     .about-instagram__arrow { display: none; }
   }
   @media (hover: hover) { .about-instagram__card:hover :global(img) { transform: scale(1.025); } }
-  @media (prefers-reduced-motion: reduce) { .about-instagram__card :global(img), .about-instagram__link { transition: none; } .about-instagram__card:hover :global(img) { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .about-instagram__video { display: none; } .about-instagram__card :global(img), .about-instagram__link { transition: none; } .about-instagram__card:hover :global(img) { transform: none; } }
 </style>
