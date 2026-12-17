@@ -85,7 +85,7 @@ export const getAboutMotion = (): AboutMotionController => {
   });
   document.addEventListener('astro:page-load', renderControls);
   reducedMotion.addEventListener('change', (event) => {
-    if (explicitChoice !== null) return;
+    explicitChoice = null;
     setPlaying(!(event as MediaQueryListEvent).matches);
   });
   renderControls();
