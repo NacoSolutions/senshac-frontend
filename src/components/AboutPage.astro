@@ -43,7 +43,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   </section>
 
   <section class="about-bio editorial-shell-wide" aria-labelledby="bio-title">
-    <div class="about-rail about-bio__aside"><p class="about-index">Sens*hac</p><p>{text.founder}</p></div>
+    <div class="about-rail about-bio__aside"><R2Picture id="reference-intake/conocenos/ester" alt={lang === 'ca' ? 'Ester Cobles, fundadora i directora creativa de Sens*hac' : lang === 'en' ? 'Ester Cobles, founder and creative director of Sens*hac' : 'Ester Cobles, fundadora y directora creativa de Sens*hac'} mediaSlot="grid" width={1130} height={1303} version={projectData.mediaVersion} /><p class="about-index">Sens*hac</p><p>{text.founder}</p></div>
     <div class="about-content"><h2 id="bio-title">{text.bioTitle}</h2>{text.bio.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<h3>{text.trajectoryTitle}</h3>{text.trajectory.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<aside class="about-note"><h3>{text.bioNoteTitle}</h3><p>{text.bioNote}</p></aside></div>
   </section>
 
@@ -53,15 +53,18 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   </section>
 
   <section class="about-process editorial-shell-wide" aria-labelledby="process-title">
-    <div class="about-process__heading"><p class="about-index">01 / 05</p><h2 id="process-title">{text.processTitle}</h2><p>{text.processIntro}</p></div>
-    <div class="about-process__track" data-process-carousel>
-      {text.phases.map((phase, index) => <article class="about-phase" data-phase={index} aria-current={index === 0 ? 'step' : undefined}><p class="about-index">{phase.number}</p><h3>{phase.title}</h3><p>{phase.body}</p></article>)}
+    <div class="about-process__main">
+      <div class="about-process__heading"><p class="about-index">01 / 05</p><h2 id="process-title">{text.processTitle}</h2><p>{text.processIntro}</p></div>
+      <div class="about-process__track" data-process-carousel>
+        {text.phases.map((phase, index) => <article class="about-phase" data-phase={index} aria-current={index === 0 ? 'step' : undefined}><p class="about-index">{phase.number}</p><h3>{phase.title}</h3><p>{phase.body}</p></article>)}
+      </div>
+      <div class="about-process__controls" aria-label={lang === 'ca' ? 'Controls del procés' : lang === 'en' ? 'Process controls' : 'Controles del proceso'}>
+        <button type="button" data-phase-prev aria-label={lang === 'ca' ? 'Pas anterior' : lang === 'en' ? 'Previous phase' : 'Fase anterior'}>←</button>
+        <span data-phase-counter>01 / 05</span>
+        <button type="button" data-phase-next aria-label={lang === 'ca' ? 'Pas següent' : lang === 'en' ? 'Next phase' : 'Fase siguiente'}>→</button>
+      </div>
     </div>
-    <div class="about-process__controls" aria-label={lang === 'ca' ? 'Controls del procés' : lang === 'en' ? 'Process controls' : 'Controles del proceso'}>
-      <button type="button" data-phase-prev aria-label={lang === 'ca' ? 'Pas anterior' : lang === 'en' ? 'Previous phase' : 'Fase anterior'}>←</button>
-      <span data-phase-counter>01 / 05</span>
-      <button type="button" data-phase-next aria-label={lang === 'ca' ? 'Pas següent' : lang === 'en' ? 'Next phase' : 'Fase siguiente'}>→</button>
-    </div>
+    <R2Picture id="projects/doley/strategy-02" alt={lang === 'ca' ? 'Rentacaps i zona de rentat del saló Doley' : lang === 'en' ? 'Wash basins and shampoo area inside Doley salon' : 'Lavacabezas y zona de lavado del salón Doley'} mediaSlot="grid" width={1280} height={900} version={projectData.mediaVersion} class="about-process__image" />
   </section>
 
   <section class="about-closing editorial-shell-wide">
@@ -147,7 +150,12 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-note { margin-top: 1.5rem; padding-top: .75rem; border-top: 1px solid var(--chrome-opaque-divider); }
   .about-note h3 { font-size: var(--type-body-compact); }
   .about-awards > p { display: grid; grid-template-columns: 2.5rem 1fr; gap: .75rem; padding-block: .75rem; border-bottom: 1px solid var(--chrome-opaque-divider); }
-  .about-process { padding-block: 2rem; border-bottom: 1px solid var(--chrome-opaque-divider); }
+  .about-process { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); align-items: start; gap: clamp(1.5rem, 4vw, 3rem); padding-block: 2rem; border-bottom: 1px solid var(--chrome-opaque-divider); }
+  .about-process__main { min-width: 0; }
+  .about-process__image :global(picture) { display: block; overflow: hidden; aspect-ratio: 4 / 5; background: var(--chrome-opaque-background); }
+  .about-process__image :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .about-bio__aside :global(picture) { display: block; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: .75rem; background: var(--chrome-opaque-background); }
+  .about-bio__aside :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .about-process__heading { max-width: 48rem; margin-bottom: 1.25rem; }
   .about-process__heading h2 { margin-block: .5rem; }
   .about-process__track { display: grid; grid-auto-columns: minmax(18rem, 32vw); grid-auto-flow: column; gap: .75rem; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; padding: .5rem 0 1rem; }
@@ -178,6 +186,8 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     .about-hero, .about-section, .about-bio, .about-closing { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; padding-block: 1.5rem; }
     .about-hero { padding-top: 0; }
     .about-media { padding-block: .5rem 1.25rem; }
+    .about-process { grid-template-columns: minmax(0, 1fr); }
+    .about-process__image { grid-row: 2; }
     .about-process__track { grid-auto-columns: minmax(min(80vw, 22rem), 1fr); }
     .about-selected-projects__grid { grid-template-columns: minmax(0, 1fr); }
   }
