@@ -26,31 +26,35 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     <p class="about-video-fallback" role="status" hidden>{text.videoUnavailable}</p>
   </div>
 
-  <section class="about-section editorial-shell-wide " aria-labelledby="mission-title">
-    <div class="about-rail"><h2 id="mission-title">{text.missionTitle}</h2></div>
-    <div class="about-content"><p class="about-lead">{text.mission}</p></div>
-  </section>
+  <div class="about-pair about-pair--mission editorial-shell-wide">
+    <section class="about-section about-pair__section" aria-labelledby="mission-title">
+      <div class="about-rail"><h2 id="mission-title">{text.missionTitle}</h2></div>
+      <div class="about-content"><p class="about-lead">{text.mission}</p></div>
+    </section>
 
-  <section class="about-section editorial-shell-wide " aria-labelledby="objectives-title">
-    <div class="about-rail"><h2 id="objectives-title">{text.objectivesTitle}</h2></div>
-    <div class="about-content about-objectives">
-      {text.objectives.map((item) => <article class="about-objective"><h3>{item.title}</h3><p>{item.body}</p></article>)}
-    </div>
-  </section>
+    <section class="about-section about-pair__section" aria-labelledby="objectives-title">
+      <div class="about-rail"><h2 id="objectives-title">{text.objectivesTitle}</h2></div>
+      <div class="about-content about-objectives">
+        {text.objectives.map((item) => <article class="about-objective"><h3>{item.title}</h3><p>{item.body}</p></article>)}
+      </div>
+    </section>
+  </div>
 
-  <section class="about-bio editorial-shell-wide " aria-labelledby="bio-title">
-    <div class="about-rail"><h2 id="bio-title">{text.bioTitle}</h2></div>
-    <div class="about-content frost-card frost-card--soft frost-card--blur-md">{text.bio.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<aside class="about-note"><h3>{text.bioNoteTitle}</h3><p>{text.bioNote}</p></aside></div>
-    <div class="about-rail about-bio__aside"><R2Picture id="reference-intake/conocenos/ester" alt={lang === 'ca' ? 'Ester Cobles, fundadora i directora creativa de Sens*hac' : lang === 'en' ? 'Ester Cobles, founder and creative director of Sens*hac' : 'Ester Cobles, fundadora y directora creativa de Sens*hac'} mediaSlot="grid" width={1130} height={1303} version={projectData.mediaVersion} /><p>{text.founder}</p></div>
-  </section>
+  <div class="about-pair about-pair--bio editorial-shell-wide">
+    <section class="about-bio about-pair__section" aria-labelledby="bio-title">
+      <div class="about-rail"><h2 id="bio-title">{text.bioTitle}</h2></div>
+      <div class="about-content">{text.bio.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<aside class="about-note"><h3>{text.bioNoteTitle}</h3><p>{text.bioNote}</p></aside></div>
+      <div class="about-rail about-bio__aside"><R2Picture id="reference-intake/conocenos/ester" alt={lang === 'ca' ? 'Ester Cobles, fundadora i directora creativa de Sens*hac' : lang === 'en' ? 'Ester Cobles, founder and creative director of Sens*hac' : 'Ester Cobles, fundadora y directora creativa de Sens*hac'} mediaSlot="grid" width={1130} height={1303} version={projectData.mediaVersion} /><p>{text.founder}</p></div>
+    </section>
 
-  <section class="about-section editorial-shell-wide " aria-labelledby="awards-title">
-    <div class="about-rail"><h2 id="awards-title">{text.awardsTitle}</h2></div>
-    <div class="about-content about-awards">{text.awards.map((award) => <p><span>{award.text}</span><span class="about-award-year">({award.year})</span></p>)}</div>
-  </section>
+    <section class="about-section about-pair__section about-pair__awards" aria-labelledby="awards-title">
+      <div class="about-rail"><h2 id="awards-title">{text.awardsTitle}</h2></div>
+      <div class="about-content about-awards">{text.awards.map((award) => <p><span>{award.text}</span><span class="about-award-year">({award.year})</span></p>)}</div>
+    </section>
+  </div>
 
   <section class="about-process editorial-shell-wide" aria-labelledby="process-title">
-    <div class="about-process__main frost-card frost-card--soft frost-card--blur-md">
+    <div class="about-process__main">
       <div class="about-process__track" id="about-process-phases" data-process-carousel tabindex="0" role="region" aria-label={lang === 'ca' ? 'Fases del procés' : lang === 'en' ? 'Process phases' : 'Fases del proceso'}>
         {text.phases.map((phase, index) => <article class="about-phase" data-phase={index} aria-current={index === 0 ? 'step' : undefined}><p class="about-phase__number">{phase.number}</p><h3>{phase.title}</h3><p>{phase.body}</p></article>)}
       </div>
@@ -232,7 +236,14 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-rail h2, .about-process h2, .about-bio h2, .about-closing h2 { margin: 0; font-size: var(--type-h3); line-height: 1.15; }
   .about-rail h2, .about-process__heading h2, .about-closing h2 { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-weight: 600; text-transform: none; color: #fff; text-shadow: 0 1px 3px #000; }
   .about-section, .about-bio, .about-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 3rem; padding: 0; border-radius: 0; }
-  .about-section > .about-content { min-width: 0; padding: 2rem; border-radius: 1.5rem; background: var(--frost-bg-soft); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .about-pair { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; column-gap: 3rem; row-gap: 0; }
+  .about-pair__section { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 3rem; padding: 0; }
+  .about-pair__section:first-of-type { grid-row: 1; }
+  .about-pair__section:last-of-type { grid-row: 2; }
+  .about-pair__section > .about-content { grid-column: 2; min-width: 0; padding: 2rem; border-radius: 0; background: var(--frost-bg-soft); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .about-pair__section + .about-pair__section > .about-content { border-top: 1px solid var(--frost-divider); padding-top: 2rem; }
+  .about-pair__section:first-of-type > .about-content { border-radius: 1.5rem 1.5rem 0 0; }
+  .about-pair__section:last-of-type > .about-content { border-radius: 0 0 1.5rem 1.5rem; }
   .about-section > .about-rail, .about-closing > .about-rail { grid-column: 1; grid-row: 1; }
   .about-bio .about-rail:not(.about-bio__aside) { grid-column: 1; grid-row: 1; }
   .about-bio .about-content { grid-column: 2; grid-row: 1 / span 2; }
@@ -253,7 +264,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-process { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 1.5rem 3rem; padding: 0; border-radius: 0; }
   .about-process__heading { grid-column: 1; grid-row: 1; min-width: 0; }
   .about-process__heading h2 { overflow-wrap: anywhere; }
-  .about-process__main { grid-column: 2; grid-row: 1 / span 2; min-width: 0; padding: 2rem; border-radius: 1.5rem; }
+  .about-process__main { grid-column: 2; grid-row: 1 / span 2; min-width: 0; color: #fff; }
   .about-process__image { grid-column: 1; grid-row: 2; min-width: 0; width: 100%; display: block; overflow: hidden; border-radius: .75rem; background: var(--chrome-opaque-background); }
   .about-process__image :global(picture) { display: block; overflow: hidden; border-radius: .75rem; background: var(--chrome-opaque-background); }
   .about-process__image :global(img) { display: block; width: 100%; height: auto; object-fit: contain; object-position: center; }
@@ -279,7 +290,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-preview-contact { padding-top: 2rem; }
   @media (max-width: 900px) {
     .about-page { gap: 1.5rem; }
-    .about-section, .about-bio, .about-closing { column-gap: 2rem; }
+    .about-section, .about-bio, .about-closing, .about-pair, .about-pair__section { column-gap: 2rem; }
     .about-process { gap: 2rem; }
     .about-process { grid-template-columns: minmax(0, 1fr); }
     .about-process__main, .about-process__image { grid-column: 1; grid-row: auto; }
@@ -287,15 +298,19 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   }
   @media (max-width: 767px) {
     .about-page { padding-block-end: 3rem; gap: 1.5rem; }
-    .about-section, .about-bio, .about-closing { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; padding: 0; }
-    .about-section > .about-content { padding: 1.5rem; }
+    .about-section, .about-bio, .about-closing, .about-pair__section { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; padding: 0; }
+    .about-pair { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; padding: 1.5rem; border-radius: 1.5rem; background: var(--frost-bg-soft); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    .about-pair__section > .about-content { grid-column: 1; padding: 0; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .about-pair__section + .about-pair__section > .about-content { border-top: 1px solid var(--frost-divider); padding-top: 1.5rem; }
+    .about-pair__section > .about-rail { grid-column: 1; grid-row: auto; }
+    .about-pair .about-rail h2 { color: var(--frost-fg); text-shadow: none; }
     .about-bio .about-content, .about-bio .about-bio__aside { grid-column: 1; grid-row: auto; }
     .about-bio > .about-rail:not(.about-bio__aside) { order: 1; }
     .about-bio__aside { order: 2; }
-    .about-bio .about-content { order: 3; padding: 1.5rem; }
+    .about-bio .about-content { order: 3; }
     .about-process__heading { order: 1; }
     .about-process__image { order: 2; }
-    .about-process__main { order: 3; padding: 1.5rem; }
+    .about-process__main { order: 3; }
     .about-hero { padding-block-end: 1rem; }
     .about-process { padding: 1.5rem; gap: 1.5rem; }
     .about-media { padding: 0; }
