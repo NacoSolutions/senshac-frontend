@@ -1,0 +1,90 @@
+---
+import R2Picture from './R2Picture.astro';
+
+interface InstagramPost {
+  id?: string;
+  media_type?: string;
+  media_url?: string;
+  thumbnail_url?: string;
+  permalink?: string;
+  caption?: string;
+  children?: string[];
+}
+
+interface Props {
+  lang: string;
+  version?: string;
+}
+
+const { lang, version } = Astro.props;
+let posts: Array<InstagramPost & { imageId: string }> = [];
+
+const imageIdFromUrl = (value: string | undefined) => {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.origin !== 'https://media.senshac.com' || !url.pathname.startsWith('/images/instagram/')) return undefined;
+    const id = url.pathname.replace(/^\/images\//, '').replace(/\/(?:320|412|480|640|768|1024|1200|1280|1920)\.(?:avif|webp)$/, '');
+    return id.startsWith('instagram/') && id !== 'instagram' ? id : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+try {
+  const response = await fetch('https://media.senshac.com/instagram/posts.json');
+  if (!response.ok) throw new Error(`Instagram feed returned HTTP ${response.status}`);
+  const feed = await response.json() as InstagramPost[];
+  posts = (Array.isArray(feed) ? feed : []).flatMap((post) => {
+    const imageId = imageIdFromUrl(
+      post.media_type === 'VIDEO' ? post.thumbnail_url :
+      post.media_type === 'CAROUSEL_ALBUM' ? post.children?.[0] : post.media_url,
+    );
+    const permalink = post.permalink;
+    if (!imageId || !permalink || !/^https:\/\/www\.instagram\.com\/(?:p|reel)\//.test(permalink)) return [];
+    return [{ ...post, imageId }];
+  }).slice(0, 3);
+} catch (error) {
+  console.error('Unable to load the first-party Instagram feed for About:', error);
+}
+
+const title = lang === 'ca' ? 'Segueix-nos a Instagram' : lang === 'en' ? 'Follow us on Instagram' : 'Síguenos en Instagram';
+const followLabel = lang === 'ca' ? 'Veure Instagram' : lang === 'en' ? 'Visit Instagram' : 'Ver Instagram';
+---
+
+{posts.length > 0 && (
+  <section class="about-instagram editorial-shell-wide" aria-labelledby="about-instagram-title">
+    <div class="about-instagram__heading">
+      <h2 id="about-instagram-title">{title}</h2>
+      <a href="https://www.instagram.com/sens_hac/" target="_blank" rel="noopener noreferrer">{followLabel} ↗</a>
+    </div>
+    <div class="about-instagram__grid">
+      {posts.map((post) => (
+        <a class="about-instagram__card" href={post.permalink} target="_blank" rel="noopener noreferrer" aria-label={`${post.caption?.slice(0, 100) || title} — ${followLabel}`}>
+          <R2Picture id={post.imageId} alt={post.caption?.slice(0, 120) || title} mediaSlot="grid" width={1280} height={1600} version={version} />
+          <span class="about-instagram__caption">{post.caption}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .about-instagram { padding-block: 2rem 1rem; }
+  .about-instagram__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .about-instagram__heading h2 { margin: 0; font-size: var(--type-h3); }
+  .about-instagram__heading a { color: inherit; text-underline-offset: .2em; }
+  .about-instagram__heading a:focus-visible, .about-instagram__card:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .about-instagram__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .about-instagram__card { position: relative; display: block; min-width: 0; overflow: hidden; aspect-ratio: 4 / 5; color: white; background: var(--chrome-opaque-background); }
+  .about-instagram__card :global(picture), .about-instagram__card :global(img) { display: block; width: 100%; height: 100%; }
+  .about-instagram__card :global(img) { object-fit: cover; transition: transform .3s ease; }
+  .about-instagram__card::after { position: absolute; inset: 35% 0 0; content: ''; background: linear-gradient(transparent, rgb(0 0 0 / .72)); pointer-events: none; }
+  .about-instagram__caption { position: absolute; z-index: 1; inset: auto 1rem 1rem; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; font-size: var(--type-label); line-height: 1.4; }
+  .about-instagram__card:hover :global(img) { transform: scale(1.025); }
+  @media (max-width: 767px) {
+    .about-instagram__heading { align-items: flex-start; }
+    .about-instagram__grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .about-instagram__card :global(img) { transition: none; } .about-instagram__card:hover :global(img) { transform: none; } }
+</style>
