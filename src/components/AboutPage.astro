@@ -25,7 +25,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   </section>
 
   <div class="about-media editorial-shell-wide" data-video-container>
-    <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={false} muted={true} preload="auto" class="about-video" />
+    <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={false} muted={true} loop={true} preload="auto" class="about-video" />
     <p class="about-video-fallback" role="status" hidden>{text.videoUnavailable}</p>
     <span class="about-media__caption">{text.videoLabel}</span>
   </div>
@@ -128,56 +128,83 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     next?.addEventListener('click', () => show(active + 1));
     syncToScroll();
   });
-  document.querySelectorAll<HTMLElement>('[data-video-container]').forEach((container) => {
-    const video = container.querySelector<HTMLVideoElement>('.about-video');
-    const fallback = container.querySelector<HTMLElement>('.about-video-fallback');
-    if (!video) return;
+  const initializeAboutVideos = () => {
+    document.querySelectorAll<HTMLElement>('[data-video-container]:not([data-video-initialized])').forEach((container) => {
+      container.dataset.videoInitialized = 'true';
+      const video = container.querySelector<HTMLVideoElement>('.about-video');
+      const fallback = container.querySelector<HTMLElement>('.about-video-fallback');
+      if (!video) return;
 
-    let fallbackTimer: number | undefined;
-    let stopTimer: number | undefined;
-    let previewStarted = false;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const showFallback = () => {
-      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
-      if (stopTimer !== undefined) window.clearTimeout(stopTimer);
-      container.dataset.videoError = 'true';
-      if (fallback) fallback.hidden = false;
-    };
-    const markReady = () => {
-      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
-      delete container.dataset.videoError;
-      if (fallback) fallback.hidden = true;
-    };
-    const startFailureTimer = () => {
-      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
-      fallbackTimer = window.setTimeout(showFallback, 10000);
-    };
-    const startPreview = () => {
-      if (reducedMotion || previewStarted) return;
-      previewStarted = true;
-      video.muted = true;
-      void video.play().catch(() => {});
-    };
-    video.addEventListener('r2video:error', showFallback);
-    video.addEventListener('error', showFallback);
-    video.addEventListener('r2video:ready', startFailureTimer);
-    video.addEventListener('loadeddata', () => {
-      markReady();
-      if (reducedMotion) {
+      let fallbackTimer: number | undefined;
+      let inViewport = false;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const showFallback = () => {
+        if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+        container.dataset.videoError = 'true';
         video.pause();
-        video.currentTime = 0;
-      } else {
-        startPreview();
-      }
-    }, { once: true });
-    video.addEventListener('playing', () => {
-      markReady();
-      if (stopTimer !== undefined) window.clearTimeout(stopTimer);
-      stopTimer = window.setTimeout(() => video.pause(), 5000);
+        if (fallback) fallback.hidden = false;
+      };
+      const markReady = () => {
+        if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+        delete container.dataset.videoError;
+        if (fallback) fallback.hidden = true;
+      };
+      const startFailureTimer = () => {
+        if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+        fallbackTimer = window.setTimeout(showFallback, 10000);
+      };
+      const shouldPlay = () => inViewport && document.visibilityState === 'visible' && !reducedMotion.matches && !container.dataset.videoError;
+      const play = () => {
+        if (!shouldPlay()) return;
+        video.muted = true;
+        void video.play().catch(showFallback);
+      };
+      const pauseForReducedMotion = () => {
+        video.pause();
+        if (video.readyState > 0) video.currentTime = 0;
+      };
+      const isMeaningfullyVisible = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        const area = rect.width * rect.height;
+        if (!area) return false;
+        const width = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+        const height = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+        return (width * height) / area >= 0.25;
+      };
+      const updateVisibility = (visible: boolean) => {
+        const changed = inViewport !== visible;
+        inViewport = visible;
+        if (shouldPlay() && (changed || video.paused)) play();
+        else if (!visible) video.pause();
+      };
+
+      video.addEventListener('r2video:error', showFallback);
+      video.addEventListener('error', showFallback);
+      video.addEventListener('r2video:ready', startFailureTimer);
+      video.addEventListener('loadeddata', markReady, { once: true });
+      video.addEventListener('playing', markReady);
+      video.addEventListener('play', startFailureTimer);
+      if (video.dataset.hlsError === 'true') showFallback();
+
+      const observer = new IntersectionObserver(([entry]) => updateVisibility(entry.intersectionRatio >= 0.25), { threshold: 0.25 });
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+      observer.observe(container);
+      const updateViewportVisibility = () => updateVisibility(isMeaningfullyVisible(container));
+      window.addEventListener('scroll', updateViewportVisibility, { passive: true });
+      window.addEventListener('resize', updateViewportVisibility);
+      updateViewportVisibility();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && shouldPlay()) play();
+        else video.pause();
+      });
+      reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) pauseForReducedMotion();
+        else if (shouldPlay()) play();
+      });
     });
-    video.addEventListener('play', startFailureTimer);
-    if (video.dataset.hlsError === 'true') showFallback();
-  });
+  };
+  initializeAboutVideos();
+  document.addEventListener('astro:page-load', initializeAboutVideos);
 </script>
 <style>
   .about-page { color: var(--frost-fg); background: transparent; padding-block: 0 4rem; padding-block-start: calc(max(var(--chrome-header-height, 0px), var(--chrome-header-size, 64px)) + 2rem); }
