@@ -1,0 +1,53 @@
+---
+interface Props {
+  lang: string;
+  position: 'hero' | 'instagram';
+}
+
+const { lang, position } = Astro.props;
+const labels = lang === 'ca'
+  ? { pause: 'Pausa el moviment', resume: 'Reprèn el moviment' }
+  : lang === 'en'
+    ? { pause: 'Pause motion', resume: 'Resume motion' }
+    : { pause: 'Pausar movimiento', resume: 'Reanudar movimiento' };
+---
+
+<button
+  type="button"
+  class={`about-motion-toggle about-motion-toggle--${position}`}
+  data-about-motion-toggle
+  data-pause-label={labels.pause}
+  data-resume-label={labels.resume}
+  aria-label={labels.pause}
+  title={labels.pause}
+>
+  <svg data-motion-pause viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z" /></svg>
+  <svg data-motion-resume viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14l11-7z" /></svg>
+</button>
+
+<script>
+  import { getAboutMotion } from '../scripts/about-motion';
+  getAboutMotion();
+</script>
+
+<style>
+  .about-motion-toggle {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / .9);
+    border-radius: 50%;
+    color: #fff;
+    background: rgb(68 68 68 / .92);
+    box-shadow: 0 1px 5px rgb(0 0 0 / .35);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+  }
+  .about-motion-toggle--hero { position: absolute; z-index: 20; top: 1rem; right: 1rem; }
+  .about-motion-toggle svg { display: block; width: 1.15rem; height: 1.15rem; fill: currentColor; }
+  .about-motion-toggle svg[hidden] { display: none; }
+  .about-motion-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px rgb(0 0 0 / .8); }
+</style>
