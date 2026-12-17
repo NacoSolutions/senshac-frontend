@@ -79,18 +79,54 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     const cards = [...track.querySelectorAll<HTMLElement>('[data-phase]')];
     const root = track.closest('.about-process');
     const counter = root?.querySelector<HTMLElement>('[data-phase-counter]');
-    let active = 0;
-    const show = (next: number) => {
-      active = (next + cards.length) % cards.length;
-      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      const target = cards[active];
-      track.scrollTo({ left: target ? target.offsetLeft - (cards[0]?.offsetLeft ?? 0) : 0, behavior });
-      cards.forEach((card, index) => { card.dataset.active = String(index === active); card.toggleAttribute('aria-current', index === active); if (index === active) card.setAttribute('aria-current', 'step'); else card.removeAttribute('aria-current'); });
+    const previous = root?.querySelector<HTMLButtonElement>('[data-phase-prev]');
+    const next = root?.querySelector<HTMLButtonElement>('[data-phase-next]');
+    if (!cards.length) return;
+
+    let active = -1;
+    const update = (index: number) => {
+      active = Math.max(0, Math.min(index, cards.length - 1));
+      cards.forEach((card, cardIndex) => {
+        card.dataset.active = String(cardIndex === active);
+        if (cardIndex === active) card.setAttribute('aria-current', 'step');
+        else card.removeAttribute('aria-current');
+      });
       if (counter) counter.textContent = `${String(active + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
     };
-    root?.querySelector('[data-phase-prev]')?.addEventListener('click', () => show(active - 1));
-    root?.querySelector('[data-phase-next]')?.addEventListener('click', () => show(active + 1));
-    show(0);
+    const syncToScroll = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const position = Math.min(track.scrollLeft, maxScroll);
+      let nearest = 0;
+      if (position >= maxScroll - 1) {
+        nearest = cards.length - 1;
+      } else {
+        const firstOffset = cards[0].offsetLeft;
+        let distance = Number.POSITIVE_INFINITY;
+        cards.forEach((card, index) => {
+          const candidateDistance = Math.abs(card.offsetLeft - firstOffset - position);
+          if (candidateDistance < distance) {
+            distance = candidateDistance;
+            nearest = index;
+          }
+        });
+      }
+      update(nearest);
+    };
+    const show = (index: number) => {
+      const targetIndex = Math.max(0, Math.min(index, cards.length - 1));
+      update(targetIndex);
+      const target = cards[targetIndex];
+      track.scrollTo({
+        left: target.offsetLeft - cards[0].offsetLeft,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    };
+
+    track.addEventListener('scroll', syncToScroll, { passive: true });
+    window.addEventListener('resize', syncToScroll);
+    previous?.addEventListener('click', () => show(active - 1));
+    next?.addEventListener('click', () => show(active + 1));
+    syncToScroll();
   });
   document.querySelectorAll<HTMLElement>('[data-video-container]').forEach((container) => {
     const video = container.querySelector<HTMLVideoElement>('.about-video');
