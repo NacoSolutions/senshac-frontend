@@ -1,10 +1,10 @@
 ---
 import R2Picture from './R2Picture.astro';
 import R2Video from './R2Video.astro';
+import InstagramFeed from './InstagramFeed.astro';
 import copyByLocale from '../data/about-copy.json';
 import projectData from '../data/projects.json';
 import SharedContactForm from './SharedContactForm.astro';
-const projects = projectData.projects;
 const { lang = 'es' } = Astro.props;
 const text = copyByLocale[lang] ?? copyByLocale.es;
 const contactUrl = `/${lang}/contact/`;
@@ -72,17 +72,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     <div class="about-content"><h2>{text.closingTitle}</h2><p>{text.closing}</p><a class="about-contact-link" href={contactUrl}>{text.contact} ↗</a></div>
   </section>
   {showContactPreview && <div class="editorial-shell-wide about-preview-contact"><SharedContactForm lang={lang} /></div>}
-  <section class="about-selected-projects editorial-shell-wide" aria-labelledby="about-projects-title">
-    <h2 id="about-projects-title">{text.selectedProjects}</h2>
-    <div class="about-selected-projects__grid">
-      {projects.map((project) => (
-        <a class="about-project-card" href={`/${lang}/projects/${project.slug}/`} aria-label={`${project.title}: ${project.description[lang]}`}>
-          <R2Picture id={project.mediaId} alt={project.alt[lang]} mediaSlot="grid" width={project.width} height={project.height} version={projectData.mediaVersion} />
-          <span class="about-project-card__copy"><strong>{project.title}</strong><span>{project.description[lang]}</span></span>
-        </a>
-      ))}
-    </div>
-  </section>
+  <InstagramFeed lang={lang} version={projectData.mediaVersion} />
 </main>
 <script>
   document.querySelectorAll<HTMLElement>('[data-process-carousel]').forEach((track) => {
@@ -169,17 +159,6 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-contact-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: .75rem; padding: .5rem 1rem; border: 1px solid currentColor; border-radius: 999px; color: inherit; text-decoration: none; }
   .about-media[data-video-error] :global(.about-video) { display: none; }
   .about-video-fallback:not([hidden]) { margin: 0; padding: 1rem; border: 1px solid var(--chrome-opaque-divider); }
-  .about-selected-projects { padding-top: 2rem; }
-  .about-selected-projects > h2 { margin: 0 0 1rem; font-size: var(--type-h3); }
-  .about-selected-projects__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .about-project-card { display: flex; min-width: 0; flex-direction: column; color: inherit; text-decoration: none; }
-  .about-project-card:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .about-project-card :global(picture) { display: block; overflow: hidden; aspect-ratio: 4 / 3; background: var(--chrome-opaque-background); }
-  .about-project-card :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
-  .about-project-card:hover :global(img) { transform: scale(1.025); }
-  .about-project-card__copy { display: grid; gap: .375rem; padding-top: .75rem; }
-  .about-project-card__copy strong { font-family: var(--site-font-display); font-size: var(--type-accordion-title); font-weight: 300; text-transform: var(--site-display-transform); }
-  .about-project-card__copy > span { line-height: 1.5; }
   .about-preview-contact { padding-top: 2rem; }
   @media (max-width: 767px) {
     .about-page { padding-block-end: 3rem; }
@@ -189,6 +168,5 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     .about-process { grid-template-columns: minmax(0, 1fr); }
     .about-process__image { grid-row: 2; }
     .about-process__track { grid-auto-columns: minmax(min(80vw, 22rem), 1fr); }
-    .about-selected-projects__grid { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (prefers-reduced-motion: reduce) { .about-phase, .about-project-card :global(img) { transition: none; } .about-project-card:hover :global(img) { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .about-phase { transition: none; } }
