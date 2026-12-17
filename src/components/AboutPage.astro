@@ -180,7 +180,8 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   });
 </script>
 <style>
-  .about-page { color: var(--chrome-opaque-foreground); background: var(--chrome-opaque-background); padding-block: 0 4rem; padding-block-start: calc(max(var(--chrome-header-height, 0px), var(--chrome-header-size, 64px)) + 2rem); }
+  .about-page { color: var(--frost-fg); background: transparent; padding-block: 0 4rem; padding-block-start: calc(max(var(--chrome-header-height, 0px), var(--chrome-header-size, 64px)) + 2rem); }
+  .about-page .about-hero, .about-page .about-section, .about-page .about-bio, .about-page .about-process, .about-page .about-closing, .about-page .about-media, .about-page .about-preview-contact { color: var(--frost-fg); background: var(--frost-bg); backdrop-filter: var(--frost-blur); }
   .about-page .editorial-shell-wide { width: var(--page-shell-width); max-width: none; margin-inline: auto; }
   .about-hero, .about-section, .about-bio, .about-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(1.5rem, 4vw, 3rem); padding-block: 2rem; border-bottom: 1px solid var(--chrome-opaque-divider); }
   .about-hero { padding-top: 0; }
