@@ -1,7 +1,10 @@
 ---
+import R2Picture from './R2Picture.astro';
 import R2Video from './R2Video.astro';
 import copyByLocale from '../data/about-copy.json';
+import projectData from '../data/projects.json';
 import SharedContactForm from './SharedContactForm.astro';
+const projects = projectData.projects;
 const { lang = 'es' } = Astro.props;
 const text = copyByLocale[lang] ?? copyByLocale.es;
 const contactUrl = `/${lang}/contact/`;
@@ -21,8 +24,9 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     </div>
   </section>
 
-  <div class="about-media editorial-shell-wide">
+  <div class="about-media editorial-shell-wide" data-video-container>
     <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={true} preload="none" class="about-video" />
+    <p class="about-video-fallback" role="status" hidden>{text.videoUnavailable}</p>
     <span class="about-media__caption">{text.videoLabel}</span>
   </div>
 
@@ -65,6 +69,17 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     <div class="about-content"><h2>{text.closingTitle}</h2><p>{text.closing}</p><a class="about-contact-link" href={contactUrl}>{text.contact} ↗</a></div>
   </section>
   {showContactPreview && <div class="editorial-shell-wide about-preview-contact"><SharedContactForm lang={lang} /></div>}
+  <section class="about-selected-projects editorial-shell-wide" aria-labelledby="about-projects-title">
+    <h2 id="about-projects-title">{text.selectedProjects}</h2>
+    <div class="about-selected-projects__grid">
+      {projects.map((project) => (
+        <a class="about-project-card" href={`/${lang}/projects/${project.slug}/`} aria-label={`${project.title}: ${project.description[lang]}`}>
+          <R2Picture id={project.mediaId} alt={project.alt[lang]} mediaSlot="grid" width={project.width} height={project.height} version={projectData.mediaVersion} />
+          <span class="about-project-card__copy"><strong>{project.title}</strong><span>{project.description[lang]}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
 </main>
 <script>
   document.querySelectorAll<HTMLElement>('[data-process-carousel]').forEach((track) => {
@@ -75,7 +90,8 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     const show = (next: number) => {
       active = (next + cards.length) % cards.length;
       const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      track.scrollTo({ left: cards[active]?.offsetLeft ?? 0, behavior });
+      const target = cards[active];
+      track.scrollTo({ left: target ? target.offsetLeft - (cards[0]?.offsetLeft ?? 0) : 0, behavior });
       cards.forEach((card, index) => { card.dataset.active = String(index === active); card.toggleAttribute('aria-current', index === active); if (index === active) card.setAttribute('aria-current', 'step'); else card.removeAttribute('aria-current'); });
       if (counter) counter.textContent = `${String(active + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
     };
@@ -83,9 +99,34 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     root?.querySelector('[data-phase-next]')?.addEventListener('click', () => show(active + 1));
     show(0);
   });
+  document.querySelectorAll<HTMLElement>('[data-video-container]').forEach((container) => {
+    const video = container.querySelector<HTMLVideoElement>('.about-video');
+    const fallback = container.querySelector<HTMLElement>('.about-video-fallback');
+    let fallbackTimer: number | undefined;
+    const showFallback = () => {
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      container.dataset.videoError = 'true';
+      if (fallback) fallback.hidden = false;
+    };
+    const markReady = () => {
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      delete container.dataset.videoError;
+      if (fallback) fallback.hidden = true;
+    };
+    const startFailureTimer = () => {
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      fallbackTimer = window.setTimeout(showFallback, 10000);
+    };
+    video?.addEventListener('r2video:error', showFallback);
+    video?.addEventListener('error', showFallback);
+    video?.addEventListener('r2video:ready', markReady);
+    video?.addEventListener('playing', markReady);
+    video?.addEventListener('play', startFailureTimer);
+    if (video?.dataset.hlsError === 'true') showFallback();
+  });
 </script>
 <style>
-  .about-page { color: var(--chrome-opaque-foreground); background: var(--chrome-opaque-background); padding-block: 3rem 4rem; }
+  .about-page { color: var(--chrome-opaque-foreground); background: var(--chrome-opaque-background); padding-block: 0 4rem; padding-block-start: calc(max(var(--chrome-header-height, 0px), var(--chrome-header-size, 64px)) + 2rem); }
   .about-page .editorial-shell-wide { width: var(--page-shell-width); max-width: none; margin-inline: auto; }
   .about-hero, .about-section, .about-bio, .about-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(1.5rem, 4vw, 3rem); padding-block: 2rem; border-bottom: 1px solid var(--chrome-opaque-divider); }
   .about-hero { padding-top: 0; }
@@ -109,7 +150,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-process { padding-block: 2rem; border-bottom: 1px solid var(--chrome-opaque-divider); }
   .about-process__heading { max-width: 48rem; margin-bottom: 1.25rem; }
   .about-process__heading h2 { margin-block: .5rem; }
-  .about-process__track { display: grid; grid-auto-columns: minmax(14rem, 1fr); grid-auto-flow: column; gap: .75rem; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; padding: .5rem 0 1rem; }
+  .about-process__track { display: grid; grid-auto-columns: minmax(18rem, 32vw); grid-auto-flow: column; gap: .75rem; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; padding: .5rem 0 1rem; }
   .about-phase { min-height: 12rem; padding: 1rem; border: 1px solid var(--chrome-opaque-divider); scroll-snap-align: start; transition: border-color .2s ease; }
   .about-phase[data-active="true"] { border-color: var(--chrome-opaque-foreground); }
   .about-phase .about-index { margin: 0 0 1.5rem; }
@@ -118,12 +159,26 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-process__controls button:focus-visible, .about-contact-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .about-closing { border-bottom: 0; }
   .about-contact-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: .75rem; padding: .5rem 1rem; border: 1px solid currentColor; border-radius: 999px; color: inherit; text-decoration: none; }
+  .about-media[data-video-error] :global(.about-video) { display: none; }
+  .about-video-fallback:not([hidden]) { margin: 0; padding: 1rem; border: 1px solid var(--chrome-opaque-divider); }
+  .about-selected-projects { padding-top: 2rem; }
+  .about-selected-projects > h2 { margin: 0 0 1rem; font-size: var(--type-h3); }
+  .about-selected-projects__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .about-project-card { display: flex; min-width: 0; flex-direction: column; color: inherit; text-decoration: none; }
+  .about-project-card:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .about-project-card :global(picture) { display: block; overflow: hidden; aspect-ratio: 4 / 3; background: var(--chrome-opaque-background); }
+  .about-project-card :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+  .about-project-card:hover :global(img) { transform: scale(1.025); }
+  .about-project-card__copy { display: grid; gap: .375rem; padding-top: .75rem; }
+  .about-project-card__copy strong { font-family: var(--site-font-display); font-size: var(--type-accordion-title); font-weight: 300; text-transform: var(--site-display-transform); }
+  .about-project-card__copy > span { line-height: 1.5; }
   .about-preview-contact { padding-top: 2rem; }
   @media (max-width: 767px) {
-    .about-page { padding-block: 2rem 3rem; }
+    .about-page { padding-block-end: 3rem; }
     .about-hero, .about-section, .about-bio, .about-closing { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; padding-block: 1.5rem; }
     .about-hero { padding-top: 0; }
     .about-media { padding-block: .5rem 1.25rem; }
     .about-process__track { grid-auto-columns: minmax(min(80vw, 22rem), 1fr); }
+    .about-selected-projects__grid { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (prefers-reduced-motion: reduce) { .about-phase { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .about-phase, .about-project-card :global(img) { transition: none; } .about-project-card:hover :global(img) { transform: none; } }

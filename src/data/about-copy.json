@@ -33,7 +33,9 @@
     "closingTitle": "¿Empezamos?",
     "closing": "Cuéntanos qué tienes en mente y hablemos de cómo podemos dar forma a tu proyecto.",
     "contact": "Cuéntanos tu proyecto",
-    "videoLabel": "Sens*hac — vídeo de estudio"
+    "videoLabel": "Sens*hac — vídeo de estudio",
+    "videoUnavailable": "El vídeo no está disponible en este momento.",
+    "selectedProjects": "Proyectos seleccionados"
   },
   "ca": {
     "title": "Coneix-nos",
@@ -69,7 +71,9 @@
     "closingTitle": "Comencem?",
     "closing": "Explica’ns què tens al cap i parlem de com podem donar forma al teu projecte.",
     "contact": "Explica’ns el teu projecte",
-    "videoLabel": "Sens*hac — vídeo d’estudi"
+    "videoLabel": "Sens*hac — vídeo d’estudi",
+    "videoUnavailable": "El vídeo no està disponible en aquest moment.",
+    "selectedProjects": "Projectes seleccionats"
   },
   "en": {
     "title": "About",
@@ -105,6 +109,8 @@
     "closingTitle": "Shall we begin?",
     "closing": "Tell us what you have in mind and let’s talk about shaping your project.",
     "contact": "Tell us about your project",
-    "videoLabel": "Sens*hac — studio video"
+    "videoLabel": "Sens*hac — studio video",
+    "videoUnavailable": "The video is temporarily unavailable.",
+    "selectedProjects": "Selected projects"
   }
 }
