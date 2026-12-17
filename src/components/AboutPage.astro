@@ -25,7 +25,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   </section>
 
   <div class="about-media editorial-shell-wide" data-video-container>
-    <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={true} preload="none" class="about-video" />
+    <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={false} muted={true} preload="auto" class="about-video" />
     <p class="about-video-fallback" role="status" hidden>{text.videoUnavailable}</p>
     <span class="about-media__caption">{text.videoLabel}</span>
   </div>
@@ -79,25 +79,67 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     const cards = [...track.querySelectorAll<HTMLElement>('[data-phase]')];
     const root = track.closest('.about-process');
     const counter = root?.querySelector<HTMLElement>('[data-phase-counter]');
-    let active = 0;
-    const show = (next: number) => {
-      active = (next + cards.length) % cards.length;
-      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      const target = cards[active];
-      track.scrollTo({ left: target ? target.offsetLeft - (cards[0]?.offsetLeft ?? 0) : 0, behavior });
-      cards.forEach((card, index) => { card.dataset.active = String(index === active); card.toggleAttribute('aria-current', index === active); if (index === active) card.setAttribute('aria-current', 'step'); else card.removeAttribute('aria-current'); });
+    const previous = root?.querySelector<HTMLButtonElement>('[data-phase-prev]');
+    const next = root?.querySelector<HTMLButtonElement>('[data-phase-next]');
+    if (!cards.length) return;
+
+    let active = -1;
+    const update = (index: number) => {
+      active = Math.max(0, Math.min(index, cards.length - 1));
+      cards.forEach((card, cardIndex) => {
+        card.dataset.active = String(cardIndex === active);
+        if (cardIndex === active) card.setAttribute('aria-current', 'step');
+        else card.removeAttribute('aria-current');
+      });
       if (counter) counter.textContent = `${String(active + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
     };
-    root?.querySelector('[data-phase-prev]')?.addEventListener('click', () => show(active - 1));
-    root?.querySelector('[data-phase-next]')?.addEventListener('click', () => show(active + 1));
-    show(0);
+    const syncToScroll = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const position = Math.min(track.scrollLeft, maxScroll);
+      let nearest = 0;
+      if (position >= maxScroll - 1) {
+        nearest = cards.length - 1;
+      } else {
+        const firstOffset = cards[0].offsetLeft;
+        let distance = Number.POSITIVE_INFINITY;
+        cards.forEach((card, index) => {
+          const candidateDistance = Math.abs(card.offsetLeft - firstOffset - position);
+          if (candidateDistance < distance) {
+            distance = candidateDistance;
+            nearest = index;
+          }
+        });
+      }
+      update(nearest);
+    };
+    const show = (index: number) => {
+      const targetIndex = Math.max(0, Math.min(index, cards.length - 1));
+      update(targetIndex);
+      const target = cards[targetIndex];
+      track.scrollTo({
+        left: target.offsetLeft - cards[0].offsetLeft,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    };
+
+    track.addEventListener('scroll', syncToScroll, { passive: true });
+    window.addEventListener('resize', syncToScroll);
+    previous?.addEventListener('click', () => show(active - 1));
+    next?.addEventListener('click', () => show(active + 1));
+    syncToScroll();
   });
   document.querySelectorAll<HTMLElement>('[data-video-container]').forEach((container) => {
     const video = container.querySelector<HTMLVideoElement>('.about-video');
     const fallback = container.querySelector<HTMLElement>('.about-video-fallback');
+    if (!video) return;
+
     let fallbackTimer: number | undefined;
+    let stopTimer: number | undefined;
+    let previewStarted = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const showFallback = () => {
       if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      if (stopTimer !== undefined) window.clearTimeout(stopTimer);
       container.dataset.videoError = 'true';
       if (fallback) fallback.hidden = false;
     };
@@ -110,16 +152,36 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
       if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
       fallbackTimer = window.setTimeout(showFallback, 10000);
     };
-    video?.addEventListener('r2video:error', showFallback);
-    video?.addEventListener('error', showFallback);
-    video?.addEventListener('r2video:ready', markReady);
-    video?.addEventListener('playing', markReady);
-    video?.addEventListener('play', startFailureTimer);
-    if (video?.dataset.hlsError === 'true') showFallback();
+    const startPreview = () => {
+      if (reducedMotion || previewStarted) return;
+      previewStarted = true;
+      video.muted = true;
+      void video.play().catch(() => {});
+    };
+    video.addEventListener('r2video:error', showFallback);
+    video.addEventListener('error', showFallback);
+    video.addEventListener('r2video:ready', startFailureTimer);
+    video.addEventListener('loadeddata', () => {
+      markReady();
+      if (reducedMotion) {
+        video.pause();
+        video.currentTime = 0;
+      } else {
+        startPreview();
+      }
+    }, { once: true });
+    video.addEventListener('playing', () => {
+      markReady();
+      if (stopTimer !== undefined) window.clearTimeout(stopTimer);
+      stopTimer = window.setTimeout(() => video.pause(), 5000);
+    });
+    video.addEventListener('play', startFailureTimer);
+    if (video.dataset.hlsError === 'true') showFallback();
   });
 </script>
 <style>
-  .about-page { color: var(--chrome-opaque-foreground); background: var(--chrome-opaque-background); padding-block: 0 4rem; padding-block-start: calc(max(var(--chrome-header-height, 0px), var(--chrome-header-size, 64px)) + 2rem); }
+  .about-page { color: var(--frost-fg); background: transparent; padding-block: 0 4rem; padding-block-start: calc(max(var(--chrome-header-height, 0px), var(--chrome-header-size, 64px)) + 2rem); }
+  .about-page .about-hero, .about-page .about-section, .about-page .about-bio, .about-page .about-process, .about-page .about-closing, .about-page .about-media, .about-page .about-preview-contact { color: var(--frost-fg); background: var(--frost-bg); backdrop-filter: var(--frost-blur); }
   .about-page .editorial-shell-wide { width: var(--page-shell-width); max-width: none; margin-inline: auto; }
   .about-hero, .about-section, .about-bio, .about-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(1.5rem, 4vw, 3rem); padding-block: 2rem; border-bottom: 1px solid var(--chrome-opaque-divider); }
   .about-hero { padding-top: 0; }
