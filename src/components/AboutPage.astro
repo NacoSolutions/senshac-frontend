@@ -1,6 +1,7 @@
 ---
 import R2Picture from './R2Picture.astro';
 import R2Video from './R2Video.astro';
+import AboutMotionToggle from './AboutMotionToggle.astro';
 import InstagramFeed from './InstagramFeed.astro';
 import copyByLocale from '../data/about-copy.json';
 import projectData from '../data/projects.json';
@@ -26,6 +27,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
 
   <div class="about-media editorial-shell-wide" data-video-container>
     <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={false} muted={true} loop={true} preload="auto" class="about-video" />
+    <AboutMotionToggle lang={lang} position="hero" />
     <p class="about-video-fallback" role="status" hidden>{text.videoUnavailable}</p>
     <span class="about-media__caption">{text.videoLabel}</span>
   </div>
@@ -75,6 +77,8 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   <InstagramFeed lang={lang} version={projectData.mediaVersion} />
 </main>
 <script>
+  import { getAboutMotion } from '../scripts/about-motion';
+  const aboutMotion = getAboutMotion();
   document.querySelectorAll<HTMLElement>('[data-process-carousel]').forEach((track) => {
     const cards = [...track.querySelectorAll<HTMLElement>('[data-phase]')];
     const root = track.closest('.about-process');
@@ -137,7 +141,6 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
 
       let fallbackTimer: number | undefined;
       let inViewport = false;
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const showFallback = () => {
         if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
         container.dataset.videoError = 'true';
@@ -153,15 +156,14 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
         if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
         fallbackTimer = window.setTimeout(showFallback, 10000);
       };
-      const shouldPlay = () => inViewport && document.visibilityState === 'visible' && !reducedMotion.matches && !container.dataset.videoError;
+      const shouldPlay = () => inViewport && document.visibilityState === 'visible' && aboutMotion.isPlaying() && !container.dataset.videoError;
       const play = () => {
         if (!shouldPlay()) return;
         video.muted = true;
-        void video.play().catch(showFallback);
-      };
-      const pauseForReducedMotion = () => {
-        video.pause();
-        if (video.readyState > 0) video.currentTime = 0;
+        void video.play().catch((error: unknown) => {
+          if (!shouldPlay() || (error instanceof DOMException && error.name === 'AbortError')) return;
+          showFallback();
+        });
       };
       const isMeaningfullyVisible = (element: Element) => {
         const rect = element.getBoundingClientRect();
@@ -197,9 +199,9 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
         if (document.visibilityState === 'visible' && shouldPlay()) play();
         else video.pause();
       });
-      reducedMotion.addEventListener('change', () => {
-        if (reducedMotion.matches) pauseForReducedMotion();
-        else if (shouldPlay()) play();
+      aboutMotion.subscribe((isPlaying) => {
+        if (isPlaying && shouldPlay()) play();
+        else video.pause();
       });
     });
   };
@@ -217,7 +219,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-eyebrow { margin: 0; }
   .about-lead { font-size: var(--type-body-compact); line-height: 1.4; }
   .about-hero__copy p, .about-content p, .about-bio p { max-width: 62ch; line-height: 1.6; }
-  .about-media { padding-block: 1rem 2rem; }
+  .about-media { position: relative; padding-block: 1rem 2rem; }
   :global(.about-video) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: var(--chrome-opaque-background); object-fit: cover; }
   .about-media__caption { display: block; padding-top: .5rem; }
   .about-rail h2, .about-process h2, .about-bio h2, .about-closing h2 { margin: 0; font-size: var(--type-h3); line-height: 1.15; }
