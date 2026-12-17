@@ -1,7 +1,6 @@
 ---
 import R2Picture from './R2Picture.astro';
 import R2Video from './R2Video.astro';
-import AboutMotionToggle from './AboutMotionToggle.astro';
 import InstagramFeed from './InstagramFeed.astro';
 import copyByLocale from '../data/about-copy.json';
 import projectData from '../data/projects.json';
@@ -22,37 +21,36 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
     </div>
   </section>
 
-  <div class="about-media editorial-shell-wide" data-video-container data-video-ready="false">
-    <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={false} muted={true} loop={true} preload="auto" class="about-video" />
-    <AboutMotionToggle lang={lang} position="hero" />
+  <div class="about-media editorial-shell-wide frost-card frost-card--soft frost-card--blur-md" data-video-container data-video-ready="false">
+    <R2Video id="redesign/horizontal-1-corto" ariaLabel={text.videoLabel} controls={false} muted={true} loop={false} preload="auto" class="about-video" />
     <p class="about-video-fallback" role="status" hidden>{text.videoUnavailable}</p>
   </div>
 
-  <section class="about-section editorial-shell-wide frost-card frost-card--soft frost-card--blur-md" aria-labelledby="mission-title">
+  <section class="about-section editorial-shell-wide " aria-labelledby="mission-title">
     <div class="about-rail"><h2 id="mission-title">{text.missionTitle}</h2></div>
     <div class="about-content"><p class="about-lead">{text.mission}</p></div>
   </section>
 
-  <section class="about-section editorial-shell-wide frost-card frost-card--soft frost-card--blur-md" aria-labelledby="objectives-title">
+  <section class="about-section editorial-shell-wide " aria-labelledby="objectives-title">
     <div class="about-rail"><h2 id="objectives-title">{text.objectivesTitle}</h2></div>
     <div class="about-content about-objectives">
       {text.objectives.map((item) => <article class="about-objective"><h3>{item.title}</h3><p>{item.body}</p></article>)}
     </div>
   </section>
 
-  <section class="about-bio editorial-shell-wide frost-card frost-card--soft frost-card--blur-md" aria-labelledby="bio-title">
-    <div class="about-content"><h2 id="bio-title">{text.bioTitle}</h2>{text.bio.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<aside class="about-note"><h3>{text.bioNoteTitle}</h3><p>{text.bioNote}</p></aside></div>
+  <section class="about-bio editorial-shell-wide " aria-labelledby="bio-title">
+    <div class="about-rail"><h2 id="bio-title">{text.bioTitle}</h2></div>
+    <div class="about-content frost-card frost-card--soft frost-card--blur-md">{text.bio.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}<aside class="about-note"><h3>{text.bioNoteTitle}</h3><p>{text.bioNote}</p></aside></div>
     <div class="about-rail about-bio__aside"><R2Picture id="reference-intake/conocenos/ester" alt={lang === 'ca' ? 'Ester Cobles, fundadora i directora creativa de Sens*hac' : lang === 'en' ? 'Ester Cobles, founder and creative director of Sens*hac' : 'Ester Cobles, fundadora y directora creativa de Sens*hac'} mediaSlot="grid" width={1130} height={1303} version={projectData.mediaVersion} /><p>{text.founder}</p></div>
   </section>
 
-  <section class="about-section editorial-shell-wide frost-card frost-card--soft frost-card--blur-md" aria-labelledby="awards-title">
+  <section class="about-section editorial-shell-wide " aria-labelledby="awards-title">
     <div class="about-rail"><h2 id="awards-title">{text.awardsTitle}</h2></div>
     <div class="about-content about-awards">{text.awards.map((award) => <p><span>{award.text}</span><span class="about-award-year">({award.year})</span></p>)}</div>
   </section>
 
-  <section class="about-process editorial-shell-wide frost-card frost-card--soft frost-card--blur-md" aria-labelledby="process-title">
-    <div class="about-process__main">
-      <div class="about-process__heading"><h2 id="process-title">{text.processTitle}</h2></div>
+  <section class="about-process editorial-shell-wide" aria-labelledby="process-title">
+    <div class="about-process__main frost-card frost-card--soft frost-card--blur-md">
       <div class="about-process__track" id="about-process-phases" data-process-carousel tabindex="0" role="region" aria-label={lang === 'ca' ? 'Fases del procés' : lang === 'en' ? 'Process phases' : 'Fases del proceso'}>
         {text.phases.map((phase, index) => <article class="about-phase" data-phase={index} aria-current={index === 0 ? 'step' : undefined}><p class="about-phase__number">{phase.number}</p><h3>{phase.title}</h3><p>{phase.body}</p></article>)}
       </div>
@@ -62,10 +60,11 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
         <button type="button" data-phase-next aria-controls="about-process-phases" aria-label={lang === 'ca' ? 'Pas següent' : lang === 'en' ? 'Next phase' : 'Fase siguiente'}>→</button>
       </div>
     </div>
+    <div class="about-process__heading"><h2 id="process-title">{text.processTitle}</h2></div>
     <div class="about-process__image"><R2Picture id="projects/doley/strategy-02" alt={lang === 'ca' ? 'Rentacaps i zona de rentat del saló Doley' : lang === 'en' ? 'Wash basins and shampoo area inside Doley salon' : 'Lavacabezas y zona de lavado del salón Doley'} mediaSlot="grid" width={1280} height={900} version={projectData.mediaVersion} /></div>
   </section>
 
-  <section class="about-closing editorial-shell-wide frost-card frost-card--soft frost-card--blur-md" aria-labelledby="closing-title">
+  <section class="about-closing editorial-shell-wide " aria-labelledby="closing-title">
     <div class="about-rail"><h2 id="closing-title"><a class="about-closing__link" href={contactUrl}>{text.closingTitle}</a></h2></div>
   </section>
   {showContactPreview && <div class="editorial-shell-wide about-preview-contact"><SharedContactForm lang={lang} /></div>}
@@ -159,7 +158,7 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
         if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
         fallbackTimer = window.setTimeout(showFallback, 10000);
       };
-      const shouldPlay = () => inViewport && document.visibilityState === 'visible' && aboutMotion.isPlaying() && !container.dataset.videoError;
+      const shouldPlay = () => inViewport && document.visibilityState === 'visible' && aboutMotion.isPlaying() && !container.dataset.videoError && container.dataset.videoComplete !== 'true' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const play = () => {
         if (!shouldPlay()) return;
         video.muted = true;
@@ -188,7 +187,16 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
       video.addEventListener('r2video:ready', startFailureTimer);
       video.addEventListener('loadeddata', markReady, { once: true });
       video.addEventListener('playing', markReady);
-      video.addEventListener('play', startFailureTimer);
+      video.addEventListener('play', () => {
+        startFailureTimer();
+        if (container.dataset.videoPlayed === 'true') return;
+        container.dataset.videoPlayed = 'true';
+        window.setTimeout(() => {
+          container.dataset.videoComplete = 'true';
+          video.pause();
+        }, 5000);
+      });
+      video.addEventListener('ended', () => { container.dataset.videoComplete = 'true'; });
       if (video.dataset.hlsError === 'true') showFallback();
 
       const observer = new IntersectionObserver(([entry]) => updateVisibility(entry.intersectionRatio >= 0.25), { threshold: 0.25 });
@@ -218,15 +226,21 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-hero__copy { max-width: 62ch; }
   .about-hero__copy p { max-width: 62ch; color: #fff; line-height: 1.55; }
   .about-lead { font-size: var(--type-body); font-weight: 500; line-height: 1.4; }
-  .about-media { position: relative; min-width: 0; background: transparent; }
-  :global(.about-video) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: transparent; object-fit: cover; opacity: 0; transition: opacity .2s ease; }
+  .about-media { position: relative; min-width: 0; overflow: hidden; border-radius: 2rem; background: var(--chrome-opaque-background); }
+  :global(.about-video) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: var(--chrome-opaque-background); object-fit: contain; opacity: 0; transition: opacity .2s ease; }
   .about-media[data-video-ready='true'] :global(.about-video) { opacity: 1; }
   .about-rail h2, .about-process h2, .about-bio h2, .about-closing h2 { margin: 0; font-size: var(--type-h3); line-height: 1.15; }
-  .about-rail h2, .about-process__heading h2, .about-closing h2 { text-transform: uppercase; }
-  .about-section, .about-bio, .about-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 3rem; padding: 2rem; border-radius: 1.5rem; }
+  .about-rail h2, .about-process__heading h2, .about-closing h2 { font-family: var(--site-font-body, "Sinteca", system-ui, sans-serif); font-weight: 600; text-transform: none; color: #fff; text-shadow: 0 1px 3px #000; }
+  .about-section, .about-bio, .about-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 3rem; padding: 0; border-radius: 0; }
+  .about-section > .about-content { min-width: 0; padding: 2rem; border-radius: 1.5rem; background: var(--frost-bg-soft); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .about-section > .about-rail, .about-closing > .about-rail { grid-column: 1; grid-row: 1; }
+  .about-bio .about-rail:not(.about-bio__aside) { grid-column: 1; grid-row: 1; }
+  .about-bio .about-content { grid-column: 2; grid-row: 1 / span 2; }
+  .about-bio__aside { grid-column: 1; grid-row: 2; position: relative; align-self: start; overflow: hidden; border-radius: .75rem; }
+  .about-bio__aside p { position: absolute; inset: auto 0 0; max-width: none; margin: 0; padding: 2rem .75rem .75rem; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .78)); }
   .about-content p, .about-bio p { max-width: 62ch; line-height: 1.6; }
-  .about-bio .about-content { grid-column: 2; grid-row: 1; }
-  .about-bio__aside { grid-column: 1; grid-row: 1; }
+  .about-bio .about-content { grid-column: 2; grid-row: 1 / span 2; }
+  .about-bio__aside { grid-column: 1; grid-row: 2; }
   .about-objectives { display: grid; gap: 1.5rem; }
   .about-objective { display: block; padding-bottom: 1rem; border-bottom: 1px solid var(--frost-divider); }
   .about-objective h3 { margin: 0 0 .5rem; font: 500 var(--type-body-compact)/1.4 var(--font-mono, monospace); text-transform: uppercase; }
@@ -236,13 +250,15 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   .about-note h3 { margin: 0 0 .5rem; font-size: var(--type-body-compact); font-style: italic; }
   .about-awards > p { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .75rem; padding-block: .75rem; border-bottom: 1px solid var(--frost-divider); }
   .about-award-year { white-space: nowrap; text-align: end; }
-  .about-process { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 3rem; padding: 2rem; border-radius: 1.5rem; }
-  .about-process__main { grid-column: 2; grid-row: 1; min-width: 0; }
-  .about-process__image { grid-column: 1; grid-row: 1; min-width: 0; width: 100%; display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: .75rem; background: var(--chrome-opaque-background); }
-  .about-process__image :global(picture) { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: .75rem; background: var(--chrome-opaque-background); }
-  .about-process__image :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-  .about-bio__aside :global(picture) { display: block; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: .75rem; border-radius: .75rem; background: var(--chrome-opaque-background); }
-  .about-bio__aside :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .about-process { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 1.5rem 3rem; padding: 0; border-radius: 0; }
+  .about-process__heading { grid-column: 1; grid-row: 1; min-width: 0; }
+  .about-process__heading h2 { overflow-wrap: anywhere; }
+  .about-process__main { grid-column: 2; grid-row: 1 / span 2; min-width: 0; padding: 2rem; border-radius: 1.5rem; }
+  .about-process__image { grid-column: 1; grid-row: 2; min-width: 0; width: 100%; display: block; overflow: hidden; border-radius: .75rem; background: var(--chrome-opaque-background); }
+  .about-process__image :global(picture) { display: block; overflow: hidden; border-radius: .75rem; background: var(--chrome-opaque-background); }
+  .about-process__image :global(img) { display: block; width: 100%; height: auto; object-fit: contain; object-position: center; }
+  .about-bio__aside :global(picture) { display: block; overflow: hidden; margin-bottom: 0; border-radius: .75rem; background: var(--chrome-opaque-background); }
+  .about-bio__aside :global(img) { display: block; width: 100%; height: auto; object-fit: contain; }
   .about-process__heading { margin-bottom: 1rem; }
   .about-process__heading h2 { margin: 0; }
   .about-process__track { display: grid; grid-auto-columns: calc((100% - 1.5rem) / 3); grid-auto-flow: column; gap: .75rem; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; padding: .5rem 0 1rem; }
@@ -271,8 +287,15 @@ const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
   }
   @media (max-width: 767px) {
     .about-page { padding-block-end: 3rem; gap: 1.5rem; }
-    .about-section, .about-bio, .about-closing { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; padding: 1.5rem; }
+    .about-section, .about-bio, .about-closing { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; padding: 0; }
+    .about-section > .about-content { padding: 1.5rem; }
     .about-bio .about-content, .about-bio .about-bio__aside { grid-column: 1; grid-row: auto; }
+    .about-bio > .about-rail:not(.about-bio__aside) { order: 1; }
+    .about-bio__aside { order: 2; }
+    .about-bio .about-content { order: 3; padding: 1.5rem; }
+    .about-process__heading { order: 1; }
+    .about-process__image { order: 2; }
+    .about-process__main { order: 3; padding: 1.5rem; }
     .about-hero { padding-block-end: 1rem; }
     .about-process { padding: 1.5rem; gap: 1.5rem; }
     .about-media { padding: 0; }

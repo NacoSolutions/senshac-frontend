@@ -21,6 +21,9 @@ The local harness sets only fake Google credentials and the handler's test-only 
 ## Protected `local.senshac.com` preview
 
 `bun run dev:local-preview` starts Astro on `127.0.0.1:4329` with `PUBLIC_CONTACT_FORM_PREVIEW=1`; the only additional Vite allowed host is the exact hostname `local.senshac.com`, enabled only by this script. The Contact page renders the shared local-only form instead of the production Turnstile form, and Consultation uses the same no-send preview. About/Contact/Consultation preview submissions stay in the browser and must not call the inquiry endpoint. The script does not start a tunnel, read credentials, or change Cloudflare settings. Astro's Vite host allowlist is not a CORS policy.
+### About motion behavior
+
+About hero and Reel playback deliberately no longer loops continuously: with no visible pause/play control, each eligible muted clip plays at most once for five seconds, pauses when offscreen or the document is hidden, and does not restart after its playback window ends. Reduced-motion preferences suppress automatic playback; users can still swipe or use carousel navigation to browse frames.
 
 After the coordinator confirms a named tunnel route for `local.senshac.com` to `http://127.0.0.1:4329` and a Cloudflare Access application/policy that denies unauthenticated requests, run only the coordinator-provided, untracked config and tunnel name:
 
