@@ -49,7 +49,7 @@ try {
   console.error('Unable to load the first-party Instagram feed for About:', error);
 }
 
-const title = lang === 'ca' ? 'Segueix-nos a Instagram' : lang === 'en' ? 'Follow us on Instagram' : 'Síguenos en Instagram';
+const instagramLabel = lang === 'ca' ? 'Publicacions d’Instagram' : lang === 'en' ? 'Instagram posts' : 'Publicaciones de Instagram';
 const followLabel = lang === 'ca' ? 'Veure Instagram' : lang === 'en' ? 'Visit Instagram' : 'Ver Instagram';
 const previousLabel = lang === 'ca' ? 'Publicació anterior' : lang === 'en' ? 'Previous posts' : 'Publicaciones anteriores';
 const nextLabel = lang === 'ca' ? 'Publicació següent' : lang === 'en' ? 'Next posts' : 'Publicaciones siguientes';
@@ -57,24 +57,20 @@ const isCarousel = posts.length > 4;
 ---
 
 {posts.length > 0 && (
-  <section class="about-instagram editorial-shell-wide" aria-labelledby="about-instagram-title">
+  <section class="about-instagram editorial-shell-wide" aria-label={instagramLabel}>
     <div class="about-instagram__heading">
-      <h2 id="about-instagram-title">{title}</h2>
-      <div class="about-instagram__heading-actions">
-        <a href="https://www.instagram.com/sens_hac/" target="_blank" rel="noopener noreferrer">{followLabel} ↗</a>
-        <AboutMotionToggle lang={lang} position="instagram" />
-      </div>
+      <AboutMotionToggle lang={lang} position="instagram" />
     </div>
     <div class="about-instagram__carousel" data-instagram-feed data-carousel={String(isCarousel)}>
       {isCarousel && <button class="about-instagram__arrow" type="button" data-instagram-prev aria-label={previousLabel} disabled>←</button>}
-      <div class="about-instagram__grid" data-instagram-track tabindex="0" aria-label={title}>
+      <div class="about-instagram__grid" data-instagram-track tabindex="0" aria-label={instagramLabel}>
         {posts.map((post) => (
           <article class="about-instagram__card" data-instagram-card>
-            <R2Picture id={post.imageId} alt={post.caption?.slice(0, 120) || title} mediaSlot="grid" width={1280} height={1600} version={version} />
+            <R2Picture id={post.imageId} alt={post.caption?.slice(0, 120) || instagramLabel} mediaSlot="grid" width={1280} height={1600} version={version} />
             {post.media_type === 'VIDEO' && (
               <video class="about-instagram__video" data-instagram-video data-src={post.media_url} poster={post.thumbnail_url} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />
             )}
-            <a class="about-instagram__link" href={post.permalink} target="_blank" rel="noopener noreferrer" aria-label={`${post.caption?.slice(0, 100) || title} — ${followLabel}`}>
+            <a class="about-instagram__link" href={post.permalink} target="_blank" rel="noopener noreferrer" aria-label={`${post.caption?.slice(0, 100) || instagramLabel} — ${followLabel}`}>
               <span class="about-instagram__caption">{post.caption}</span>
               <span class="about-instagram__external" aria-hidden="true">↗</span>
             </a>
@@ -224,11 +220,8 @@ const isCarousel = posts.length > 4;
 </script>
 
 <style>
-  .about-instagram { width: var(--page-shell-width); max-width: none; margin-inline: auto; padding-block: 2rem 1rem; box-sizing: border-box; color: var(--frost-fg); background: var(--frost-bg); backdrop-filter: var(--frost-blur); }
-  .about-instagram__heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-  .about-instagram__heading h2 { margin: 0; font-size: var(--type-h3); }
-  .about-instagram__heading-actions { display: flex; align-items: center; gap: .75rem; }
-  .about-instagram__heading a { color: inherit; text-underline-offset: .2em; }
+  .about-instagram { position: relative; width: var(--page-shell-width); max-width: none; margin-inline: auto; padding-block: 2rem 1rem; box-sizing: border-box; color: var(--frost-fg); background: var(--frost-bg); backdrop-filter: var(--frost-blur); }
+  .about-instagram__heading { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
   .about-instagram__carousel { display: flex; align-items: center; gap: .75rem; min-width: 0; }
   .about-instagram__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; min-width: 0; width: 100%; }
   .about-instagram__card { position: relative; min-width: 0; overflow: hidden; aspect-ratio: 4 / 5; color: white; background: var(--chrome-opaque-background); }
@@ -246,7 +239,7 @@ const isCarousel = posts.length > 4;
   .about-instagram__arrow { flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border: 1px solid currentColor; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; }
   .about-instagram__arrow:disabled { opacity: .4; cursor: default; }
   .about-instagram__card:focus-within .about-instagram__link, .about-instagram__card:hover .about-instagram__link { opacity: 1; }
-  .about-instagram__link:focus-visible, .about-instagram__heading a:focus-visible, .about-instagram__arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .about-instagram__link:focus-visible, .about-instagram__arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   @media (max-width: 767px) {
     .about-instagram__heading { align-items: flex-start; }
     .about-instagram__carousel { position: relative; }
