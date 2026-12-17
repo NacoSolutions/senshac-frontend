@@ -29,7 +29,8 @@ const cleanId = id
   .replace(/^videos\//, '')
   .replace(/\/master\.m3u8$/, '')
   .replace(/\.[^.]+$/, '');
-const manifest = `${baseUrl}/videos/${cleanId}/master.m3u8`;
+const manifestVersion = import.meta.env.PUBLIC_MEDIA_ASSET_VERSION || '2026-07-23-slot-ladder-q45';
+const manifest = `${baseUrl}/videos/${cleanId}/master.m3u8?v=${encodeURIComponent(manifestVersion)}`;
 ---
 <video
   data-hls-manifest={manifest}
@@ -51,25 +52,40 @@ const manifest = `${baseUrl}/videos/${cleanId}/master.m3u8`;
       const manifest = video.dataset.hlsManifest;
       if (!manifest) return;
 
-      let hls: { destroy: () => void } | undefined;
+      let hls: { destroy: () => void; on: (event: string, listener: (event: string, data: { fatal: boolean }) => void) => void } | undefined;
       const cleanup = () => {
         hls?.destroy();
         video.removeEventListener('astro:before-swap', cleanup);
       };
       video.addEventListener('astro:before-swap', cleanup, { once: true });
 
+      video.addEventListener('loadedmetadata', () => video.dispatchEvent(new Event('r2video:ready')), { once: true });
       if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = manifest;
         return;
       }
 
       void import('hls.js').then(({ default: Hls }) => {
-        if (!video.isConnected || !Hls.isSupported()) return;
+        if (!video.isConnected) return;
+        if (!Hls.isSupported()) {
+          video.dataset.hlsError = 'true';
+          video.dispatchEvent(new Event('r2video:error'));
+          return;
+        }
         hls = new Hls({ enableWorker: true });
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal) {
+            video.dataset.hlsError = 'true';
+            video.dispatchEvent(new Event('r2video:error'));
+          }
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.dispatchEvent(new Event('r2video:ready')));
         hls.loadSource(manifest);
         hls.attachMedia(video);
       }).catch((error: unknown) => {
         console.error('Unable to initialize HLS video playback.', error);
+        video.dataset.hlsError = 'true';
+        video.dispatchEvent(new Event('r2video:error'));
       });
     });
   };
