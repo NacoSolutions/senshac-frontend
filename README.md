@@ -27,6 +27,8 @@ bun tests/build-artifacts.mjs   # OG PNG/SVG and localized 404 checks
 - Homepages: `/es/`, `/en/`, `/ca/`. `/` redirects to `/es/`.
 - Interior routes keep the same slug under each locale (for example `/en/contact/`, `/ca/consultation/`).
 - Canonical, hreflang, and sitemap URLs use locale paths. Locale menus keep the current route.
+- About routes and navigation are intentionally absent from the default `dev` output pending the next owner mockups; the preserved implementation remains on `RogerNavelsaker/about-preserve-current`.
+- Contact currently uses a local-only shared form preview; live submission is disabled pending verification of backend deployment.
 
 ## Layout
 
