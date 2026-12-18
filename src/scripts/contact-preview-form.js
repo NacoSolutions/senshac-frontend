@@ -33,7 +33,7 @@ export const contactPreviewForm = () => ({
     let invalid = false;
     if (field === 'name') invalid = !input.value.trim();
     if (field === 'email') invalid = !input.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
-    if (field === 'website') invalid = Boolean(input.value.trim()) && !input.validity.valid;
+    if (field === 'website') invalid = Boolean(input.value.trim()) && (!input.validity.valid || !/^https?:\/\//i.test(input.value.trim()));
     if (field === 'privacy') invalid = !input.checked;
     this.errors[field] = invalid ? this.fieldMessage(field) : '';
   },

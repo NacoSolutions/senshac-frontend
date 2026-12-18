@@ -1,4 +1,4 @@
-// Local-only E2E. Usage: BACKEND_REPO=/path/to/senshac-backend BACKEND_COMMIT=2af2131 node tests/contact-contract-e2e.mjs
+// Local-only E2E. Usage: BACKEND_REPO=/path/to/senshac-backend BACKEND_COMMIT=d2d6e6b node tests/contact-contract-e2e.mjs
 // Archives the requested backend commit, imports its localized handlers directly, and never edits the backend checkout.
 // A same-origin local proxy lets the preview UI talk to the fixture; external HTTP is blocked by the local mail sink.
 import assert from 'node:assert/strict';
@@ -12,8 +12,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BACKEND_REPO = process.env.BACKEND_REPO || '/workspace/NacoSolutions/senshac-backend/main';
-const BACKEND_COMMIT = process.env.BACKEND_COMMIT || '2af21313f320bf7517e090fb69f67fa5e145d36b';
-const BACKEND_PREFIX = '2af2131';
+const BACKEND_COMMIT = process.env.BACKEND_COMMIT || 'd2d6e6b38fc3e55c17b49c24b3b2d3f477ecb503';
+const BACKEND_PREFIX = 'd2d6e6b';
 const CHROME = process.env.CHROME || '/usr/bin/chromium';
 const cacheRoot = join(homedir(), '.cache');
 mkdirSync(cacheRoot, { recursive: true });
@@ -133,7 +133,7 @@ try {
     cwd: ROOT,
     env: { ...process.env, PUBLIC_CONTACT_FORM_PREVIEW: '1' },
   });
-  await waitHttp(`http://127.0.0.1:${astroPort}/es/about/`);
+  await waitHttp(`http://127.0.0.1:${astroPort}/es/contact/`);
   if (astro.exitCode !== null) throw new Error(`Astro dev exited early (${astro.exitCode})`);
 
   const proxy = createHttpServer(async (incoming, outgoing) => {
@@ -187,7 +187,7 @@ try {
   const proxyPort = await listen(proxy);
   backendProxy = proxy;
   const origin = `http://127.0.0.1:${proxyPort}`;
-  await waitHttp(`${origin}/es/about/`);
+  await waitHttp(`${origin}/es/contact/`);
 
   const cdpPort = await freePort();
   const profile = join(snapshot, 'chromium-profile');
@@ -227,11 +227,11 @@ try {
   };
 
   const scenarios = [
-    { page: '/es/about/', lang: 'es', services: ['spatial-branding', 'lighting'], stageClicks: ['first-space', 'growth', 'growth'], stage: '', newsletter: 'true' },
+    { page: '/es/contact/', lang: 'es', services: ['spatial-branding', 'lighting'], stageClicks: ['first-space', 'growth', 'growth'], stage: '', newsletter: 'true' },
     { page: '/es/contact/', lang: 'es', services: [], stageClicks: ['first-space', 'growth'], stage: 'growth', newsletter: 'false' },
-    { page: '/ca/about/', lang: 'ca', services: ['visual-impact'], stageClicks: ['validating-location'], stage: 'validating-location', newsletter: 'omit' },
+    { page: '/ca/contact/', lang: 'ca', services: ['visual-impact'], stageClicks: ['validating-location'], stage: 'validating-location', newsletter: 'omit' },
     { page: '/ca/contact/', lang: 'ca', services: ['materials-finishes', 'furniture'], stageClicks: ['first-space', 'first-space'], stage: '', newsletter: 'false' },
-    { page: '/en/about/', lang: 'en', services: ['layout-flows', 'lighting'], stageClicks: ['growth'], stage: 'growth', newsletter: 'true' },
+    { page: '/en/contact/', lang: 'en', services: ['layout-flows', 'lighting'], stageClicks: ['growth'], stage: 'growth', newsletter: 'true' },
     { page: '/en/contact/', lang: 'en', services: [], stageClicks: [], stage: '', newsletter: 'omit' },
   ];
   const testInstall = `(() => {
@@ -266,8 +266,8 @@ try {
     const liveForms = await evaluate(`({ direct: !!document.getElementById('direct-contact-form'), consultation: !!document.getElementById('consultation-form') })`);
     assert.deepEqual(liveForms, { direct: false, consultation: false }, `${scenario.page} no-send preview exposed a live production form`);
     await evaluate(testInstall);
-    const website = `https://fixture-${scenario.lang}-${scenario.page.includes('/about/') ? 'about' : 'contact'}.example.test`;
-    const email = `fictional-${scenario.lang}-${scenario.page.includes('/about/') ? 'about' : 'contact'}@example.test`;
+    const website = `https://fixture-${scenario.lang}-contact.example.test`;
+    const email = `fictional-${scenario.lang}-contact@example.test`;
     const setup = `(async () => {
       const scenario = ${JSON.stringify(scenario)};
       const f = document.querySelector('[data-contact-preview]');

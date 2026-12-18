@@ -2,7 +2,7 @@
 import ContactLinks from './ContactLinks.astro';
 import SharedContactForm from './SharedContactForm.astro';
 import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
-const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
+const showContactPreview = true; // Keep live submission disabled until the approved backend route/deployment is verified.
 const { lang = 'es' } = Astro.props;
 const inquiry = inquiryFormConfig(lang, import.meta.env);
 const copy = {

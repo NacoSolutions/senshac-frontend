@@ -143,6 +143,11 @@ try {
       const pagePath = spec.pagePath(lang);
       if (!existsSync(join(DIST, pagePath, 'index.html'))) { check(`${label} page built`, false, pagePath); continue; }
 
+      if (spec.mode === 'direct') {
+        await navigate(pagePath);
+        check(`${label} uses the fail-closed shared preview`, await waitFor(`!!document.querySelector('[data-contact-preview]') && !document.getElementById('direct-contact-form')`));
+        continue;
+      }
       backendRequests.length = 0;
       redirectTo = `http://127.0.0.1:${SRV}${pagePath}?contact_success=1`;
       await navigate(pagePath);

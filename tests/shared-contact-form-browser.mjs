@@ -1,7 +1,7 @@
 // Usage: PUBLIC_CONTACT_FORM_PREVIEW=1 bun run build && node tests/shared-contact-form-browser.mjs
 // Uses a local static server and Chromium only. All entered values are fictional; no backend is contacted.
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -13,7 +13,7 @@ const OUT = process.env.OUT || join(tmpdir(), 'shared-contact-form-browser');
 const CDP_PORT = Number(process.env.CDP_PORT || 9341);
 const HTTP_PORT = Number(process.env.PORT || 4403);
 const ORIGIN = `http://127.0.0.1:${HTTP_PORT}`;
-const routes = ['/es/about/', '/es/contact/', '/ca/about/', '/ca/contact/', '/en/about/', '/en/contact/'];
+const routes = ['/es/contact/', '/ca/contact/', '/en/contact/'];
 const procs = [];
 let ws;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -123,7 +123,7 @@ try {
       const whitespaceName = {invalid:name.getAttribute('aria-invalid'), text:error(name).textContent};
       name.value = 'Sample Preview Visitor'; name.dispatchEvent(new Event('input', {bubbles:true}));
       email.value = 'not-an-email'; email.dispatchEvent(new Event('input', {bubbles:true}));
-      website.value = 'not-a-url'; website.dispatchEvent(new Event('input', {bubbles:true}));
+      website.value = 'ftp://malformed.example.test'; website.dispatchEvent(new Event('input', {bubbles:true}));
       service.checked = true; service.dispatchEvent(new Event('change', {bubbles:true}));
       f.querySelector('[data-newsletter-checkbox]').click();
       f.querySelector('[data-contact-submit]').click();
@@ -159,7 +159,18 @@ try {
 
   for (const route of routes) await noJsRoute(route);
   for (const route of routes) await normalRoute(route);
-  console.log(`Verified no-JS and initialized interactions on all ${routes.length} About/Contact routes.`);
+  await send('Page.navigate', { url: `${ORIGIN}/en/contact/` });
+  await waitFor(`document.querySelector('[data-contact-preview]')`);
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await sleep(250);
+  const desktop = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  writeFileSync(join(OUT, 'contact-desktop.png'), Buffer.from(desktop.data, 'base64'));
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sleep(250);
+  const mobile = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  writeFileSync(join(OUT, 'contact-mobile.png'), Buffer.from(mobile.data, 'base64'));
+  console.log(`Screenshots saved to ${OUT}/contact-{desktop,mobile}.png`);
+  console.log(`Verified no-JS and initialized interactions on all ${routes.length} localized Contact routes.`);
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
