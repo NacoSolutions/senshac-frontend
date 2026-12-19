@@ -270,11 +270,11 @@
         "nixpkg-wt-ops": "nixpkg-wt-ops"
       },
       "locked": {
-        "lastModified": 1797598888,
-        "narHash": "sha256-AsA1yRc2KVYz/2Kt6qWvvu1iH/5bBQdTN+cE7Z9re0k=",
+        "lastModified": 1797683503,
+        "narHash": "sha256-Kw3EnZbLpohlYvMKoLV/8FSPsm6UFO5bYNNFh6Q+ovc=",
         "owner": "RogerNavelsaker",
         "repo": "nixpkgs",
-        "rev": "77eff134e7c029e26f253e7f33dc2af7d6bb2a5e",
+        "rev": "20fd032bd077a726c504e778dbcb34a769195bcf",
         "type": "github"
       },
       "original": {
