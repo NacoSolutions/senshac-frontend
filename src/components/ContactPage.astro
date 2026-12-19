@@ -94,7 +94,7 @@ const text = copy[lang] ?? copy.es;
             </div>
             <div class="contact-block__card frost-card rounded-[2rem] p-6 sm:p-8 lg:p-10">
               <div id="contact-form-container" class="contact-form contact-form--direct" data-contact-mode="direct">
-                {showContactPreview ? <SharedContactForm lang={lang} /> : <>
+                {showContactPreview ? <SharedContactForm lang={lang} allowLive={true} /> : <>
                 <div id="contact-success" class="frost-status--success frost-status--plain border p-6" role="status" hidden>
                   <p class="m-0 text-lg font-medium">{text.success}</p>
                 </div>

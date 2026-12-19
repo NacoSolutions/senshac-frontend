@@ -51,16 +51,21 @@ export const contactPreviewForm = () => ({
   },
 
   clearPreview() {
-    this.$refs.payload.hidden = true;
-    this.$refs.payload.textContent = '';
-    this.$refs.status.hidden = true;
-    this.$refs.status.textContent = '';
+    if (this.$refs.payload) {
+      this.$refs.payload.hidden = true;
+      this.$refs.payload.textContent = '';
+    }
+    if (this.$refs.status) {
+      this.$refs.status.hidden = true;
+      this.$refs.status.textContent = '';
+    }
   },
 
-  submit() {
+  submit(event) {
     this.clearPreview();
     const valid = this.validateAll();
     if (!valid) {
+      event?.preventDefault();
       this.$refs.status.textContent = this.$el.dataset.validationMessage;
       this.$refs.status.hidden = false;
       const firstInvalid = ['name', 'email', 'website', 'privacy'].find((field) => this.errors[field]);
@@ -70,10 +75,15 @@ export const contactPreviewForm = () => ({
 
     const payload = contactPayload(new FormData(this.$el));
     if (!validateContactPayload(payload)) {
+      event?.preventDefault();
       this.$refs.status.textContent = this.$el.dataset.validationMessage;
       this.$refs.status.hidden = false;
       return;
     }
+
+    // Live mode uses the native multipart POST, with Turnstile intercepted by turnstile-form.js.
+    if (this.$el.matches('[data-shared-contact-live]')) return;
+    event?.preventDefault();
     this.$refs.status.textContent = this.$el.dataset.successMessage;
     this.$refs.status.hidden = false;
     this.$refs.payload.textContent = JSON.stringify(payload, null, 2);
