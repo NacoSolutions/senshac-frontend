@@ -153,6 +153,11 @@ const text = copy[lang] ?? copy.es;
 
 <style>
   .contact-block__grid { min-width: 0; }
+  /* The form groups carry the frost; the outer card is only a transparent wrapper so no cream/frost layer sits under them. */
+  .contact-block__card:has(.shared-contact) { display: grid; gap: 1.5rem; padding: 0 !important; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* Contact-only: the photo runs behind the full page (not just the first viewport) so no hard photo-to-dark seam cuts the form. */
+  :global(body:has(.contact-block) .photo-backdrop-layer) { position: absolute; inset: 0; }
+  :global(body:has(.contact-block)) { position: relative; }
   /* One copy of the links per layout: the unused copy is display:none, so it leaves the tab order and the accessibility tree. */
   .contact-block__channels--below { display: none; }
   /* Same sticky rail as Consultation (top-28 = 7rem). It stays inside the grid, so it never reaches the footer; on viewports too short to show the whole rail it scrolls normally instead of being clipped. */
