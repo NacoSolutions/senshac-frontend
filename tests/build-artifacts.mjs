@@ -50,5 +50,14 @@ for (const locale of ['es', 'ca', 'en']) {
   }
 }
 
+// About is intentionally absent from the default dev artifact pending new owner mockups.
+for (const locale of ['es', 'ca', 'en']) {
+  check(`${locale}/about route is absent`, !existsSync(join(ROOT, 'dist', locale, 'about', 'index.html')));
+}
+const sitemap = readFileSync(join(ROOT, 'dist', 'sitemap.xml'), 'utf8');
+check('sitemap contains no About URLs', !/\/(?:es|ca|en)\/about\//.test(sitemap));
+const headers = readFileSync(join(ROOT, 'dist', 'es', 'index.html'), 'utf8');
+check('default navigation has no About link', !/nav-about|href="\/es\/about\//.test(headers));
+
 console.log(failures.length ? `FAILURES: ${failures.join('; ')}` : 'FAILURES: none');
 process.exit(failures.length ? 1 : 0);

@@ -11,7 +11,6 @@ for (const page of pages) {
   paths.add(`/${segments.join('/')}/`);
 }
 
-paths.add('/about/');
 paths.add('/projects/');
 for (const { slug } of projectList) paths.add(`/projects/${slug}/`);
 

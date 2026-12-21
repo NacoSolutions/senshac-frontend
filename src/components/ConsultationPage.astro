@@ -8,7 +8,10 @@ interface Props {
 
 import { inquiryFormConfig } from '../utils/inquiry-endpoint.mjs';
 const { lang } = Astro.props;
-const inquiry = inquiryFormConfig(lang, import.meta.env);
+const inquiryEnv = import.meta.env.PUBLIC_CONTACT_FORM_MODE === 'dev-live'
+  ? { ...import.meta.env, PUBLIC_INQUIRY_BACKEND_ORIGIN: '', PUBLIC_TURNSTILE_SITEKEY: '' }
+  : import.meta.env;
+const inquiry = inquiryFormConfig(lang, inquiryEnv);
 const text = consultationPages[lang] ?? consultationPages.es;
 const showContactPreview = import.meta.env.PUBLIC_CONTACT_FORM_PREVIEW === '1';
 ---

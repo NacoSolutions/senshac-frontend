@@ -47,6 +47,7 @@ const applyUrlStatus = (form, success, error) => {
 const bindSubmit = (form) => {
   let widgetId;
   form.addEventListener('submit', (event) => {
+    if (event.defaultPrevented) return;
     const token = form.querySelector(TOKEN_SELECTOR);
     const widget = form.querySelector(WIDGET_SELECTOR);
     if (!token || token.value || !widget) return;

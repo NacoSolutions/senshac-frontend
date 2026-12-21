@@ -9,9 +9,9 @@ const segments = Astro.url.pathname.split('/').filter(Boolean);
 const route = isHome ? 'home' : segments.at(-1);
 const headerPosition = route === 'home' ? chrome.header.position.home : chrome.header.position.default;
 const labels = {
-  es: { index: 'Índice', consultation: 'Consultoría', about: 'Conócenos', contact: 'Contacto', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto, sigue el tema del dispositivo', light: 'Claro', dark: 'Oscuro' },
-  ca: { index: 'Índex', consultation: 'Consultoria', about: 'Coneix-nos', contact: 'Contacte', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto, segueix el tema del dispositiu', light: 'Clar', dark: 'Fosc' },
-  en: { index: 'Index', consultation: 'Consultation', about: 'About', contact: 'Contact', select: 'Select language', theme: 'Theme', auto: 'Auto, follows device theme', light: 'Light', dark: 'Dark' },
+  es: { index: 'Índice', consultation: 'Consultoría', contact: 'Contacto', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto, sigue el tema del dispositivo', light: 'Claro', dark: 'Oscuro' },
+  ca: { index: 'Índex', consultation: 'Consultoria', contact: 'Contacte', select: 'Seleccionar idioma', theme: 'Tema', auto: 'Auto, segueix el tema del dispositiu', light: 'Clar', dark: 'Fosc' },
+  en: { index: 'Index', consultation: 'Consultation', contact: 'Contact', select: 'Select language', theme: 'Theme', auto: 'Auto, follows device theme', light: 'Light', dark: 'Dark' },
 };
 const copy = labels[lang] || labels.es;
 const urlFor = (locale) => localizedPath(locale, notFound ? '/' : Astro.url.pathname);
@@ -24,7 +24,6 @@ const themePickerMounted = import.meta.env.PUBLIC_THEME_PICKER === '1';
   <nav class="header-nav" aria-label="Menu">
     <a id="nav-index" href={`/${lang}/projects/`} data-i18n="navIndex" aria-current={segments.includes('projects') ? 'page' : undefined}><span>{copy.index}</span></a>
     <a id="nav-consultation" href={`/${lang}/consultation/`} data-i18n="navConsultation" aria-current={route === 'consultation' ? 'page' : undefined}><span>{copy.consultation}</span></a>
-    <a id="nav-about" href={`/${lang}/about/`} data-i18n="navAbout" aria-current={route === 'about' ? 'page' : undefined}><span>{copy.about}</span></a>
     <a id="nav-contact" href={`/${lang}/contact/`} data-i18n="navContact" aria-current={route === 'contact' ? 'page' : undefined}><span>{copy.contact}</span></a>
   </nav>
   <div class="header-actions">

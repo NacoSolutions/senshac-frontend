@@ -30,7 +30,6 @@ const MOCK_SCRIPTS = {
 };
 
 const ROUTES = [
-  { path: '/en/contact/', form: 'direct-contact-form', success: 'contact-success', error: 'contact-error' },
   { path: '/en/consultation/', form: 'consultation-form', success: 'consultation-success', error: 'consultation-error', fileInput: 'consultation-files', fileList: 'consultation-file-list' },
 ];
 
