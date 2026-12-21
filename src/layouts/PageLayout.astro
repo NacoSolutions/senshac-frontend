@@ -48,7 +48,7 @@ const isProjectDetail = /^\/(?:en|es|ca)\/projects\/[^/]+\/$/.test(pathname);
 // Home and project detail keep the footer inside the first viewport, so their backdrops stop above it.
 const footerInFirstViewport = isHomePage || isProjectDetail;
 const hasRevealLifecycle = /\/(?:contact|consultation|privacy-policy|legal-notice)\/$/.test(pathname);
-const photoBackdrop = isHomePage || isNotFound || isLegalPage || isProjectsPage || route === 'contact' || route === 'consultation' || route === 'about';
+const photoBackdrop = isHomePage || isNotFound || isLegalPage || isProjectsPage || route === 'contact' || route === 'consultation';
 const HOME_PHOTO = 'redesign/photos/img-9212';
 const photoLayer = isHomePage
   ? { image: HOME_PHOTO, width: 1280, height: 1920, scrim: 'linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.52) 55%, rgba(0, 0, 0, 0.8) 100%)' }
@@ -58,8 +58,6 @@ const photoLayer = isHomePage
       ? { image: HOME_PHOTO, width: 1280, height: 1920, treatment: 'content', mobilePosition: '58% center' }
       : route === 'contact' || route === 'consultation'
         ? { treatment: 'content' }
-        : route === 'about'
-          ? { treatment: 'content', scrim: 'rgba(0, 0, 0, 0.58)' }
           : isProjectIndex
             ? { treatment: 'content' }
             : null;
@@ -67,7 +65,7 @@ const bodyClasses = {
   'homepage-backdrop': isHomePage,
   'not-found-backdrop': isNotFound,
   'photo-backdrop': photoBackdrop,
-  'body--long-form': hasRevealLifecycle || route === 'about',
+  'body--long-form': hasRevealLifecycle,
   'chrome-footer-in-view': footerInFirstViewport,
 };
 const canonical = localizedUrl(lang, Astro.url.pathname);
