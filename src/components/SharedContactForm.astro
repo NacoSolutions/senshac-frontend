@@ -13,7 +13,7 @@ const fieldId = (field) => `contact-shared-${field}-${lang}`;
 const errors = JSON.stringify({ missingFields: text.missingFields, invalidEmail: text.invalidEmail, turnstileFailed: text.turnstileFailed, error: text.error });
 ---
 <section class="shared-contact" aria-labelledby="shared-contact-title">
-  <h2 id="shared-contact-title">{text.title}</h2>
+  <h2 id="shared-contact-title" class="shared-contact__sr-only">{text.title}</h2>
   {config.mode === 'dev-live' && !config.enabled ? <p class="shared-contact__notice" role="status">{text.unavailable}</p> : config.mode === 'dev-live' ? <>
     <div data-contact-success role="status" hidden>{text.success}</div>
     <p data-contact-response role="alert" hidden></p>
@@ -23,12 +23,15 @@ const errors = JSON.stringify({ missingFields: text.missingFields, invalidEmail:
         <input type="hidden" name="mode" value="direct" />
         <input type="hidden" name="cf-turnstile-response" />
         <div class="cf-turnstile" data-sitekey={config.sitekey} data-size="invisible"></div>
+        <div class="shared-contact__surface shared-contact__choices">
         <fieldset><legend>{text.title}</legend><div class="shared-contact__chips">
           {text.services.map((label, index) => <label class="shared-chip"><input type="checkbox" name="services" value={SERVICE_VALUES[index]} /><span>{label}</span></label>)}
         </div></fieldset>
         <fieldset><legend>{text.stage}</legend><input type="hidden" name="stage" value="" :value="stage" data-stage-value /><div class="shared-contact__chips shared-contact__stage-chips" data-has-selection="false" :data-has-selection="stage !== ''">
           {text.stages.map((label, index) => <button type="button" class="shared-chip" data-stage-option={STAGE_VALUES[index]} aria-pressed="false" :aria-pressed={`stage === '${STAGE_VALUES[index]}'`} @click={`toggleStage('${STAGE_VALUES[index]}')`}><span>{label}</span></button>)}
         </div></fieldset>
+        </div>
+        <div class="shared-contact__surface shared-contact__details">
         <div class="shared-contact__fields">
           <label>{text.name}<input x-ref="name" id={fieldId('name')} name="name" autocomplete="name" maxlength="200" required aria-invalid="false" :aria-invalid="errors.name ? 'true' : 'false'" aria-describedby={`${fieldId('name')}-error`} /><span class="shared-contact__error" id={`${fieldId('name')}-error`} role="alert" hidden :hidden="!errors.name" x-text="errors.name"></span></label>
           <label>{text.email}<input x-ref="email" id={fieldId('email')} name="email" type="email" autocomplete="email" maxlength="254" required aria-invalid="false" :aria-invalid="errors.email ? 'true' : 'false'" aria-describedby={`${fieldId('email')}-error`} /><span class="shared-contact__error" id={`${fieldId('email')}-error`} role="alert" hidden :hidden="!errors.email" x-text="errors.email"></span></label>
@@ -42,6 +45,7 @@ const errors = JSON.stringify({ missingFields: text.missingFields, invalidEmail:
         <input type="hidden" name="newsletter_opt_in" value="false" :value="newsletterOptIn ? 'true' : 'false'" data-newsletter-value />
         <label class="shared-contact__consent"><input type="checkbox" x-model="newsletterOptIn" data-newsletter-checkbox /><span>{text.newsletter}</span></label>
         <button class="shared-contact__submit" type="submit" disabled data-contact-submit x-ref="submit">{text.submit}</button>
+        </div>
       </fieldset>
       <p data-contact-status role="status" aria-live="polite" hidden x-ref="status"></p>
     </form>
@@ -55,8 +59,11 @@ const errors = JSON.stringify({ missingFields: text.missingFields, invalidEmail:
     <form data-contact-preview novalidate x-data="contactPreviewForm" x-init="init()" @submit.prevent="submit($event)" @input="handleFieldChange($event.target)" @change="handleFieldChange($event.target)" data-success-message={text.success} data-validation-message={text.validation} data-name-required={text.nameRequired} data-email-required={text.emailRequired} data-email-invalid={text.emailInvalid} data-website-invalid={text.websiteInvalid} data-privacy-required={text.privacyRequired}>
       <fieldset disabled data-contact-controls x-ref="controls">
         <legend class="shared-contact__sr-only">{text.title}</legend>
+        <div class="shared-contact__surface shared-contact__choices">
         <fieldset><legend>{text.title}</legend><div class="shared-contact__chips">{text.services.map((label, index) => <label class="shared-chip"><input type="checkbox" name="services" value={SERVICE_VALUES[index]} /><span>{label}</span></label>)}</div></fieldset>
         <fieldset><legend>{text.stage}</legend><input type="hidden" name="stage" value="" :value="stage" data-stage-value /><div class="shared-contact__chips shared-contact__stage-chips" data-has-selection="false" :data-has-selection="stage !== ''">{text.stages.map((label, index) => <button type="button" class="shared-chip" data-stage-option={STAGE_VALUES[index]} aria-pressed="false" :aria-pressed={`stage === '${STAGE_VALUES[index]}'`} @click={`toggleStage('${STAGE_VALUES[index]}')`}><span>{label}</span></button>)}</div></fieldset>
+        </div>
+        <div class="shared-contact__surface shared-contact__details">
         <div class="shared-contact__fields">
           <label>{text.name}<input x-ref="name" id={fieldId('name')} name="name" autocomplete="name" maxlength="200" required aria-invalid="false" :aria-invalid="errors.name ? 'true' : 'false'" aria-describedby={`${fieldId('name')}-error`} /><span class="shared-contact__error" id={`${fieldId('name')}-error`} role="alert" hidden :hidden="!errors.name" x-text="errors.name"></span></label>
           <label>{text.email}<input x-ref="email" id={fieldId('email')} name="email" type="email" autocomplete="email" maxlength="254" required aria-invalid="false" :aria-invalid="errors.email ? 'true' : 'false'" aria-describedby={`${fieldId('email')}-error`} /><span class="shared-contact__error" id={`${fieldId('email')}-error`} role="alert" hidden :hidden="!errors.email" x-text="errors.email"></span></label>
@@ -69,13 +76,17 @@ const errors = JSON.stringify({ missingFields: text.missingFields, invalidEmail:
         <input type="hidden" name="newsletter_opt_in" value="false" :value="newsletterOptIn ? 'true' : 'false'" data-newsletter-value />
         <label class="shared-contact__consent"><input type="checkbox" x-model="newsletterOptIn" data-newsletter-checkbox /><span>{text.newsletterPreview}</span></label>
         <button class="shared-contact__submit" type="submit" disabled data-contact-submit x-ref="submit">{text.submit}</button>
+        </div>
       </fieldset>
       <p data-contact-status role="status" aria-live="polite" hidden x-ref="status"></p><pre data-contact-payload hidden x-ref="payload"></pre>
     </form>
   </>}
 </section>
 <style>
-  .shared-contact { padding: clamp(1.25rem, 3vw, 2.5rem); color: #24231f; background: #e8e4dc; border-radius: 1.5rem; }
+  /* No surface of its own: the two .shared-contact__surface groups are the frosted cards, as in the InDesign reference. */
+  .shared-contact { color: #24231f; }
+  .shared-contact__surface { padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: 2rem; background: var(--frost-bg); color: var(--frost-fg); box-shadow: var(--frost-shadow); -webkit-backdrop-filter: var(--frost-blur); backdrop-filter: var(--frost-blur); }
+  .shared-contact__choices, .shared-contact__details { margin-bottom: 1.5rem; }
   .shared-contact h2 { margin-top: 0; }
   .shared-contact__notice { padding: .8rem 1rem; border-inline-start: 3px solid #8a4c30; background: #f7f4ed; }
   .shared-contact fieldset { margin: 1.5rem 0; padding: 0; border: 0; }
@@ -98,7 +109,9 @@ const errors = JSON.stringify({ missingFields: text.missingFields, invalidEmail:
   .shared-contact__message { margin-top: 1rem; }
   .shared-contact__consent { display: flex; gap: .7rem; align-items: flex-start; margin-top: 1rem; }
   .shared-contact__consent input { margin-top: .25rem; }
-  .shared-contact__submit { margin-top: 1.5rem; padding: .8rem 1.2rem; border: 1px solid currentColor; border-radius: 999px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+  /* Centered underlined action, matching the reference's "Enviar consulta" CTA. */
+  .shared-contact__submit { display: block; margin: 1.5rem auto 0; padding: .5rem 1rem; border: 0; color: inherit; background: transparent; font: inherit; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+  .shared-contact__submit:disabled { cursor: not-allowed; opacity: .6; }
   .shared-contact :focus-visible { outline: 3px solid #8a4c30; outline-offset: 3px; }
   @media (max-width: 600px) { .shared-contact__fields { grid-template-columns: minmax(0, 1fr); } }
 </style>
