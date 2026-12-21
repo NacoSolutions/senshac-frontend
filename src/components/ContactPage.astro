@@ -85,13 +85,13 @@ const text = copy[lang] ?? copy.es;
         <div class="contact-block__grid editorial-grid-12 items-start">
           <div class="contact-block__links editorial-rail-left text-white">
             <h1 class="m-0 font-sans font-semibold normal-case text-white text-[length:var(--type-form-page-title)] leading-[1.05] tracking-[0.01em]">{text.title}</h1>
-            <div class="contact-block__channels contact-block__channels--rail mt-6"><ContactLinks lang={lang} /></div>
-          </div>
-          <div class="contact-block__form editorial-rail-main">
-            <div class="mb-8">
+            <div class="mt-8">
               <p class="contact-block__headline m-0 font-sans font-semibold text-white text-[clamp(1.75rem,3vw,3rem)] leading-[1.1]">{text.headlineLines.map((line, index) => <>{index > 0 && <br />}{line}</>)}</p>
               <p class="m-0 mt-2 text-white/90 text-lg md:text-xl">{text.intro}</p>
             </div>
+            <div class="contact-block__channels contact-block__channels--rail mt-6"><ContactLinks lang={lang} /></div>
+          </div>
+          <div class="contact-block__form editorial-rail-main">
             <div class="contact-block__card frost-card rounded-[2rem] p-6 sm:p-8 lg:p-10">
               <div id="contact-form-container" class="contact-form contact-form--direct" data-contact-mode="direct">
                 {showContactPreview ? <SharedContactForm lang={lang} allowLive={true} /> : <>
